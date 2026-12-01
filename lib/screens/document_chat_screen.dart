@@ -124,7 +124,7 @@ class _DocumentChatScreenState extends State<DocumentChatScreen> {
             try {
               final file = await FilePicker.pickFile(
                 type: FileType.custom,
-                allowedExtensions: ['pdf', 'txt', 'doc', 'docx', 'md'],
+                allowedExtensions: ['pdf', 'txt', 'md'],
               );
               if (file != null) {
                 final bytes = await file.readAsBytes();

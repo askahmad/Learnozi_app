@@ -148,27 +148,32 @@ class _SignupScreenState extends State<SignupScreen> {
     setState(() => _isLoading = false);
 
     if (error != null) {
-      if (error.contains('already registered') || error.contains('password')) {
+      if (error.contains('Network error') || error.contains('network')) {
+        _showCustomSnackBar(
+          message: '$error You can retry or use Demo Mode.',
+          isError: true,
+          action: SnackBarAction(
+            label: 'Use Demo',
+            textColor: Colors.white,
+            onPressed: () {
+              _authService.loginAsDemoStudent(
+                name: _nameController.text.trim(),
+                email: _emailController.text.trim(),
+                phoneNumber: _phoneController.text.trim(),
+                educationType: _educationType,
+                schoolGrade: finalSchoolGrade,
+                schoolCourse: finalSchoolTrack,
+                universityName: finalUniversity,
+                semester: finalSemester,
+                program: finalProgram,
+              );
+              Navigator.of(context).popUntil((route) => route.isFirst);
+            },
+          ),
+        );
+      } else {
         _showCustomSnackBar(message: error, isError: true);
-        return;
       }
-      // If network is restricted or offline on campus, activate real student profile directly
-      _authService.loginAsDemoStudent(
-        name: _nameController.text.trim(),
-        email: _emailController.text.trim(),
-        phoneNumber: _phoneController.text.trim(),
-        educationType: _educationType,
-        schoolGrade: finalSchoolGrade,
-        schoolCourse: finalSchoolTrack,
-        universityName: finalUniversity,
-        semester: finalSemester,
-        program: finalProgram,
-      );
-      _showCustomSnackBar(
-        message: 'Student account created successfully! Welcome to Learnozi.',
-        isError: false,
-      );
-      Navigator.of(context).popUntil((route) => route.isFirst);
       return;
     }
 

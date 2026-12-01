@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../services/quiz_service.dart';
 import '../services/document_service.dart';
 
@@ -68,14 +69,21 @@ class _HistoryScreenState extends State<HistoryScreen> with SingleTickerProvider
             child: const Text('Close'),
           ),
           ElevatedButton.icon(
-            onPressed: () {
-              Navigator.pop(ctx);
+            onPressed: () async {
+              await Clipboard.setData(ClipboardData(text: content));
+              if (ctx.mounted) {
+                Navigator.pop(ctx);
+              }
+              if (!mounted) return;
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Document formatted & ready for PDF download!')),
+                const SnackBar(
+                  content: Text('Formatted study report copied to clipboard!'),
+                  behavior: SnackBarBehavior.floating,
+                ),
               );
             },
-            icon: const Icon(Icons.download_rounded, size: 16),
-            label: const Text('Save Document'),
+            icon: const Icon(Icons.copy_all_rounded, size: 16),
+            label: const Text('Copy Report'),
             style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF4F46E5), foregroundColor: Colors.white),
           ),
         ],

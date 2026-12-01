@@ -124,6 +124,10 @@ class UserService extends ChangeNotifier {
     if (_currentProfile.currentStreak > _currentProfile.longestStreak) {
       _currentProfile.longestStreak = _currentProfile.currentStreak;
     }
+    if (_currentProfile.currentStreak >= 3 &&
+        !_currentProfile.earnedBadges.contains('streak_starter')) {
+      _currentProfile.earnedBadges.add('streak_starter');
+    }
     _currentProfile.lastActiveDate = DateTime.now();
     _persist();
     notifyListeners();

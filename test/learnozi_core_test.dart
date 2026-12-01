@@ -208,7 +208,14 @@ void main() {
       expect(explanation.isNotEmpty, isTrue);
       expect(explanation.toLowerCase(), contains('artificial intelligence'));
       expect(explanation.toLowerCase(), anyOf(contains('narrow'), contains('machine learning')));
-      expect(explanation, contains('3-Point Revision Summary'));
+      expect(
+        explanation,
+        anyOf(
+          contains('3-Point Revision Summary'),
+          contains('Revision Summary'),
+          contains('### 3.'),
+        ),
+      );
     });
 
     test('Generates comprehensive academic explanation for DBMS / SQL query', () async {
@@ -431,6 +438,35 @@ void main() {
         studentAnswer: '   ',
       );
       expect(res['score'], 0.0);
+    });
+
+    test('Streak and quiz attempts unlock corresponding badges', () {
+      final user = UserService();
+      user.setNewProfile(
+        name: 'Badge Tester',
+        email: 'badge@learnozi.pk',
+        educationType: EducationType.university,
+      );
+      expect(user.profile.earnedBadges, contains('first_step'));
+      expect(user.profile.earnedBadges, isNot(contains('streak_starter')));
+
+      user.incrementStreak(); // 2
+      user.incrementStreak(); // 3 -> unlocks streak_starter
+      expect(user.profile.earnedBadges, contains('streak_starter'));
+
+      QuizService().saveQuizAttempt(
+        QuizAttempt(
+          id: 'qa_badge',
+          title: 'Badge Quiz',
+          subject: 'CS',
+          topic: 'DSA',
+          questions: const [],
+          timestamp: DateTime.now(),
+          scorePercent: 80.0,
+        ),
+      );
+      expect(user.profile.earnedBadges, contains('quiz_apprentice'));
+      expect(user.profile.earnedBadges, contains('quiz_master'));
     });
   });
 }

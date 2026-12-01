@@ -27,7 +27,7 @@ class GeminiClient {
     required List<Map<String, dynamic>> contents,
     String? systemInstruction,
     double temperature = 0.7,
-    int maxOutputTokens = 4096,
+    int maxOutputTokens = 8192,
     bool jsonMode = false,
     Duration timeout = const Duration(seconds: 20),
   }) async {

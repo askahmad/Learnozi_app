@@ -94,6 +94,21 @@ class AuthService extends ChangeNotifier {
     }
   }
 
+  Future<void> _hydrateAllUserServices(User? user, {String? fallbackName}) async {
+    await Future.wait([
+      UserService().loadFromStorage(
+        fallbackName: user?.displayName ?? fallbackName,
+        fallbackEmail: user?.email,
+      ),
+      QuotaService().loadFromStorage(),
+      AdaptiveService().loadFromStorage(),
+      FlashcardService().loadFromStorage(),
+      StudyPlannerService().loadFromStorage(),
+      QuizService().loadFromStorage(),
+      DocumentService().loadFromStorage(),
+    ]);
+  }
+
   // 2. User Login (Sign In)
   Future<String?> signIn({
     required String email,
@@ -105,19 +120,7 @@ class AuthService extends ChangeNotifier {
         password: password.trim(),
       );
       _isDemoActive = false;
-      final user = _auth.currentUser;
-      await Future.wait([
-        UserService().loadFromStorage(
-          fallbackName: user?.displayName,
-          fallbackEmail: user?.email,
-        ),
-        QuotaService().loadFromStorage(),
-        AdaptiveService().loadFromStorage(),
-        FlashcardService().loadFromStorage(),
-        StudyPlannerService().loadFromStorage(),
-        QuizService().loadFromStorage(),
-        DocumentService().loadFromStorage(),
-      ]);
+      await _hydrateAllUserServices(_auth.currentUser);
       notifyListeners();
       return null; // Success
     } on FirebaseAuthException catch (e) {
@@ -251,6 +254,7 @@ class AuthService extends ChangeNotifier {
 
         if (user != null) {
           _isDemoActive = false;
+          await _hydrateAllUserServices(user);
           UserService().updateProfile(
             name: user.displayName ?? 'Student',
             email: user.email,
@@ -289,6 +293,7 @@ class AuthService extends ChangeNotifier {
 
       if (user != null) {
         _isDemoActive = false;
+        await _hydrateAllUserServices(user, fallbackName: googleUser.displayName);
         UserService().updateProfile(
           name: user.displayName ?? googleUser.displayName ?? 'Student',
           email: user.email ?? googleUser.email,

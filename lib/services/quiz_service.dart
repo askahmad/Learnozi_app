@@ -5,6 +5,7 @@ import 'adaptive_service.dart';
 import 'gemini_client.dart';
 import 'quota_service.dart';
 import 'storage_service.dart';
+import 'user_service.dart';
 
 class QuizService extends ChangeNotifier {
   static final QuizService _instance = QuizService._internal();
@@ -294,6 +295,12 @@ Score must be a number between 0.0 and 1.0.
         topic: q.topicTag.isNotEmpty ? q.topicTag : attempt.topic,
         isCorrect: q.isCorrect,
       );
+    }
+
+    // Unlock quiz achievement badges (FR-15)
+    UserService().unlockBadge('quiz_apprentice');
+    if (attempt.scorePercent >= 60.0) {
+      UserService().unlockBadge('quiz_master');
     }
 
     _persist();
