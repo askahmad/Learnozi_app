@@ -124,7 +124,7 @@ For short or long questions, set "type" to "short" or "long", omit or provide em
         ],
         temperature: 0.3,
         jsonMode: true,
-        timeout: const Duration(seconds: 15),
+        timeout: const Duration(seconds: 28),
       );
 
       if (rawText != null && rawText.isNotEmpty) {
@@ -410,60 +410,96 @@ Score must be a number between 0.0 and 1.0.
           topicTag: topic,
         ),
       ]);
+    } else if (lowerTopic.contains('software') ||
+        lowerSubject.contains('software') ||
+        lowerTopic.contains('sdlc') ||
+        lowerTopic.contains('agile')) {
+      list.addAll([
+        QuizQuestion(
+          id: 'fb_se_1',
+          type: QuestionType.mcq,
+          question: 'Which SDLC model delivers working software in short, iterative sprints with continuous stakeholder feedback?',
+          options: ['A) Waterfall Model', 'B) Agile / Scrum Model', 'C) Big Bang Model', 'D) V-Model'],
+          correctAnswer: 'B) Agile / Scrum Model',
+          explanation: 'Agile methodologies break development into time-boxed iterations (sprints) for rapid feedback and adaptability.',
+          topicTag: topic,
+        ),
+        QuizQuestion(
+          id: 'fb_se_2',
+          type: QuestionType.short,
+          question: 'Differentiate between Functional and Non-Functional Requirements in Software Engineering.',
+          correctAnswer: 'Functional requirements specify what the system should do (features, use cases, behaviors), whereas non-functional requirements define how well the system performs (security, scalability, reliability, latency).',
+          explanation: 'Core requirement engineering distinction in SRS documents.',
+          topicTag: topic,
+        ),
+        QuizQuestion(
+          id: 'fb_se_3',
+          type: QuestionType.mcq,
+          question: 'What is the primary goal of Black-Box Testing?',
+          options: [
+            'A) Verifying internal source code branches',
+            'B) Validating system behavior against specifications without inspecting internal code',
+            'C) Measuring CPU cache misses',
+            'D) Refactoring class hierarchies'
+          ],
+          correctAnswer: 'B) Validating system behavior against specifications without inspecting internal code',
+          explanation: 'Black-box testing focuses on inputs, expected outputs, and functional behavior.',
+          topicTag: topic,
+        ),
+        QuizQuestion(
+          id: 'fb_se_4',
+          type: QuestionType.long,
+          question: 'Explain the key phases of the Software Development Life Cycle (SDLC) and why requirement validation is critical.',
+          correctAnswer: 'SDLC comprises Requirement Gathering & Analysis, System Design, Implementation, Testing, Deployment, and Maintenance. Validating requirements early prevents costly defects in later stages.',
+          explanation: 'Tests architectural lifecycle knowledge.',
+          topicTag: topic,
+        ),
+      ]);
     } else {
-      // General Adaptive Question Bank
+      // Clean Subject-Agnostic Fallback Question Bank
       list.addAll([
         QuizQuestion(
           id: 'fb_gen_1',
           type: QuestionType.mcq,
-          question: 'Which of the following fundamental principles applies directly to $topic?',
+          question: 'Which approach best demonstrates mastery of "$topic" in $subject?',
           options: [
-            'A) Conservation and Equilibrium principles',
-            'B) Zeroth Law of Thermodynamics only',
-            'C) Photoelectric work function decay',
-            'D) Continuous arbitrary volume expansion'
+            'A) Understanding core definitions, principles, and real-world applications',
+            'B) Memorizing isolated terms without context',
+            'C) Skipping edge cases and constraints',
+            'D) Ignoring prerequisite concepts'
           ],
-          correctAnswer: 'A) Conservation and Equilibrium principles',
-          explanation: 'In $subject, conservation and equilibrium theorems govern system dynamics and stability.',
+          correctAnswer: 'A) Understanding core definitions, principles, and real-world applications',
+          explanation: 'Conceptual clarity combined with practical problem-solving is essential in $subject.',
           topicTag: topic,
         ),
         QuizQuestion(
           id: 'fb_gen_2',
           type: QuestionType.short,
-          question: 'Define the primary definition and examination significance of $topic.',
-          correctAnswer: 'The core concept models system behavior under standard boundary conditions and represents the governing mathematical formulation.',
-          explanation: 'Tests foundational definition and formula recall.',
+          question: 'Briefly explain the core concept of "$topic" in $subject and give one practical use case.',
+          correctAnswer: '$topic is a foundational concept in $subject that defines structured rules, relationships, and problem-solving techniques applied in real-world scenarios.',
+          explanation: 'Evaluates clear definition and applied understanding.',
           topicTag: topic,
         ),
         QuizQuestion(
           id: 'fb_gen_3',
           type: QuestionType.mcq,
-          question: 'What is the standard unit or mathematical representation used in $topic?',
-          options: ['A) Joules (J)', 'B) Standard SI Units', 'C) Arbitrary scalars', 'D) Dimensionless ratio'],
-          correctAnswer: 'B) Standard SI Units',
-          explanation: 'Standard derived SI units ensure dimensional consistency across calculations.',
+          question: 'When analyzing problems in "$topic", what should be verified first?',
+          options: [
+            'A) Arbitrary assumptions',
+            'B) Given constraints, inputs, and governing rules',
+            'C) Unrelated chapters',
+            'D) Only final formatting'
+          ],
+          correctAnswer: 'B) Given constraints, inputs, and governing rules',
+          explanation: 'Identifying constraints and inputs first prevents logical errors.',
           topicTag: topic,
         ),
         QuizQuestion(
           id: 'fb_gen_4',
-          type: QuestionType.mcq,
-          question: 'How do boundary conditions affect the stability and rate of reaction in $topic?',
-          options: [
-            'A) They establish dynamic equilibrium constraints',
-            'B) They eliminate all variable parameters',
-            'C) They have zero influence on final outcomes',
-            'D) They invert the dimensional coefficients'
-          ],
-          correctAnswer: 'A) They establish dynamic equilibrium constraints',
-          explanation: 'Boundary parameters determine valid state spaces in $subject.',
-          topicTag: topic,
-        ),
-        QuizQuestion(
-          id: 'fb_gen_5',
           type: QuestionType.long,
-          question: 'Provide a comprehensive overview of $topic, its core assumptions, and its real-world application.',
-          correctAnswer: 'The topic establishes how theoretical principles translate into practical engineering and scientific analysis. Key assumptions include homogeneity, standard temperature/pressure, and closed system conservation.',
-          explanation: 'Evaluates thorough synthetic understanding.',
+          question: 'Discuss the key principles, advantages, and common pitfalls associated with "$topic" in $subject.',
+          correctAnswer: 'A complete answer defines $topic, explains its primary mechanisms step-by-step, highlights practical benefits, and notes edge cases or common mistakes.',
+          explanation: 'Assesses comprehensive exam-style explanation.',
           topicTag: topic,
         ),
       ]);

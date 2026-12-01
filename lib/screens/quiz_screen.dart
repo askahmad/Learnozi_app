@@ -646,9 +646,30 @@ class _QuizScreenState extends State<QuizScreen> {
                               size: 18,
                             ),
                             const SizedBox(width: 8),
-                            Text(
-                              q.isCorrect ? 'Correct (+1 Point)' : 'Review & Explanation',
-                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5),
+                            Expanded(
+                              child: Text(
+                                q.isCorrect ? 'Correct (+1 Point)' : 'Review & Explanation',
+                                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5),
+                              ),
+                            ),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                              decoration: BoxDecoration(
+                                color: q.isCorrect
+                                    ? const Color(0xFFDCFCE7)
+                                    : const Color(0xFFFEE2E2),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Text(
+                                'Score: ${(q.score * 100).round()}%',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.bold,
+                                  color: q.isCorrect
+                                      ? const Color(0xFF15803D)
+                                      : const Color(0xFFB91C1C),
+                                ),
+                              ),
                             ),
                           ],
                         ),

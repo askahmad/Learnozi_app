@@ -468,5 +468,29 @@ void main() {
       expect(user.profile.earnedBadges, contains('quiz_apprentice'));
       expect(user.profile.earnedBadges, contains('quiz_master'));
     });
+
+    test('AiTutorService persists separate chat histories per subject', () async {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      SharedPreferences.setMockInitialValues({});
+      await StorageService().init();
+
+      final tutor = AiTutorService();
+      await tutor.saveChatHistory(
+        [ChatMessage(id: '1', text: 'DBMS Normalization?', isUser: true, timestamp: DateTime.now())],
+        subject: 'Database Systems',
+      );
+      await tutor.saveChatHistory(
+        [ChatMessage(id: '2', text: 'What is Deadlock?', isUser: true, timestamp: DateTime.now())],
+        subject: 'Operating Systems',
+      );
+
+      final dbmsChat = await tutor.loadChatHistory(subject: 'Database Systems');
+      final osChat = await tutor.loadChatHistory(subject: 'Operating Systems');
+
+      expect(dbmsChat.length, 1);
+      expect(dbmsChat.first.text, 'DBMS Normalization?');
+      expect(osChat.length, 1);
+      expect(osChat.first.text, 'What is Deadlock?');
+    });
   });
 }

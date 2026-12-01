@@ -29,7 +29,7 @@ class GeminiClient {
     double temperature = 0.7,
     int maxOutputTokens = 8192,
     bool jsonMode = false,
-    Duration timeout = const Duration(seconds: 20),
+    Duration timeout = const Duration(seconds: 12),
   }) async {
     final key = cleanApiKey;
     if (key.isEmpty) {

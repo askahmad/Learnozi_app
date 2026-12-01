@@ -64,22 +64,46 @@ class AiTutorService {
   static String? get lastApiError => GeminiClient.lastApiError;
   static int? get lastStatusCode => GeminiClient.lastStatusCode;
 
-  Future<List<ChatMessage>> loadChatHistory() async {
-    final raw = await StorageService().loadJson(_chatStorageKey);
+  static String _storageKeyForSubject(String subject) {
+    final trimmed = subject.trim();
+    if (trimmed.isEmpty ||
+        trimmed == 'All Subjects' ||
+        trimmed == 'تمام مضامین') {
+      return '${_chatStorageKey}_all';
+    }
+    final slug = trimmed.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '_');
+    return '${_chatStorageKey}_$slug';
+  }
+
+  Future<List<ChatMessage>> loadChatHistory({String subject = ''}) async {
+    final key = _storageKeyForSubject(subject);
+    final raw = await StorageService().loadJson(key);
     if (raw is List) {
       return raw
           .map((m) => ChatMessage.fromJson(Map<String, dynamic>.from(m)))
           .toList();
     }
+    // Backward compatibility: migrate legacy single-thread history for "All Subjects"
+    if (key == '${_chatStorageKey}_all') {
+      final legacy = await StorageService().loadJson(_chatStorageKey);
+      if (legacy is List) {
+        return legacy
+            .map((m) => ChatMessage.fromJson(Map<String, dynamic>.from(m)))
+            .toList();
+      }
+    }
     return [];
   }
 
-  Future<void> saveChatHistory(List<ChatMessage> messages) async {
+  Future<void> saveChatHistory(
+    List<ChatMessage> messages, {
+    String subject = '',
+  }) async {
     final recent = messages.length > 60
         ? messages.sublist(messages.length - 60)
         : messages;
     await StorageService().saveJson(
-      _chatStorageKey,
+      _storageKeyForSubject(subject),
       recent.map((m) => m.toJson()).toList(),
     );
   }

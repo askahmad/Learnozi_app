@@ -291,8 +291,9 @@ class _AiTutorScreenState extends State<AiTutorScreen> {
   }
 
   Future<void> _restoreChatHistory() async {
-    final saved = await _aiService.loadChatHistory();
-    if (mounted && saved.isNotEmpty) {
+    final targetSubject = _selectedSubject;
+    final saved = await _aiService.loadChatHistory(subject: targetSubject);
+    if (mounted && _selectedSubject == targetSubject && saved.isNotEmpty) {
       setState(() {
         _messages
           ..clear()
@@ -302,19 +303,59 @@ class _AiTutorScreenState extends State<AiTutorScreen> {
     }
   }
 
+  Future<void> _switchSubjectChat(String newSubject) async {
+    final normalized = newSubject == 'All Subjects' ? '' : newSubject;
+    if (_selectedSubject == normalized) return;
+
+    // Persist current subject's thread before switching
+    await _aiService.saveChatHistory(_messages, subject: _selectedSubject);
+
+    setState(() {
+      _selectedSubject = normalized;
+      _resetWelcomeMessage();
+    });
+    await _restoreChatHistory();
+
+    if (!mounted) return;
+    final isUrdu = _selectedLanguage == 'Urdu';
+    final display = normalized.isEmpty
+        ? (isUrdu ? 'تمام مضامین' : 'All Subjects')
+        : normalized;
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          isUrdu
+              ? 'اب "$display" کی الگ چیٹ کھل گئی ہے'
+              : 'Switched to separate chat for: $display',
+        ),
+        duration: const Duration(seconds: 2),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
+  void _clearCurrentSubjectChat() {
+    setState(() {
+      _resetWelcomeMessage();
+    });
+    _aiService.saveChatHistory(_messages, subject: _selectedSubject);
+  }
+
   void _resetWelcomeMessage() {
     final isUrdu = _selectedLanguage == 'Urdu';
     final profile = _userService.profile;
     final name = profile.name.isNotEmpty ? profile.name : 'Student';
     final level = profile.academicLevelString;
+    final subjectFocus = _selectedSubject.isNotEmpty ? ' • $_selectedSubject' : '';
 
     _messages.clear();
     _messages.add(
       ChatMessage(
         id: 'welcome',
         text: isUrdu
-            ? 'السلام علیکم $name! 🎓 میں آپ کا لرنوزی اے آئی اسٹڈی کمپینین ہوں۔\nآپ کے شعبے ($level) کے مطابق، اپنے نصاب سے کوئی بھی سوال اردو یا انگلش میں پوچھیں، میں امتحانی مثال، مکمل کوڈ یا فارمولے اور 3 نکاتی خلاصے کے ساتھ مرحلہ وار وضاحت کروں گا!'
-            : 'Assalam-o-Alaikum $name! 🎓 I am your Learnozi AI Study Companion.\nCalibrated specifically for your curriculum ($level). Ask me any question from your syllabus in English or Urdu, and I\'ll provide step-by-step breakdowns, worked examples, and revision summaries!',
+            ? 'السلام علیکم $name! 🎓 میں آپ کا لرنوزی اے آئی اسٹڈی کمپینین ہوں۔\nآپ کے شعبے ($level$subjectFocus) کے مطابق، اپنے نصاب سے کوئی بھی سوال اردو یا انگلش میں پوچھیں، میں امتحانی مثال، مکمل کوڈ یا فارمولے اور 3 نکاتی خلاصے کے ساتھ مرحلہ وار وضاحت کروں گا!'
+            : 'Assalam-o-Alaikum $name! 🎓 I am your Learnozi AI Study Companion.\nCalibrated specifically for your curriculum ($level$subjectFocus). Ask me any question from your syllabus in English or Urdu, and I\'ll provide step-by-step breakdowns, worked examples, and revision summaries!',
         isUser: false,
         timestamp: DateTime.now(),
       ),
@@ -402,7 +443,7 @@ class _AiTutorScreenState extends State<AiTutorScreen> {
       setState(() {
         _messages.add(aiMsg);
       });
-      _aiService.saveChatHistory(_messages);
+      _aiService.saveChatHistory(_messages, subject: _selectedSubject);
     } catch (e) {
       if (!mounted) return;
       final errorMsg = ChatMessage(
@@ -481,29 +522,46 @@ class _AiTutorScreenState extends State<AiTutorScreen> {
               child: const Icon(Icons.auto_awesome, color: Colors.white, size: 18),
             ),
             const SizedBox(width: 10),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  _selectedLanguage == 'Urdu' ? 'اے آئی اسٹڈی ٹیوٹر' : 'AI Study Tutor',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w800,
-                    color: isDark ? AppColors.darkTextPrimary : const Color(0xFF0F172A),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    _selectedLanguage == 'Urdu' ? 'اے آئی اسٹڈی ٹیوٹر' : 'AI Study Tutor',
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                      color: isDark ? AppColors.darkTextPrimary : const Color(0xFF0F172A),
+                    ),
                   ),
-                ),
-                Text(
-                  _selectedLanguage == 'Urdu' ? 'نصابی تفہیم اور امتحانی تیاری' : 'Syllabus & Exam Assistant',
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: isDark ? AppColors.darkTextSecondary : const Color(0xFF64748B),
+                  Text(
+                    _selectedSubject.isNotEmpty
+                        ? _selectedSubject
+                        : (_selectedLanguage == 'Urdu'
+                            ? 'نصابی تفہیم اور امتحانی تیاری'
+                            : 'Syllabus & Exam Assistant'),
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: isDark ? AppColors.darkTextSecondary : const Color(0xFF64748B),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ],
         ),
         actions: [
+          IconButton(
+            tooltip: _selectedLanguage == 'Urdu' ? 'نئی چیٹ شروع کریں' : 'New Chat for Subject',
+            icon: Icon(
+              Icons.add_comment_outlined,
+              size: 20,
+              color: isDark ? AppColors.darkTextSecondary : const Color(0xFF475569),
+            ),
+            onPressed: _clearCurrentSubjectChat,
+          ),
           // Language Switcher Pill
           GestureDetector(
             onTap: () {
@@ -1034,25 +1092,7 @@ class _AiTutorScreenState extends State<AiTutorScreen> {
               : subject;
 
           return InkWell(
-            onTap: () {
-              setState(() {
-                _selectedSubject = subject == 'All Subjects' ? '' : subject;
-              });
-              if (_selectedSubject.isNotEmpty) {
-                ScaffoldMessenger.of(context).hideCurrentSnackBar();
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      isUrdu
-                          ? 'اب اے آئی ٹیوٹر "$_selectedSubject" کے نصاب پر مرکوز ہے'
-                          : 'Tutor calibrated for: $_selectedSubject',
-                    ),
-                    duration: const Duration(seconds: 2),
-                    behavior: SnackBarBehavior.floating,
-                  ),
-                );
-              }
-            },
+            onTap: () => _switchSubjectChat(subject),
             borderRadius: BorderRadius.circular(16),
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 200),
@@ -1134,15 +1174,8 @@ class _AiTutorScreenState extends State<AiTutorScreen> {
                         ),
                       ),
                       onTap: () {
-                        setState(() => _selectedSubject = s);
                         Navigator.pop(ctx);
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text('Tutor calibrated for: $s'),
-                            duration: const Duration(seconds: 2),
-                            behavior: SnackBarBehavior.floating,
-                          ),
-                        );
+                        _switchSubjectChat(s);
                       },
                     );
                   },
