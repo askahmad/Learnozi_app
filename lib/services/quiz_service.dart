@@ -234,7 +234,13 @@ $schemaExample
     }
 
     // 3. Tier 3: Fallback offline mock quiz so students can test even when offline
-    return _generateOfflineFallbackQuestions(topic, subject, normalizedType, count);
+    return _generateOfflineFallbackQuestions(
+      topic,
+      subject,
+      normalizedType,
+      count,
+      documentContext: documentContext,
+    );
   }
 
   List<QuizQuestion> _enforceQuizType(List<QuizQuestion> list, String normalizedType) {
@@ -338,7 +344,7 @@ Score must be a number between 0.0 and 1.0.
         ],
         temperature: 0.2,
         jsonMode: true,
-        timeout: const Duration(seconds: 12),
+        timeout: const Duration(seconds: 5),
       );
       if (rawText != null && rawText.isNotEmpty) {
         final parsed = jsonDecode(GeminiClient.stripMarkdownFences(rawText));
@@ -374,22 +380,46 @@ Score must be a number between 0.0 and 1.0.
       debugPrint('Free AI grading error: $e');
     }
 
-    // Tier 3: Keyword overlap heuristic fallback (offline)
+    // Tier 3: Stemmed keyword & completeness semantic heuristic fallback (offline)
+    const stop = {
+      'the', 'and', 'for', 'that', 'this', 'with', 'from', 'are', 'was', 'were',
+      'into', 'when', 'where', 'which', 'while', 'have', 'has', 'had', 'its',
+    };
     final modelKeywords = modelAnswer
         .toLowerCase()
-        .replaceAll(RegExp(r'[^a-z0-9\s]'), '')
+        .replaceAll(RegExp(r'[^a-z0-9\u0600-\u06FF\s]'), ' ')
         .split(RegExp(r'\s+'))
-        .where((w) => w.length > 3)
+        .where((w) => w.length >= 2 && !stop.contains(w))
         .toSet();
-    final studentLower = studentAnswer.toLowerCase();
-    final matches = modelKeywords.where((k) => studentLower.contains(k)).length;
-    final overlap = modelKeywords.isEmpty ? 0.5 : (matches / modelKeywords.length);
-    final score = overlap.clamp(0.2, 0.95);
+    final studentClean = studentAnswer.toLowerCase();
+    int hits = 0;
+    final missingSamples = <String>[];
+    for (final k in modelKeywords) {
+      final stem = k.length >= 5 ? k.substring(0, k.length - 1) : k;
+      if (studentClean.contains(k) || studentClean.contains(stem)) {
+        hits++;
+      } else if (missingSamples.length < 3 && k.length >= 4) {
+        missingSamples.add(k);
+      }
+    }
+    final overlap = modelKeywords.isEmpty ? 0.65 : (hits / modelKeywords.length);
+    final lengthBonus = studentAnswer.trim().split(RegExp(r'\s+')).length >= 8 ? 0.12 : 0.0;
+    final score = (overlap * 1.25 + lengthBonus).clamp(0.15, 0.98);
+    final String feedback;
+    if (score >= 0.78) {
+      feedback = 'Excellent response — covers the essential syllabus concepts and terminology accurately.';
+    } else if (score >= 0.50) {
+      feedback = missingSamples.isNotEmpty
+          ? 'Partially correct. To score full marks, also address: ${missingSamples.join(", ")}.'
+          : 'Good attempt, though adding a clearer formal definition or formula will earn full credit.';
+    } else {
+      feedback = missingSamples.isNotEmpty
+          ? 'Needs improvement. Key concepts missing from your answer: ${missingSamples.join(", ")}.'
+          : 'Answer is too brief or off-topic compared to the expected model solution.';
+    }
     return {
       'score': score,
-      'feedback': score >= 0.7
-          ? 'Good conceptual match with key syllabus terms.'
-          : 'Missing several key terms from the model answer; review the core definition.',
+      'feedback': feedback,
     };
   }
 
@@ -420,14 +450,185 @@ Score must be a number between 0.0 and 1.0.
     String topic,
     String subject,
     String type,
-    int count,
-  ) {
+    int count, {
+    String? documentContext,
+  }) {
+    // 0. If documentContext is attached, build grounded questions directly from the document!
+    if (documentContext != null && documentContext.trim().length > 40) {
+      final facts = documentContext
+          .split(RegExp(r'\r?\n|(?<=[.!?])\s+'))
+          .map((l) => l.replaceAll(RegExp(r'^[•\-\d.)\s]+'), '').trim())
+          .where((l) => l.length > 22 && l.length < 260)
+          .toList();
+      if (facts.isNotEmpty) {
+        final docMcqs = <QuizQuestion>[];
+        final docShorts = <QuizQuestion>[];
+        final docLongs = <QuizQuestion>[];
+        const letters = ['A', 'B', 'C', 'D'];
+
+        for (var i = 0; i < facts.take(6).length; i++) {
+          final f = facts[i];
+          final colonIdx = f.indexOf(':');
+          final head = (colonIdx > 2 && colonIdx < 55)
+              ? f.substring(0, colonIdx).trim()
+              : 'Concept ${i + 1} in $topic';
+          final body = (colonIdx > 2 && colonIdx < f.length - 4)
+              ? f.substring(colonIdx + 1).trim()
+              : f;
+          final slot = i % 4;
+          final alt = facts[(i + 1) % facts.length];
+          final distractors = [
+            'The inverse of this statement holds under all standard conditions',
+            alt != f
+                ? (alt.length > 85 ? '${alt.substring(0, 82)}...' : alt)
+                : 'It remains zero regardless of input parameters',
+            'None of these principles apply to $topic',
+          ];
+          final opts = <String>[];
+          int d = 0;
+          String correctOpt = '';
+          for (var s = 0; s < 4; s++) {
+            final text = s == slot ? body : distractors[d++];
+            final formatted = '${letters[s]}) $text';
+            opts.add(formatted);
+            if (s == slot) correctOpt = formatted;
+          }
+          docMcqs.add(QuizQuestion(
+            id: 'fb_doc_mcq_$i',
+            type: QuestionType.mcq,
+            question: 'According to "$topic", which statement accurately describes $head?',
+            options: opts,
+            correctAnswer: correctOpt,
+            explanation: 'Directly verified from your attached document: $f',
+            topicTag: topic,
+          ));
+          docShorts.add(QuizQuestion(
+            id: 'fb_doc_short_$i',
+            type: QuestionType.short,
+            question: 'Based on "$topic", briefly define or explain "$head".',
+            correctAnswer: f,
+            explanation: 'Grounded in your attached study notes.',
+            topicTag: topic,
+          ));
+        }
+
+        docLongs.addAll([
+          QuizQuestion(
+            id: 'fb_doc_long_1',
+            type: QuestionType.long,
+            question: 'Provide a comprehensive explanation of the core concepts and takeaways covered in "$topic".',
+            correctAnswer: facts.take(4).join(' '),
+            explanation: 'Synthesizes the primary concepts from the attached document.',
+            topicTag: topic,
+          ),
+          QuizQuestion(
+            id: 'fb_doc_long_2',
+            type: QuestionType.long,
+            question: 'Analyze the governing rules, definitions, and relationships presented in "$topic" with structured points.',
+            correctAnswer: facts.take(5).map((e) => '• $e').join('\n'),
+            explanation: 'Evaluates structured mastery of the uploaded notes.',
+            topicTag: topic,
+          ),
+        ]);
+
+        if (type == 'mcq') return docMcqs.take(count).toList();
+        if (type == 'short') return docShorts.take(count).toList();
+        if (type == 'long') return docLongs.take(count).toList();
+        final mixed = <QuizQuestion>[
+          ...docMcqs.take(2),
+          ...docShorts.take(1),
+          ...docLongs.take(1),
+          ...docMcqs.skip(2),
+        ];
+        return mixed.take(count).toList();
+      }
+    }
+
     final list = <QuizQuestion>[];
     final lowerTopic = topic.toLowerCase();
     final lowerSubject = subject.toLowerCase();
 
-    // 1. Subject/Topic Specific Question Banks
-    if (lowerTopic.contains('rotation') || lowerTopic.contains('circular') || lowerSubject.contains('physic')) {
+    // 0b. Dedicated CS / Software / AI Offline Question Banks
+    if (lowerTopic.contains('oop') || lowerTopic.contains('object') || lowerTopic.contains('polymorphism') || lowerTopic.contains('inheritance')) {
+      list.addAll([
+        QuizQuestion(
+          id: 'fb_oop_1',
+          type: QuestionType.mcq,
+          question: 'Which OOP pillar allows subclasses to provide a specific implementation of a method already defined in a parent class?',
+          options: [
+            'A) Encapsulation',
+            'B) Runtime Polymorphism (Method Overriding)',
+            'C) Static Binding',
+            'D) Constructor Chaining'
+          ],
+          correctAnswer: 'B) Runtime Polymorphism (Method Overriding)',
+          explanation: 'Method overriding resolves dynamically at runtime based on the actual object instance.',
+          topicTag: topic,
+        ),
+        QuizQuestion(
+          id: 'fb_oop_2',
+          type: QuestionType.mcq,
+          question: 'Bundling private data fields with controlled public getter/setter methods is known as:',
+          options: ['A) Encapsulation', 'B) Multiple Inheritance', 'C) Recursion', 'D) Serialization'],
+          correctAnswer: 'A) Encapsulation',
+          explanation: 'Encapsulation hides internal state and enforces invariants through controlled accessors.',
+          topicTag: topic,
+        ),
+        QuizQuestion(
+          id: 'fb_oop_3',
+          type: QuestionType.short,
+          question: 'Differentiate between an Abstract Class and an Interface in OOP.',
+          correctAnswer: 'An abstract class can hold state (fields), constructors, and both concrete and abstract methods for single inheritance, whereas an interface defines a behavioral contract that a class can implement alongside multiple other interfaces.',
+          explanation: 'Classic OOP design distinction.',
+          topicTag: topic,
+        ),
+        QuizQuestion(
+          id: 'fb_oop_4',
+          type: QuestionType.long,
+          question: 'Explain the four core pillars of Object-Oriented Programming with practical software examples.',
+          correctAnswer: '1. Encapsulation: Hiding private fields behind public methods.\n2. Abstraction: Exposing essential interfaces while hiding implementation complexity.\n3. Inheritance: Reusing and extending base class behavior via IS-A hierarchies.\n4. Polymorphism: Treating derived objects uniformly through a shared base reference via overriding/overloading.',
+          explanation: 'Comprehensive OOP exam question.',
+          topicTag: topic,
+        ),
+      ]);
+    } else if (lowerTopic.contains('sql') || lowerTopic.contains('dbms') || lowerTopic.contains('database') || lowerTopic.contains('normal')) {
+      list.addAll([
+        QuizQuestion(
+          id: 'fb_db_1',
+          type: QuestionType.mcq,
+          question: 'Which normal form eliminates transitive dependencies of non-prime attributes on the primary key?',
+          options: ['A) 1NF', 'B) 2NF', 'C) 3NF (Third Normal Form)', 'D) Unnormalized Form'],
+          correctAnswer: 'C) 3NF (Third Normal Form)',
+          explanation: '2NF removes partial dependencies; 3NF removes transitive dependencies (A -> B -> C).',
+          topicTag: topic,
+        ),
+        QuizQuestion(
+          id: 'fb_db_2',
+          type: QuestionType.mcq,
+          question: 'In ACID database transactions, which property guarantees that a committed transaction persists even after a power failure?',
+          options: ['A) Atomicity', 'B) Consistency', 'C) Isolation', 'D) Durability'],
+          correctAnswer: 'D) Durability',
+          explanation: 'Durability ensures committed changes survive crashes via write-ahead logs (WAL).',
+          topicTag: topic,
+        ),
+        QuizQuestion(
+          id: 'fb_db_3',
+          type: QuestionType.short,
+          question: 'Differentiate between INNER JOIN and LEFT OUTER JOIN in SQL.',
+          correctAnswer: 'INNER JOIN returns only rows with matching keys in both tables, whereas LEFT OUTER JOIN returns all rows from the left table and fills NULL for unmatched columns from the right table.',
+          explanation: 'Tests relational query fundamentals.',
+          topicTag: topic,
+        ),
+        QuizQuestion(
+          id: 'fb_db_4',
+          type: QuestionType.long,
+          question: 'Explain ACID properties in DBMS and discuss how normalization (1NF, 2NF, 3NF) prevents data anomalies.',
+          correctAnswer: 'ACID stands for Atomicity (all-or-nothing), Consistency (valid schema constraints), Isolation (concurrent transactions do not interfere), and Durability (committed data persists). Normalization decomposes tables across 1NF (atomic values), 2NF (no partial dependency), and 3NF (no transitive dependency) to eliminate insertion, update, and deletion anomalies.',
+          explanation: 'Core DBMS university exam question.',
+          topicTag: topic,
+        ),
+      ]);
+    } else if (lowerTopic.contains('rotation') || lowerTopic.contains('circular') || lowerSubject.contains('physic')) {
       list.addAll([
         QuizQuestion(
           id: 'fb_phys_1',

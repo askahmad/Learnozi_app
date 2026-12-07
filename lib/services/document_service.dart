@@ -296,17 +296,41 @@ $excerpt
     }
 
     if (!aiSummarized) {
-      summary = 'Document processed and indexed for exam preparation.';
       if (resolvedText.isNotEmpty) {
-        keyPoints = resolvedText
-            .split('\n')
-            .where((l) => l.trim().length > 10)
-            .take(5)
+        final cleanLines = resolvedText
+            .split(RegExp(r'\r?\n'))
+            .map((l) => l.trim())
+            .where((l) => l.length > 18)
             .toList();
+        final sentences = resolvedText
+            .replaceAll(RegExp(r'\s+'), ' ')
+            .split(RegExp(r'(?<=[.!?])\s+'))
+            .map((s) => s.trim())
+            .where((s) => s.length > 25 && s.length < 320)
+            .toList();
+
+        if (sentences.isNotEmpty) {
+          summary = sentences.take(2).join(' ');
+        } else if (cleanLines.isNotEmpty) {
+          summary = cleanLines.take(2).join(' ');
+        } else {
+          summary = 'Academic notes from "$docName" analyzed and indexed for Q&A, quizzes, and flashcards.';
+        }
+
+        final candidatePoints = cleanLines.length >= 3 ? cleanLines : sentences;
+        if (candidatePoints.isNotEmpty) {
+          keyPoints = candidatePoints
+              .take(5)
+              .map((p) => p.length > 180 ? '${p.substring(0, 177)}...' : p)
+              .toList();
+        } else {
+          keyPoints = [resolvedText.length > 160 ? '${resolvedText.substring(0, 157)}...' : resolvedText];
+        }
       } else {
+        summary = 'Document "$docName" (${(byteSize / 1024).toStringAsFixed(1)} KB) indexed for study review.';
         keyPoints = [
           'Document: $docName (${(byteSize / 1024).toStringAsFixed(1)} KB)',
-          'Ready for study and review',
+          'Ready for grounded Q&A, practice quizzes, and SM-2 flashcards.',
         ];
       }
     }
@@ -663,92 +687,171 @@ Request: $question
               .take(5)
               .toList();
       final buf = StringBuffer();
+      const letters = ['A', 'B', 'C', 'D'];
       if (questionFormat == 'mcq') {
-        buf.writeln('### MCQs from "${doc.name}"\n');
+        buf.writeln('### Multiple-Choice Questions (MCQs) — "${doc.name}"\n');
         for (var i = 0; i < pts.length; i++) {
-          buf.writeln('**Q${i + 1}. Which statement accurately reflects concept ${i + 1} from "${doc.name}"?**');
-          buf.writeln('- A) ${pts[i]}');
-          buf.writeln('- B) The opposite of the stated principle holds under all conditions');
-          buf.writeln('- C) None of the variables in this section are related');
-          buf.writeln('- D) This rule is unrelated to the subject\n');
-          buf.writeln('**Correct Answer:** A\n');
+          final cleanPt = pts[i].replaceAll(RegExp(r'^[•\-\d.)\s]+'), '').trim();
+          final colonIdx = cleanPt.indexOf(':');
+          final concept = (colonIdx > 2 && colonIdx < 60)
+              ? cleanPt.substring(0, colonIdx).trim()
+              : 'Concept ${i + 1}';
+          final fact = (colonIdx > 2 && colonIdx < cleanPt.length - 3)
+              ? cleanPt.substring(colonIdx + 1).trim()
+              : cleanPt;
+
+          final correctSlot = i % 4;
+          final otherFact = pts[(i + 1) % pts.length]
+              .replaceAll(RegExp(r'^[•\-\d.)\s]+'), '')
+              .trim();
+          final distractors = <String>[
+            'It is inversely independent of all parameters stated in ${doc.name}',
+            otherFact != cleanPt
+                ? 'It applies exclusively to: ${otherFact.length > 90 ? "${otherFact.substring(0, 87)}..." : otherFact}'
+                : 'It remains zero regardless of external conditions or inputs',
+            'None of the governing relationships in this chapter apply to $concept',
+          ];
+
+          buf.writeln('**Q${i + 1}. According to "${doc.name}", which statement accurately describes $concept?**');
+          int dIdx = 0;
+          for (var slot = 0; slot < 4; slot++) {
+            final optText = slot == correctSlot ? fact : distractors[dIdx++];
+            buf.writeln('- **${letters[slot]})** $optText');
+          }
+          buf.writeln('\n**Correct Answer:** **${letters[correctSlot]}** — Directly verified from your uploaded notes.\n');
         }
       } else if (questionFormat == 'short') {
-        buf.writeln('### Short-Answer Questions from "${doc.name}"\n');
+        buf.writeln('### Short-Answer Questions — "${doc.name}"\n');
         for (var i = 0; i < pts.length; i++) {
-          final parts = pts[i].split(':');
-          final head = parts.first.replaceAll('•', '').trim();
-          buf.writeln('**Q${i + 1}. Briefly explain "$head" as covered in the document.**');
-          buf.writeln('**Answer:** ${pts[i]}\n');
+          final cleanPt = pts[i].replaceAll(RegExp(r'^[•\-\d.)\s]+'), '').trim();
+          final parts = cleanPt.split(':');
+          final head = parts.first.trim();
+          buf.writeln('**Q${i + 1}. Define and briefly explain "$head" based on your study notes.**');
+          buf.writeln('**Model Answer:** $cleanPt\n');
         }
       } else if (questionFormat == 'long') {
-        buf.writeln('### Long-Answer Questions from "${doc.name}"\n');
-        buf.writeln('**Q1. Provide a comprehensive explanation of the core concepts in "${doc.name}" along with their key takeaways.**');
-        buf.writeln('**Model Answer:**\n${doc.summary}\n');
+        buf.writeln('### Detailed Long-Answer Questions — "${doc.name}"\n');
+        buf.writeln('**Q1. Explain the core concepts and foundational principles presented in "${doc.name}" in detail.**');
+        buf.writeln('**Model Answer:**\n- **Overview:** ${doc.summary}');
+        for (final p in pts.take(3)) {
+          buf.writeln('- $p');
+        }
+        buf.writeln('\n**Q2. Analyze the relationships, formulas, or key rules discussed in "${doc.name}" with structured points.**');
+        buf.writeln('**Model Answer:**');
         for (final p in pts) {
           buf.writeln('- $p');
         }
+        buf.writeln('\n**Q3. Summarize all high-yield exam takeaways from "${doc.name}" and explain their significance.**');
+        buf.writeln('**Model Answer:**\n${doc.summary}\n${pts.map((e) => '- $e').join('\n')}');
       } else {
-        buf.writeln('### Mixed Exam Paper from "${doc.name}"\n');
-        if (pts.isNotEmpty) {
-          buf.writeln('**Section A — MCQ:**');
-          buf.writeln('**Q1. Which of the following is explicitly stated in "${doc.name}"?**');
-          buf.writeln('- A) ${pts.first}\n- B) Unrelated hypothesis\n- C) Inverse assumption\n- D) None of these\n**Answer:** A\n');
+        buf.writeln('### Mixed Exam Paper — "${doc.name}"\n');
+        buf.writeln('#### Section A: Multiple-Choice Questions (MCQs)');
+        for (var i = 0; i < pts.take(2).length; i++) {
+          final cleanPt = pts[i].replaceAll(RegExp(r'^[•\-\d.)\s]+'), '').trim();
+          buf.writeln('**Q${i + 1}. Which of the following is accurately stated in "${doc.name}"?**');
+          if (i % 2 == 0) {
+            buf.writeln('- **A)** $cleanPt\n- **B)** The opposite holds in all cases\n- **C)** Unrelated constant\n- **D)** None of the above\n**Correct Answer:** **A**\n');
+          } else {
+            buf.writeln('- **A)** Unrelated hypothesis\n- **B)** $cleanPt\n- **C)** Zero under all conditions\n- **D)** None of the above\n**Correct Answer:** **B**\n');
+          }
         }
-        buf.writeln('**Section B — Short Question:**');
-        buf.writeln('**Q2. Summarize the primary takeaway of "${doc.name}".**');
-        buf.writeln('**Answer:** ${doc.summary}\n');
-        buf.writeln('**Section C — Long Question:**');
-        buf.writeln('**Q3. Discuss all major points covered in "${doc.name}" in detail.**');
-        buf.writeln('**Model Answer:**\n${pts.map((e) => '- $e').join('\n')}');
+        buf.writeln('#### Section B: Short-Answer Questions');
+        for (var i = 0; i < pts.take(2).length; i++) {
+          final cleanPt = pts[i].replaceAll(RegExp(r'^[•\-\d.)\s]+'), '').trim();
+          final head = cleanPt.split(':').first.trim();
+          buf.writeln('**Q${i + 3}. Briefly explain "$head".**');
+          buf.writeln('**Model Answer:** $cleanPt\n');
+        }
+        buf.writeln('#### Section C: Long-Answer Question');
+        buf.writeln('**Q5. Discuss all major principles and takeaways covered in "${doc.name}" in detail.**');
+        buf.writeln('**Model Answer:**\n${doc.summary}\n${pts.map((e) => '- $e').join('\n')}');
       }
       return {
         'text': buf.toString().trim(),
         'charactersUsed': doc.totalCharacters,
       };
     }
+
     final lowerQ = question.toLowerCase();
-    final stopWords = {'what', 'is', 'the', 'of', 'and', 'in', 'to', 'a', 'an', 'are', 'for', 'with', 'on', 'how', 'why', 'describe', 'explain', 'tell', 'me', 'about'};
+    // Overview / Summary request handling
+    if (lowerQ.contains('summar') ||
+        lowerQ.contains('overview') ||
+        lowerQ.contains('main point') ||
+        lowerQ.contains('key point') ||
+        lowerQ.contains('about') && lowerQ.contains('doc') ||
+        lowerQ.contains('خلاصہ') ||
+        lowerQ.contains('اہم نکات')) {
+      final overview = '''
+### Summary of "${doc.name}"
+
+${doc.summary}
+
+**Key Takeaways:**
+${doc.keyPoints.map((p) => '- $p').join('\n')}
+''';
+      return {
+        'text': overview.trim(),
+        'charactersUsed': doc.totalCharacters,
+      };
+    }
+
+    final stopWords = {
+      'what', 'is', 'the', 'of', 'and', 'in', 'to', 'a', 'an', 'are', 'for',
+      'with', 'on', 'how', 'why', 'describe', 'explain', 'tell', 'me', 'about',
+      'from', 'this', 'document', 'notes', 'pdf', 'give', 'define', 'write',
+      'can', 'you', 'please',
+    };
     final tokens = lowerQ
-        .replaceAll(RegExp(r'[^a-zA-Z0-9\s]'), '')
+        .replaceAll(RegExp(r'[^a-zA-Z0-9\u0600-\u06FF\s]'), ' ')
         .split(RegExp(r'\s+'))
-        .where((t) => t.length > 2 && !stopWords.contains(t))
+        .where((t) => t.length >= 2 && !stopWords.contains(t))
         .toList();
 
-    final lines = doc.content.split('\n').where((l) => l.trim().isNotEmpty).toList();
-    final matchedLines = <String>[];
+    final segments = doc.content
+        .split(RegExp(r'\r?\n|(?<=[.!?])\s+'))
+        .map((l) => l.trim())
+        .where((l) => l.length > 8)
+        .toList();
 
-    for (final line in lines) {
-      final lowerLine = line.toLowerCase();
+    final scored = <MapEntry<int, String>>[];
+    final seen = <String>{};
+    for (final seg in segments) {
+      if (!seen.add(seg)) continue;
+      final lowerSeg = seg.toLowerCase();
+      int score = 0;
       for (final t in tokens) {
-        if (lowerLine.contains(t)) {
-          if (!matchedLines.contains(line.trim())) {
-            matchedLines.add(line.trim());
-          }
-          break;
+        if (lowerSeg.contains(t)) {
+          score += 3;
+        } else if (t.length >= 4 && lowerSeg.contains(t.substring(0, t.length - 1))) {
+          score += 2;
         }
+      }
+      if (score > 0) {
+        scored.add(MapEntry(score, seg));
       }
     }
 
-    if (matchedLines.isEmpty) {
+    if (scored.isEmpty) {
       return {
-        'text': 'This topic is not covered in your uploaded document.',
+        'text': 'This topic is not covered in your uploaded document "${doc.name}". Try asking about: ${doc.keyPoints.take(3).map((p) => p.split(':').first.replaceAll('•', '').trim()).join(', ')}.',
         'charactersUsed': 0,
       };
     }
 
-    final matchedSection = matchedLines.join('\n\n');
+    scored.sort((a, b) => b.key.compareTo(a.key));
+    final topMatches = scored.take(4).map((e) => e.value).toList();
+    final formattedBullets = topMatches.map((m) => '- $m').join('\n');
+    final usedChars = topMatches.fold<int>(0, (acc, s) => acc + s.length);
+
     final responseText = '''
-Based on your uploaded document "${doc.name}":
+### Grounded Answer from "${doc.name}"
 
-$matchedSection
-
-(Grounded extraction: Referenced ${matchedSection.length} characters of your total ${doc.totalCharacters} document characters).
+$formattedBullets
 ''';
 
     return {
       'text': responseText.trim(),
-      'charactersUsed': matchedSection.length,
+      'charactersUsed': usedChars,
     };
   }
 

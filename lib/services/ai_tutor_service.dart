@@ -1151,51 +1151,388 @@ Solve: x² - 7x + 12 = 0
 ''';
     }
 
-    // 6. Generic / Custom Question Handler
+    // 5b. Direct Math / Arithmetic Expression Solver (Offline Calculator)
+    final mathSolved = _trySolveSimpleArithmetic(question, isUrdu);
+    if (mathSolved != null) {
+      return mathSolved;
+    }
+
+    // 5c. Learnozi Architecture / SM-2 / Adaptive Learning
+    if (q.contains('learnozi') ||
+        q.contains('sm-2') ||
+        q.contains('spaced repetition') ||
+        q.contains('adaptive learning')) {
+      return isUrdu
+          ? '''
+🎓 **لرنوزی (Learnozi) انٹیلی جنٹ اسٹڈی سسٹم آرکیٹیکچر**
+
+📌 **1. بنیادی ٹیکنالوجیز اور الگورتھمز:**
+- **SM-2 Spaced Repetition:** فلیش کارڈز کی دہرائی کے وقفے کو طالب علم کی یادداشت کے سکور (0 سے 5) اور Ease Factor کے مطابق خودکار طور پر ایڈجسٹ کرتا ہے۔
+- **Adaptive Weak-Topic Engine:** ہر کوئز کے نتائج اور درستگی (<60%) کا تجزیہ کر کے کمزور عنوانات کی نشاندہی کرتا ہے اور اگلے ٹیسٹ میں ان پر خصوصی توجہ دیتا ہے۔
+- **Grounded Document RAG:** اپلوڈ کردہ PDF اور نوٹس سے براہِ راست خلاصہ، اہم نکات، MCQs، شارٹ/لانگ سوالات اور فلیش کارڈز تیار کرتا ہے۔
+
+🎯 **3 نکاتی خلاصہ:**
+1. ملٹی ٹئیر AI آرکیٹیکچر آن لائن اور آف لائن دونوں صورتوں میں بلا تعطل کام کرتا ہے۔
+2. پاکستانی بورڈز اور یونیورسٹی نصاب کے مطابق ذاتی نوعیت کی تیاری فراہم کرتا ہے۔
+3. Pomodoro ٹائمر، سٹریک اور بیجز کے ذریعے مستقل مزاجی بڑھاتا ہے۔
+'''
+          : '''
+🎓 **Learnozi Intelligent Academic Architecture**
+
+📌 **1. Core Algorithmic Modules:**
+1. **SuperMemo SM-2 Spaced Repetition:** Dynamically schedules flashcard review intervals using recall quality rating `q ∈ [0, 5]` and Ease Factor `EF' = EF + (0.1 - (5 - q) * (0.08 + (5 - q) * 0.02))`.
+2. **Adaptive Weak-Topic Diagnostic Engine:** Evaluates topic-level quiz accuracy and flags sub-60% mastery areas for targeted remedial quizzes and extra tutor scaffolding.
+3. **Grounded Document RAG & Exam Builder:** Extracts PDF/notes text locally via Syncfusion PDF to generate grounded answers, MCQs, Short/Long questions, and instant SM-2 flashcards.
+
+🎯 **3-Point Revision Summary:**
+1. Multi-tier AI failover (Gemini → Zero-Key LLM → Offline Syllabus Engine) ensures 100% uptime.
+2. Tailored to Pakistani Intermediate Boards and University (BS) curricula in English & Urdu.
+3. Combines active recall, adaptive testing, and Pomodoro focus tracking in one unified platform.
+''';
+    }
+
+    // 5d. Data Structures & Algorithms (Stack, Queue, Linked List, Sorting, Big-O, Graph)
+    if (RegExp(r'\b(dsa|data structure|data structures|stack|queue|linked list|array|sorting|quicksort|mergesort|bubble sort|binary search|big o|time complexity|bfs|dfs|hash)\b').hasMatch(q)) {
+      return isUrdu
+          ? '''
+🎓 **ڈیٹا اسٹرکچرز اور الگورتھمز (DSA) — مکمل امتحانی گائیڈ**
+(شعبہ: $department)
+
+📌 **1. اہم ڈیٹا اسٹرکچرز کا موازنہ:**
+- **Array بمقابلہ Linked List:** Array میں انڈیکس کے ذریعے رسائی `O(1)` تیز ہوتی ہے مگر سائز فکس ہوتا ہے؛ Linked List ڈائنامک میموری استعمال کرتی ہے اور شروع میں Insertion/Deletion `O(1)` میں کرتی ہے۔
+- **Stack (LIFO):** آخری داخل ہونے والا عنصر پہلے نکلتا ہے (`push`, `pop` — `O(1)`، مثلاً Undo اور Recursion کال اسٹیک)۔
+- **Queue (FIFO):** پہلے آنے والا عنصر پہلے نکلتا ہے (`enqueue`, `dequeue` — `O(1)`، مثلاً CPU اور پرنٹر شیڈولنگ)۔
+
+💡 **2. اہم الگورتھمز کی Time Complexity:**
+- **Binary Search:** Sorted ڈیٹا پر `O(log n)`۔
+- **Merge Sort / Quick Sort (Avg):** `O(n log n)`۔
+- **Bubble / Insertion Sort (Worst):** `O(n²)`۔
+
+🎯 **امتحان کے لیے 3 نکاتی خلاصہ:**
+1. تیز تلاش کے لیے Hash Table اوسطاً `O(1)` وقت لیتی ہے۔
+2. گراف میں مختصر ترین راستے (Unweighted) کے لیے **BFS** (Queue) اور گہرائی میں تلاش کے لیے **DFS** (Stack/Recursion) استعمال ہوتا ہے۔
+3. الگورتھم منتخب کرتے وقت ہمیشہ Time اور Space ٹریڈ آف چیک کریں۔
+'''
+          : '''
+🎓 **Data Structures & Algorithms (DSA) — Examination Guide**
+(Target Curriculum: $studentLevel)
+
+📌 **1. Step-by-Step Structural Comparison:**
+1. **Array vs. Linked List:**
+   - **Array:** Contiguous memory; random access in `O(1)`, middle insertion/deletion in `O(n)`.
+   - **Linked List:** Node-pointer structure; dynamic size; head insertion/deletion in `O(1)`, search in `O(n)`.
+2. **Stack (LIFO) vs. Queue (FIFO):**
+   - **Stack:** Last-In, First-Out (`push`, `pop`, `peek` in `O(1)`). Used in function call stacks, expression evaluation, and backtracking.
+   - **Queue:** First-In, First-Out (`enqueue`, `dequeue` in `O(1)`). Used in BFS traversal, CPU task scheduling, and IO buffers.
+
+💡 **2. Complexity Cheat-Sheet & Worked Example:**
+- **Binary Search (Sorted Array):** Halves search space each step → `T(n) = O(log n)` (e.g., 1,024 elements take at most 10 comparisons!).
+- **Merge Sort:** Guaranteed `O(n log n)` time, `O(n)` auxiliary space (stable).
+- **Quick Sort:** `O(n log n)` average, `O(n²)` worst-case, `O(log n)` in-place stack space.
+
+🎯 **3-Point Revision Summary for Exam Prep:**
+1. Hash Tables achieve `O(1)` average lookup/insert using hash functions + collision handling (chaining or open addressing).
+2. **BFS** uses a **Queue** (shortest unweighted path); **DFS** uses a **Stack / Recursion** (cycle detection, topological sort).
+3. Always state both **Time Complexity** and **Auxiliary Space Complexity** in university exams.
+''';
+    }
+
+    // 5e. Database Management Systems (DBMS, SQL, Normalization, ACID)
+    if (RegExp(r'\b(dbms|database|sql|normalization|1nf|2nf|3nf|bcnf|acid|join|inner join|primary key|foreign key|nosql|transaction)\b').hasMatch(q)) {
+      return isUrdu
+          ? '''
+🎓 **ڈیٹا بیس مینجمنٹ سسٹمز (DBMS & SQL) — امتحانی گائیڈ**
+
+📌 **1. Normalization کے مراحل (ڈیٹا کی تکرار ختم کرنے کے لیے):**
+- **1NF:** ہر سیل میں صرف ایک (Atomic) ویلیو ہو۔
+- **2NF:** 1NF میں ہو اور کوئی Partial Dependency نہ ہو۔
+- **3NF:** 2NF میں ہو اور کوئی Transitive Dependency (`A → B → C`) نہ ہو۔
+
+💡 **2. ACID خصوصیات اور SQL Joins:**
+- **ACID:** Atomicity (مکمل یا کچھ نہیں)، Consistency، Isolation، Durability (کیش کے بعد بھی ڈیٹا محفوظ)۔
+- **INNER JOIN:** دونوں ٹیبلز کے یکساں ریکارڈز لاتا ہے؛ **LEFT JOIN** بائیں ٹیبل کے تمام ریکارڈز لاتا ہے۔
+
+🎯 **3 نکاتی خلاصہ:**
+1. **Primary Key** منفرد اور `NOT NULL` ہوتی ہے، جبکہ **Foreign Key** دو ٹیبلز کے درمیان تعلق بناتی ہے۔
+2. Indexing (`B+ Tree`) سلیکٹ کوئریز کی رفتار تیز کرتی ہے۔
+3. ٹرانزیکشنز کی حفاظت کے لیے ہمیشہ ACID اصول لاگو کیے جاتے ہیں۔
+'''
+          : '''
+🎓 **Database Management Systems (DBMS & SQL) — Examination Guide**
+(Target Curriculum: $studentLevel)
+
+📌 **1. Core Theory — Normalization & Keys:**
+- **Primary Key vs. Foreign Key:** A Primary Key uniquely identifies each tuple (`UNIQUE + NOT NULL`), whereas a Foreign Key enforces referential integrity by referencing another table's Primary Key.
+- **Normalization Hierarchy:**
+  - **1NF:** Atomic attribute values (no repeating groups).
+  - **2NF:** 1NF + no *Partial Dependency* on a composite key.
+  - **3NF:** 2NF + no *Transitive Dependency* (`Non-Key → Non-Key`).
+  - **BCNF:** For every functional dependency `X → Y`, `X` must be a superkey.
+
+💡 **2. ACID Transactions & SQL Join Example:**
+- **ACID:** **A**tomicity (all-or-nothing), **C**onsistency (valid constraints), **I**solation (serializable concurrency), **D**urability (persisted via WAL logs).
+- **Worked SQL Query:**
+```sql
+SELECT s.name, d.dept_name
+FROM Students s
+INNER JOIN Departments d ON s.dept_id = d.id
+WHERE s.cgpa >= 3.5;
+```
+
+🎯 **3-Point Revision Summary for Exam Prep:**
+1. Normalization eliminates Insertion, Update, and Deletion anomalies.
+2. `INNER JOIN` returns matching rows only; `LEFT JOIN` preserves all left-table rows with `NULL`s for non-matches.
+3. B+ Tree Indexes speed up `SELECT`/`WHERE` lookups (`O(log n)`) at a slight `INSERT`/`UPDATE` maintenance cost.
+''';
+    }
+
+    // 5f. Operating Systems (Process, Thread, Deadlock, Scheduling, Virtual Memory)
+    if (RegExp(r'\b(operating system|deadlock|process|thread|cpu scheduling|round robin|fcfs|sjf|paging|virtual memory|semaphore|mutex|kernel)\b').hasMatch(q)) {
+      return '''
+🎓 **Operating Systems (OS) — Core Concepts & Exam Breakdown**
+(Target Curriculum: $studentLevel)
+
+📌 **1. Process vs. Thread & CPU Scheduling:**
+- **Process:** An independent program in execution with its own isolated PCB and virtual address space (heavier context switch).
+- **Thread:** Lightweight execution unit within a process sharing code, heap, and open files while keeping its own stack and registers.
+- **CPU Scheduling:**
+  - **FCFS:** Non-preemptive queue; suffers from the *Convoy Effect*.
+  - **SJF / SRTF:** Minimizes average waiting time; risks starvation of long jobs.
+  - **Round Robin (RR):** Preemptive fixed time quantum `q` — ideal for interactive time-sharing systems.
+
+💡 **2. Deadlock — The 4 Necessary Coffman Conditions:**
+A deadlock occurs ONLY if all four hold simultaneously:
+1. **Mutual Exclusion** (non-shareable resource)
+2. **Hold and Wait** (holding one resource while waiting for another)
+3. **No Preemption** (resources cannot be forcibly taken)
+4. **Circular Wait** (`P1 → P2 → ... → Pn → P1`)
+
+🎯 **3-Point Revision Summary for Exam Prep:**
+1. Breaking **Circular Wait** (by imposing a global resource ordering) is the most practical deadlock prevention strategy.
+2. **Paging** eliminates external fragmentation by mapping fixed-size logical pages to physical frames via a Page Table + TLB.
+3. A **Mutex** enforces single-thread ownership lock; a **Counting Semaphore** coordinates access across `N` resource instances.
+''';
+    }
+
+    // 5g. Computer Networks (OSI Model, TCP/UDP, HTTP/HTTPS, DNS, IP)
+    if (RegExp(r'\b(osi|tcp|udp|network|networking|http|https|dns|ip address|subnet|protocol|router|routing)\b').hasMatch(q)) {
+      return '''
+🎓 **Computer Networks — OSI Model & Transport Protocols**
+(Target Curriculum: $studentLevel)
+
+📌 **1. The 7-Layer OSI Reference Model (Top → Bottom):**
+7. **Application** (HTTP, HTTPS, DNS, SMTP — user network services)
+6. **Presentation** (TLS encryption, compression, encoding)
+5. **Session** (Dialog control & session checkpoints)
+4. **Transport** (End-to-end segments: **TCP** / **UDP**, port addressing)
+3. **Network** (Logical IP addressing & packet routing: **IP, ICMP, OSPF**)
+2. **Data Link** (MAC framing, ARP, error detection via FCS/CRC, switches)
+1. **Physical** (Raw bit transmission over fiber, copper, RF)
+
+💡 **2. TCP vs. UDP Key Exam Comparison:**
+- **TCP (Transmission Control Protocol):** Connection-oriented (3-Way Handshake: `SYN → SYN-ACK → ACK`), reliable ordering, congestion & flow control. Used for HTTPS, SSH, Email.
+- **UDP (User Datagram Protocol):** Connectionless, minimal 8-byte header, low latency, no retransmission delay. Used for DNS, Live Video/Voice streaming, VoIP, Gaming.
+
+🎯 **3-Point Revision Summary for Exam Prep:**
+1. **DNS** resolves human-readable domain names (`learnozi.pk`) into IP addresses.
+2. **HTTPS** secures HTTP over **TLS** (port `443`) providing confidentiality, integrity, and server authentication.
+3. Routers operate at **Layer 3 (Network)** using IP; Switches operate at **Layer 2 (Data Link)** using MAC tables.
+''';
+    }
+
+    // 5h. Software Engineering, Flutter & Web/REST APIs
+    if (RegExp(r'\b(flutter|dart|stateless|stateful|widget|sdlc|agile|scrum|mvc|mvvm|rest api|software engineering)\b').hasMatch(q)) {
+      return '''
+🎓 **Software Engineering & Flutter Architecture — Exam Guide**
+(Target Curriculum: $studentLevel)
+
+📌 **1. Core Engineering & Flutter Principles:**
+- **StatelessWidget vs. StatefulWidget (Flutter):**
+  - `StatelessWidget`: Immutable configuration; rebuilds only when parent passes updated constructor arguments.
+  - `StatefulWidget`: Separates immutable widget config from a persistent `State<T>` object that triggers reactive UI updates via `setState()` or `ListenableBuilder`.
+- **SDLC & Agile Scrum:** Iterative development in 1–4 week **Sprints** with Product Backlog, Sprint Planning, Daily Standups, and Retrospectives — delivering working increments early.
+- **RESTful APIs:** Stateless client-server communication over HTTP using resource URIs and standard verbs (`GET` read, `POST` create, `PUT/PATCH` update, `DELETE` remove) returning JSON status codes (`200 OK`, `201 Created`, `400 Bad Request`, `401 Unauthorized`, `500 Server Error`).
+
+🎯 **3-Point Revision Summary for Exam Prep:**
+1. Separation of Concerns (UI Screens vs. Business Logic Services vs. Data Models) ensures maintainable, testable apps.
+2. Flutter's 3-tree architecture (**Widget → Element → RenderObject**) reuses RenderObjects for 60–120 FPS performance.
+3. Always handle loading, success, offline fallback, and validation states cleanly in production applications.
+''';
+    }
+
+    // 5i. Rotational & Circular Motion / Ohm's Law / Thermodynamics (Physics)
+    if (RegExp(r'\b(rotation|rotational|circular motion|centripetal|angular|moment of inertia|torque|ohm|thermodynamics|voltage|current)\b').hasMatch(q)) {
+      return '''
+🎓 **Physics — Rotational Dynamics & Electromagnetism Guide**
+(Target Curriculum: $studentLevel)
+
+📌 **1. Fundamental Equations & Definitions:**
+1. **Angular & Linear Link:** `v = r · ω` and `a_t = r · α` (where `θ` is in radians).
+2. **Centripetal Force:** Inward radial force maintaining circular motion:
+   `F_c = (m · v²) / r = m · r · ω²`
+3. **Moment of Inertia & Torque:**
+   - `I = Σ m_i · r_i²` (rotational analogue of mass `m`)
+   - `τ = r × F = I · α` (SI unit: `N·m`)
+4. **Conservation of Angular Momentum:** When net external torque `Στ_ext = 0`, `L = I · ω = constant` (`I₁ω₁ = I₂ω₂`).
+
+💡 **2. Worked Exam Example:**
+A `2 kg` stone rotates in a horizontal circle of radius `0.5 m` at `4 m/s`. Find the centripetal force:
+- `F_c = (m · v²) / r = (2 × 4²) / 0.5 = 32 / 0.5 = 64 N` directed toward the center.
+
+🎯 **3-Point Revision Summary for Exam Prep:**
+1. Always convert angular speed from RPM to `rad/s` using `ω = (2π · N) / 60`.
+2. Ice skaters spin faster when pulling arms inward because decreasing `r` lowers `I`, increasing `ω` to conserve `L = Iω`.
+3. In electrical circuits, Ohm's Law states `V = I · R` and electrical power dissipated is `P = V · I = I²R`.
+''';
+    }
+
+    // 5j. Chemistry & Biology High-Yield Topics
+    if (RegExp(r'\b(photosynthesis|respiration|cell|osmosis|enzyme|acid|base|ph|covalent|ionic|periodic table|mole|molarity|organic chemistry)\b').hasMatch(q)) {
+      return '''
+🎓 **Natural Sciences (Chemistry & Biology) — High-Yield Exam Guide**
+(Target Curriculum: $studentLevel)
+
+📌 **1. Core Conceptual Breakdown:**
+- **Chemical Bonding & pH (Chemistry):**
+  - **Ionic Bond:** Complete electron transfer between metal & non-metal (`NaCl`, high melting point, conducts when molten/aqueous).
+  - **Covalent Bond:** Shared electron pairs between non-metals (`H₂O`, `CH₄`, `CO₂`).
+  - **pH Scale:** `pH = -log₁₀[H⁺]`; `< 7` Acidic, `= 7` Neutral, `> 7` Basic/Alkaline.
+- **Photosynthesis vs. Cellular Respiration (Biology):**
+  - **Photosynthesis (Chloroplast):** `6CO₂ + 6H₂O + Light → C₆H₁₂O₆ + 6O₂` (Light reactions in Thylakoids produce ATP/NADPH; Calvin Cycle in Stroma fixes carbon).
+  - **Aerobic Respiration (Mitochondria):** `C₆H₁₂O₆ + 6O₂ → 6CO₂ + 6H₂O + ~36–38 ATP` (Glycolysis → Krebs Cycle → Electron Transport Chain).
+
+🎯 **3-Point Revision Summary for Exam Prep:**
+1. Enzymes act as biological catalysts by **lowering activation energy (`E_a`)** without being consumed.
+2. Molarity `M = moles of solute / liters of solution` (`mol/L`).
+3. Always write balanced stoichiometric equations with physical state symbols in board/university exams.
+''';
+    }
+
+    // 6. Generic / Custom Question Handler (Cleanly extracts core topic title)
+    final cleanTopic = question
+        .replaceAll(
+          RegExp(
+            r'^(what is|what are|define|explain|describe|tell me about|how does|how to|write a note on)\s+',
+            caseSensitive: false,
+          ),
+          '',
+        )
+        .replaceAll('?', '')
+        .trim();
+    final displayTopic = cleanTopic.isNotEmpty ? cleanTopic : question.trim();
+
     if (isUrdu) {
       return '''
-🎓 **لرنوزی تعلیمی معاون - تفصیلی امتحانی گائیڈ**
-(موضوع: $question | شعبہ: $department | طالب علم: $studentName)
+🎓 **لرنوزی تعلیمی گائیڈ — $displayTopic**
+(شعبہ: $department | طالب علم: $studentName)
 
-📌 **1. بنیادی اور مرحلہ وار تشریح:**
-- آپ کا سوال "$question" شعبہ $department کے امتحانی نقطہ نظر سے انتہائی اہم ہے۔
-- اس تصور کا بنیادی مقصد نظریاتی اصولوں کو عملی مسائل کے حل میں استعمال کرنا ہے۔
-- نصاب کے مطابق اس کے بنیادی عناصر کو الگ الگ نکات میں سمجھنا نتائج کو بہتر بناتا ہے۔
+📌 **1. بنیادی تعریف اور مرحلہ وار تشریح:**
+- **$displayTopic** شعبہ $department کے نصاب کا ایک اہم امتحانی موضوع ہے۔
+- **بنیادی تصور:** یہ موضوع کسی سسٹم یا مسئلے کے بنیادی اصولوں، ساخت (Structure) اور عملی اطلاق کی وضاحت کرتا ہے۔
+- **امتحانی طریقہ کار:** امتحان میں اس سوال کے مکمل نمبر حاصل کرنے کے لیے سب سے پہلے جامع تعریف لکھیں، پھر اس کے اہم اجزاء یا مراحل کو نمبر وار بیان کریں۔
 
-💡 **2. امتحانی عملی مثال:**
-- امتحانی تناظر: $department کے امتحانی سوالات میں اس تصور کا اطلاق۔
-- پہلے معلوم شدہ ڈیٹا (Given Data) درج کریں، پھر متعلقہ اصول یا فارمولا لاگو کریں۔
-- آخری مرحلے میں اکائیوں (Units) اور منطقی استدلال کے ساتھ جواب واضح تحریر کریں۔
+💡 **2. عملی امتحانی خاکہ (Model Answer Structure):**
+1. **تعارف (Definition):** $displayTopic کا بنیادی مقصد اور معیاری تعریف۔
+2. **اہم نکات / فارمولا:** اس کے بنیادی قواعد، شرائط اور تکنیکی پہلو۔
+3. **عملی مثال:** روزمرہ یا نصابی مثال کے ذریعے وضاحت اور نتیجہ۔
 
 🎯 **3. امتحان کے لیے 3 نکاتی خلاصہ:**
-1. اہم اصطلاحات اور تعاریف کی درستگی پر خصوصی توجہ دیں۔
-2. فارمولوں اور بنیادی اصولوں کی روزانہ فلیش کارڈز کے ذریعے دہرائی کریں۔
-3. کمزور پہلوؤں کی نشاندہی اور پریکٹس کے لیے لرنوزی کوئز کا فوری استعمال کریں۔
+1. اہم اصطلاحات (Key Terms) کو ہیڈنگز کے ساتھ واضح لکھیں۔
+2. جہاں ممکن ہو ڈایاگرام، فلو چارٹ یا مثال ضرور شامل کریں۔
+3. مزید پریکٹس کے لیے **Quiz** ٹیب میں "$displayTopic" لکھ کر فوری ٹیسٹ حل کریں!
 ''';
     } else {
       return '''
-🎓 **Learnozi Academic Concept Explainer - Examination Guide**
-(Topic: "$question" | Field: $department | Student: $studentName)
+🎓 **Academic Concept Guide — $displayTopic**
+(Curriculum: $department | Student: $studentName)
 
-📌 **1. Step-by-Step Concept Breakdown:**
-1. **Curriculum Alignment & Core Definition:**
-   For $department students, "$question" is an essential curriculum concept examined in university and board assessments.
-2. **Underlying Principles & Disciplinary Mechanism:**
-   Mastering this topic requires understanding the governing relationships, standard terminology, and domain-specific applications.
-3. **Exam Application & Problem-Solving Approach:**
-   When answering subjective or objective questions on this topic, state the formal textbook definition first, followed by boundary conditions, governing formulas, and practical significance.
+📌 **1. Structured Exam Breakdown:**
+1. **Formal Overview:**
+   **$displayTopic** is a core analytical topic within **$department** assessments, testing both conceptual understanding and structured application.
+2. **Key Mechanisms & Components:**
+   - **Foundational Rule:** Identify the primary definition, inputs/assumptions, and governing relationship of *$displayTopic*.
+   - **Operational Flow:** Break complex behavior into ordered stages (Initialization / Input → Core Transformation / Principle → Output / Verification).
+   - **Constraints & Edge Cases:** Always note boundary conditions, limitations, or trade-offs to earn full analytical marks.
 
-💡 **2. Practical Worked Exam Example:**
-Applied Problem Context for $department:
-- Identify Given Values: Extract parameters directly from the question prompt.
-- Select Formula / Method: Connect the knowns to the unknowns using syllabus-verified equations or algorithmic models.
-- Calculate & Conclude: Substitute figures carefully, state exact units, and explain the disciplinary significance.
+💡 **2. High-Scoring Exam Answer Template:**
+- **Step 1 (Define):** Start with a crisp 2-sentence textbook definition of *$displayTopic*.
+- **Step 2 (Illustrate):** Provide a labeled diagram, equation, or concrete domain example relevant to $department.
+- **Step 3 (Conclude):** Summarize real-world utility and contrast with closely related concepts.
 
 🎯 **3-Point Revision Summary for Exam Prep:**
-1. Core Terminology: Memorize the precise textbook definitions and technical distinctions.
-2. Practical Application: Connect this concept to prerequisite topics and upcoming modules in your syllabus.
-3. Active Recall: Reinforce your retention by generating an adaptive practice quiz on this topic in Learnozi!
+1. Structure long answers with clear sub-headings: *Definition → Mechanism → Example → Advantages/Limitations*.
+2. Highlight technical keywords and units clearly for examiners.
+3. Tap the **Quiz** or **Flashcards** tab and enter **"$displayTopic"** to practice active recall right now!
 ''';
     }
+  }
+
+  /// Evaluates simple arithmetic queries offline (e.g. "What is 25 * 14?", "144 / 12").
+  String? _trySolveSimpleArithmetic(String rawQuestion, bool isUrdu) {
+    final match = RegExp(
+      r'(-?\d+(?:\.\d+)?)\s*([+\-*/x×÷^])\s*(-?\d+(?:\.\d+)?)',
+    ).firstMatch(rawQuestion);
+    if (match == null) return null;
+    // Avoid triggering on hyphenated chapter names like "1-2" inside long text unless math-like
+    final lower = rawQuestion.toLowerCase();
+    final hasOpWord = RegExp(r'[+*/×÷^]|solve|calculate|what is|kitna|کتنا|حل|=\s*\?').hasMatch(lower) ||
+        RegExp(r'^\s*-?\d+(?:\.\d+)?\s*[+\-*/x×÷^]\s*-?\d+(?:\.\d+)?\s*\??\s*$').hasMatch(rawQuestion);
+    if (!hasOpWord) return null;
+
+    final a = double.tryParse(match.group(1)!);
+    final op = match.group(2)!;
+    final b = double.tryParse(match.group(3)!);
+    if (a == null || b == null) return null;
+
+    double result;
+    String opName;
+    switch (op) {
+      case '+':
+        result = a + b;
+        opName = 'Addition';
+        break;
+      case '-':
+        result = a - b;
+        opName = 'Subtraction';
+        break;
+      case '*':
+      case 'x':
+      case '×':
+        result = a * b;
+        opName = 'Multiplication';
+        break;
+      case '/':
+      case '÷':
+        if (b == 0) {
+          return isUrdu
+              ? '⚠️ صفر (0) سے تقسیم ریاضی میں غیر متعین (Undefined) ہے۔'
+              : '⚠️ Division by zero (`0`) is mathematically **undefined**.';
+        }
+        result = a / b;
+        opName = 'Division';
+        break;
+      case '^':
+        result = 1;
+        if (b >= 0 && b == b.roundToDouble() && b <= 20) {
+          for (var i = 0; i < b.toInt(); i++) {
+            result *= a;
+          }
+          opName = 'Exponentiation';
+        } else {
+          return null;
+        }
+        break;
+      default:
+        return null;
+    }
+
+    String fmt(double v) =>
+        v == v.roundToDouble() ? v.toInt().toString() : v.toStringAsFixed(4).replaceFirst(RegExp(r'0+$'), '').replaceFirst(RegExp(r'\.$'), '');
+
+    final expr = '${fmt(a)} $op ${fmt(b)}';
+    final ans = fmt(result);
+    return isUrdu
+        ? '🧮 **حساب کا نتیجہ:**\n\n`$expr = $ans`\n\n- پہلا عدد: `${fmt(a)}`\n- عمل: `$op` ($opName)\n- دوسرا عدد: `${fmt(b)}`\n- **درست جواب:** **$ans**'
+        : '🧮 **Step-by-Step Calculation ($opName):**\n\n`$expr = $ans`\n\n- **First Operand:** `${fmt(a)}`\n- **Operation:** `$op` ($opName)\n- **Second Operand:** `${fmt(b)}`\n- **Final Answer:** **$ans**';
   }
 }

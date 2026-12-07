@@ -16,6 +16,20 @@ class GeminiClient {
   static String? lastApiError;
   static int? lastStatusCode;
   static DateTime? _geminiCooldownUntil;
+  static DateTime? _networkOfflineUntil;
+
+  static bool get _isNetworkInOfflineCooldown =>
+      _networkOfflineUntil != null && DateTime.now().isBefore(_networkOfflineUntil!);
+
+  static bool _looksLikeOfflineError(Object e) {
+    final msg = e.toString().toLowerCase();
+    return msg.contains('socketexception') ||
+        msg.contains('failed host lookup') ||
+        msg.contains('network is unreachable') ||
+        msg.contains('connection refused') ||
+        msg.contains('xmlhttprequest error') ||
+        msg.contains('clientexception');
+  }
 
   static const List<String> _candidateModels = [
     'gemini-3.5-flash-lite',
@@ -33,6 +47,9 @@ class GeminiClient {
     bool jsonMode = false,
     Duration timeout = const Duration(seconds: 5),
   }) async {
+    if (_isNetworkInOfflineCooldown) {
+      return null;
+    }
     if (_geminiCooldownUntil != null &&
         DateTime.now().isBefore(_geminiCooldownUntil!)) {
       return null;
@@ -111,6 +128,10 @@ class GeminiClient {
       } catch (e) {
         lastApiError = 'Model $modelName Exception: $e';
         debugPrint('Gemini API Exception ($modelName): $e');
+        if (_looksLikeOfflineError(e)) {
+          _networkOfflineUntil = DateTime.now().add(const Duration(seconds: 30));
+          return null;
+        }
         _geminiCooldownUntil = DateTime.now().add(const Duration(minutes: 2));
       }
     }
@@ -121,8 +142,11 @@ class GeminiClient {
   static Future<String?> callFreeOpenAi({
     required List<Map<String, String>> messages,
     bool jsonMode = false,
-    Duration timeout = const Duration(seconds: 12),
+    Duration timeout = const Duration(seconds: 6),
   }) async {
+    if (_isNetworkInOfflineCooldown) {
+      return null;
+    }
     for (final model in const ['openai-fast']) {
       try {
         final response = await _httpClient
@@ -154,6 +178,9 @@ class GeminiClient {
         }
       } catch (e) {
         debugPrint('Free AI ($model) failed: $e');
+        if (_looksLikeOfflineError(e)) {
+          _networkOfflineUntil = DateTime.now().add(const Duration(seconds: 30));
+        }
       }
     }
     return null;
