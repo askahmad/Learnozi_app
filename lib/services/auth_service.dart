@@ -1,6 +1,8 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../models/user_profile.dart';
 import 'adaptive_service.dart';
 import 'document_service.dart';
@@ -55,6 +57,46 @@ class AuthService extends ChangeNotifier {
     }
   }
 
+  static const String _registeredEmailsKey = 'registered_emails';
+
+  Future<void> _markEmailRegistered(String? email) async {
+    final normalized = email?.trim().toLowerCase() ?? '';
+    if (normalized.isEmpty) return;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final list = prefs.getStringList(_registeredEmailsKey) ?? <String>[];
+      if (!list.contains(normalized)) {
+        list.add(normalized);
+        await prefs.setStringList(_registeredEmailsKey, list);
+      }
+    } catch (_) {}
+    try {
+      await FirebaseFirestore.instance
+          .collection(_registeredEmailsKey)
+          .doc(normalized)
+          .set({'email': normalized, 'registeredAt': DateTime.now().toIso8601String()});
+    } catch (_) {}
+  }
+
+  Future<bool> _isEmailRegistered(String? email) async {
+    final normalized = email?.trim().toLowerCase() ?? '';
+    if (normalized.isEmpty) return false;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final list = prefs.getStringList(_registeredEmailsKey) ?? <String>[];
+      if (list.contains(normalized)) return true;
+    } catch (_) {}
+    try {
+      final doc = await FirebaseFirestore.instance
+          .collection(_registeredEmailsKey)
+          .doc(normalized)
+          .get()
+          .timeout(const Duration(seconds: 4));
+      if (doc.exists) return true;
+    } catch (_) {}
+    return false;
+  }
+
   // 1. User Registration (Sign Up)
   Future<String?> signUp({
     required String name,
@@ -79,6 +121,7 @@ class AuthService extends ChangeNotifier {
         await credential.user!.reload();
       }
 
+      await _markEmailRegistered(email);
       _isDemoActive = false;
       notifyListeners();
       return null; // Success (no error)
@@ -125,6 +168,7 @@ class AuthService extends ChangeNotifier {
         email: email.trim(),
         password: password.trim(),
       );
+      await _markEmailRegistered(email);
       _isDemoActive = false;
       await _hydrateAllUserServices(_auth.currentUser);
       notifyListeners();
@@ -297,8 +341,12 @@ class AuthService extends ChangeNotifier {
 
       final bool isNewUser =
           userCredential.additionalUserInfo?.isNewUser ?? false;
+      final String effectiveEmail =
+          (user.email ?? googleEmail ?? '').trim().toLowerCase();
+      final bool alreadyRegistered =
+          !isNewUser || await _isEmailRegistered(effectiveEmail);
 
-      if (!isSignUp && isNewUser) {
+      if (!isSignUp && !alreadyRegistered) {
         // Login page: reject unregistered users and clean up the auto-created Firebase user
         try {
           await user.delete();
@@ -312,8 +360,13 @@ class AuthService extends ChangeNotifier {
         return 'No registered account found for this Google email. Please sign up first.';
       }
 
-      if (isSignUp && !isNewUser) {
+      if (isSignUp && alreadyRegistered) {
         // Sign-up page: reject already-registered users
+        if (isNewUser) {
+          try {
+            await user.delete();
+          } catch (_) {}
+        }
         try {
           await _googleSignIn.signOut();
         } catch (_) {}
@@ -323,14 +376,15 @@ class AuthService extends ChangeNotifier {
         return 'This Google account is already registered. Please sign in instead.';
       }
 
-      if (isSignUp && isNewUser) {
+      if (isSignUp && !alreadyRegistered) {
         // Keep user on SignupScreen to collect academic/profile details before entering dashboard
         _isDemoActive = false;
         _isCompletingProfile = true;
         return null;
       }
 
-      // Existing user logging in
+      // Existing user logging in (either originally Google or originally Email/Password)
+      await _markEmailRegistered(effectiveEmail);
       _isDemoActive = false;
       await _hydrateAllUserServices(user, fallbackName: googleDisplayName);
       UserService().updateProfile(
@@ -381,6 +435,7 @@ class AuthService extends ChangeNotifier {
 
   /// Called after the user finishes filling out their academic profile on SignupScreen.
   Future<void> completeGoogleSignUpProfile() async {
+    await _markEmailRegistered(_auth.currentUser?.email);
     _isDemoActive = false;
     _isCompletingProfile = false;
     notifyListeners();
