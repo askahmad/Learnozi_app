@@ -8,6 +8,7 @@ import '../services/quota_service.dart';
 import '../services/user_service.dart';
 import '../services/flashcard_service.dart';
 import '../widgets/academic_markdown_view.dart';
+import 'flashcards_screen.dart';
 import 'quiz_screen.dart';
 
 class DocumentChatScreen extends StatefulWidget {
@@ -76,9 +77,92 @@ class _DocumentChatScreenState extends State<DocumentChatScreen> {
     });
   }
 
+  Future<void> _generateAndOpenFlashcards(
+    UploadedDoc doc, {
+    String? userPrompt,
+  }) async {
+    if (_isProcessing) return;
+    setState(() => _isProcessing = true);
+    _scrollToBottom();
+
+    try {
+      final generated = await _docService.generateFlashcardsFromDoc(doc);
+      final flashService = FlashcardService();
+      int added = 0;
+      for (final card in generated.reversed) {
+        final front = card['front']?.trim() ?? '';
+        final back = card['back']?.trim() ?? '';
+        if (front.isEmpty || back.isEmpty) continue;
+        flashService.addFlashcard(
+          category: 'Study Notes',
+          front: front,
+          back: back,
+        );
+        added++;
+      }
+
+      _docService.logFlashcardGenerationInChat(
+        doc.id,
+        userPrompt ?? 'Generate Flashcards from "${doc.name}"',
+        added,
+      );
+
+      if (!mounted) return;
+      setState(() => _isProcessing = false);
+
+      await Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => FlashcardsScreen(
+            initialCategory: 'Study Notes',
+            generatedCount: added,
+            sourceTitle: doc.name,
+          ),
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isProcessing = false);
+      }
+    }
+  }
+
+  Future<void> _handleQuickQuestionFormat(String format, String label) async {
+    if (_selectedDocId == null || _isProcessing) return;
+    if (!_quotaService.canMakeAiRequest()) {
+      _showQuotaDialog();
+      return;
+    }
+    setState(() => _isProcessing = true);
+    _scrollToBottom();
+
+    await _docService.askDocumentChat(
+      docId: _selectedDocId!,
+      question: label,
+      language: _userService.profile.language,
+      questionFormat: format,
+    );
+
+    if (mounted) {
+      setState(() => _isProcessing = false);
+      _scrollToBottom();
+    }
+  }
+
   Future<void> _handleSendMessage() async {
     final query = _textController.text.trim();
     if (query.isEmpty || _selectedDocId == null || _isProcessing) return;
+
+    final lower = query.toLowerCase();
+    final doc = _currentDoc;
+    if (doc != null &&
+        (lower.contains('flashcard') ||
+            lower.contains('flash card') ||
+            lower.contains('فلیش کارڈ'))) {
+      _textController.clear();
+      await _generateAndOpenFlashcards(doc, userPrompt: query);
+      return;
+    }
 
     if (!_quotaService.canMakeAiRequest()) {
       _showQuotaDialog();
@@ -781,12 +865,74 @@ class _DocumentChatScreenState extends State<DocumentChatScreen> {
                   ),
           ),
 
+          // Quick Exam Question Format & Flashcards Bar
+          if (doc != null)
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                border: Border(top: BorderSide(color: Color(0xFFE3E6E1))),
+              ),
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    _buildQuickFormatChip(
+                      label: 'MCQs Only',
+                      icon: Icons.check_circle_outline_rounded,
+                      onTap: () => _handleQuickQuestionFormat(
+                        'mcq',
+                        'Generate 5 MCQs strictly from this document',
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    _buildQuickFormatChip(
+                      label: 'Short Questions',
+                      icon: Icons.short_text_rounded,
+                      onTap: () => _handleQuickQuestionFormat(
+                        'short',
+                        'Generate 5 Short-Answer Questions strictly from this document',
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    _buildQuickFormatChip(
+                      label: 'Long Questions',
+                      icon: Icons.subject_rounded,
+                      onTap: () => _handleQuickQuestionFormat(
+                        'long',
+                        'Generate 3 Detailed Long Questions strictly from this document',
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    _buildQuickFormatChip(
+                      label: 'Mixed Exam',
+                      icon: Icons.assignment_outlined,
+                      onTap: () => _handleQuickQuestionFormat(
+                        'mixed',
+                        'Generate a Mixed Exam (MCQs, Short & Long Questions) from this document',
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    _buildQuickFormatChip(
+                      label: 'Flashcards',
+                      icon: Icons.style_rounded,
+                      isAccent: true,
+                      onTap: () => _generateAndOpenFlashcards(doc),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
           // Message Input Bar
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               color: Colors.white,
-              border: Border(top: BorderSide(color: Color(0xFFE3E6E1))),
+              border: doc == null
+                  ? const Border(top: BorderSide(color: Color(0xFFE3E6E1)))
+                  : null,
             ),
             child: SafeArea(
               child: Row(
@@ -945,7 +1091,10 @@ class _DocumentChatScreenState extends State<DocumentChatScreen> {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (_) => QuizScreen(initialTopic: doc.name),
+                        builder: (_) => QuizScreen(
+                          initialTopic: doc.name,
+                          documentContext: doc.content,
+                        ),
                       ),
                     );
                   },
@@ -970,35 +1119,7 @@ class _DocumentChatScreenState extends State<DocumentChatScreen> {
               ),
               const SizedBox(width: 8),
               ElevatedButton.icon(
-                onPressed: () {
-                  final flashService = FlashcardService();
-                  int added = 0;
-                  for (var i = 0; i < doc.keyPoints.length; i++) {
-                    final pt = doc.keyPoints[i];
-                    final parts = pt.split(':');
-                    final front = parts.isNotEmpty
-                        ? parts.first.replaceAll('•', '').trim()
-                        : 'Concept ${i + 1}';
-                    final back = parts.length > 1
-                        ? parts.sublist(1).join(':').trim()
-                        : pt;
-                    flashService.addFlashcard(
-                      category: 'Study Notes',
-                      front: '$front (${doc.name})',
-                      back: back,
-                    );
-                    added++;
-                  }
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        'Generated $added SM-2 Flashcards from this note!',
-                      ),
-                      backgroundColor: const Color(0xFF10B981),
-                      behavior: SnackBarBehavior.floating,
-                    ),
-                  );
-                },
+                onPressed: _isProcessing ? null : () => _generateAndOpenFlashcards(doc),
                 icon: const Icon(Icons.style_rounded, size: 15),
                 label: const Text(
                   'Make Flashcards',
@@ -1079,6 +1200,47 @@ class _DocumentChatScreenState extends State<DocumentChatScreen> {
                 style: const TextStyle(fontSize: 10, color: Color(0xFF8A9590)),
               ),
             ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildQuickFormatChip({
+    required String label,
+    required IconData icon,
+    required VoidCallback onTap,
+    bool isAccent = false,
+  }) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(20),
+      onTap: _isProcessing ? null : onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6.5),
+        decoration: BoxDecoration(
+          color: isAccent ? const Color(0xFF0B6B4F) : const Color(0xFFF4F5F2),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: isAccent ? const Color(0xFF0B6B4F) : const Color(0xFFD5DBD7),
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              icon,
+              size: 14,
+              color: isAccent ? Colors.white : const Color(0xFF0B6B4F),
+            ),
+            const SizedBox(width: 5),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w700,
+                color: isAccent ? Colors.white : const Color(0xFF15211C),
+              ),
+            ),
           ],
         ),
       ),

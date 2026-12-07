@@ -7,15 +7,22 @@ class QuotaService extends ChangeNotifier {
   QuotaService._internal();
 
   static const String _storageKey = 'daily_quota';
-  static const int maxDailyAiRequests = 15;
-  static const int maxDailyDocUploads = 3;
-  static const int maxFileSizeMb = 5;
+  static const String _planConfigKey = 'admin_free_plan_config';
+
+  int _dailyAiLimit = 15;
+  int _dailyDocLimit = 3;
+  int _maxFileSizeLimitMb = 5;
+
+  static int get maxDailyAiRequests => _instance._dailyAiLimit;
+  static int get maxDailyDocUploads => _instance._dailyDocLimit;
+  static int get maxFileSizeMb => _instance._maxFileSizeLimitMb;
 
   int _usedAiRequestsToday = 0;
   int _usedDocUploadsToday = 0;
   DateTime _lastDate = DateTime.now();
 
   Future<void> loadFromStorage() async {
+    await loadPlanConfig();
     final raw = await StorageService().loadJson(_storageKey, preferCloud: false);
     if (raw is Map) {
       _usedAiRequestsToday = (raw['aiRequests'] as num?)?.toInt() ?? 0;
@@ -24,6 +31,45 @@ class QuotaService extends ChangeNotifier {
       _checkDailyReset();
       notifyListeners();
     }
+  }
+
+  Future<void> loadPlanConfig() async {
+    final cfg = await StorageService().loadJson(_planConfigKey, global: true);
+    if (cfg is Map) {
+      _dailyAiLimit = (cfg['dailyAiLimit'] as num?)?.toInt() ?? 15;
+      _dailyDocLimit = (cfg['dailyDocLimit'] as num?)?.toInt() ?? 3;
+      _maxFileSizeLimitMb = (cfg['maxFileSizeMb'] as num?)?.toInt() ?? 5;
+      notifyListeners();
+    }
+  }
+
+  Future<void> updatePlanLimits({
+    required int dailyAiLimit,
+    required int dailyDocLimit,
+    required int maxFileSizeMb,
+  }) async {
+    _dailyAiLimit = dailyAiLimit.clamp(1, 500);
+    _dailyDocLimit = dailyDocLimit.clamp(1, 100);
+    _maxFileSizeLimitMb = maxFileSizeMb.clamp(1, 50);
+    await StorageService().saveJson(
+      _planConfigKey,
+      {
+        'dailyAiLimit': _dailyAiLimit,
+        'dailyDocLimit': _dailyDocLimit,
+        'maxFileSizeMb': _maxFileSizeLimitMb,
+        'updatedAt': DateTime.now().toIso8601String(),
+      },
+      global: true,
+    );
+    notifyListeners();
+  }
+
+  void resetTodayUsage() {
+    _usedAiRequestsToday = 0;
+    _usedDocUploadsToday = 0;
+    _lastDate = DateTime.now();
+    _persist();
+    notifyListeners();
   }
 
   void _persist() {

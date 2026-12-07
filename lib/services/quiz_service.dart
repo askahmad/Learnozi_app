@@ -82,22 +82,27 @@ class QuizService extends ChangeNotifier {
     required String quizType, // 'mcq', 'short', 'long', 'mixed'
     int count = 5,
     List<String> weakTopics = const [],
+    String? documentContext,
   }) async {
     if (!QuotaService().canMakeAiRequest()) {
       throw Exception('Daily AI request limit reached. Resets at midnight.');
     }
 
+    final normalizedType = quizType.trim().toLowerCase();
     final weakTopicClause = weakTopics.isNotEmpty
         ? 'Give extra focus and attention to these identified weak topics: ${weakTopics.join(', ')}.'
         : '';
 
-    final prompt = '''
-Create $count $quizType exam preparation questions on "$topic" (Subject: $subject) for $studentLevel students in Pakistan.
-$weakTopicClause
+    final docClause = (documentContext != null && documentContext.trim().isNotEmpty)
+        ? '\nBase every question strictly on this attached study document:\n"""\n${documentContext.length > 3500 ? documentContext.substring(0, 3500) : documentContext}\n"""\n'
+        : '';
 
-Return ONLY valid JSON matching this exact structure:
-{
-  "questions": [
+    String strictFormatRule;
+    String schemaExample;
+    if (normalizedType == 'mcq') {
+      strictFormatRule =
+          'STRICT FORMAT RULE: Generate ONLY Multiple-Choice Questions (MCQs). Every single question MUST have "type": "mcq" and exactly 4 options ["A) ...", "B) ...", "C) ...", "D) ..."]. Do NOT include any short or long written questions.';
+      schemaExample = '''
     {
       "type": "mcq",
       "question": "Question text here?",
@@ -105,10 +110,72 @@ Return ONLY valid JSON matching this exact structure:
       "answer": "A) ...",
       "explanation": "Why this option is correct.",
       "topic_tag": "Specific sub-topic"
+    }''';
+    } else if (normalizedType == 'short') {
+      strictFormatRule =
+          'STRICT FORMAT RULE: Generate ONLY Short-Answer Questions (concise 2-3 sentence exam answers). Every single question MUST have "type": "short" and "options": []. Do NOT include any MCQs or long questions.';
+      schemaExample = '''
+    {
+      "type": "short",
+      "question": "Define and briefly explain ...?",
+      "options": [],
+      "answer": "Concise 2-3 sentence ideal exam answer.",
+      "explanation": "Key grading rubric points.",
+      "topic_tag": "Specific sub-topic"
+    }''';
+    } else if (normalizedType == 'long') {
+      strictFormatRule =
+          'STRICT FORMAT RULE: Generate ONLY Long-Answer / Descriptive Exam Questions (detailed structured analytical answers). Every single question MUST have "type": "long" and "options": []. Do NOT include any MCQs or short questions.';
+      schemaExample = '''
+    {
+      "type": "long",
+      "question": "Explain in detail the working, derivation/principles, and applications of ...?",
+      "options": [],
+      "answer": "Comprehensive multi-point model answer covering definition, mechanism, example, and conclusion.",
+      "explanation": "Full marks rubric breakdown.",
+      "topic_tag": "Specific sub-topic"
+    }''';
+    } else {
+      strictFormatRule =
+          'STRICT FORMAT RULE: Generate a Mixed Exam containing a combination of Multiple-Choice ("mcq" with 4 options), Short-Answer ("short" with "options": []), and Long-Answer ("long" with "options": []) questions.';
+      schemaExample = '''
+    {
+      "type": "mcq",
+      "question": "MCQ text?",
+      "options": ["A) ...", "B) ...", "C) ...", "D) ..."],
+      "answer": "A) ...",
+      "explanation": "Explanation.",
+      "topic_tag": "Sub-topic"
+    },
+    {
+      "type": "short",
+      "question": "Short question text?",
+      "options": [],
+      "answer": "Concise 2-3 sentence model answer.",
+      "explanation": "Key rubric.",
+      "topic_tag": "Sub-topic"
+    },
+    {
+      "type": "long",
+      "question": "Detailed long question text?",
+      "options": [],
+      "answer": "Comprehensive model answer.",
+      "explanation": "Full rubric.",
+      "topic_tag": "Sub-topic"
+    }''';
     }
+
+    final prompt = '''
+Create $count exam preparation questions on "$topic" (Subject: $subject) for $studentLevel students in Pakistan.
+$strictFormatRule
+$weakTopicClause
+$docClause
+Return ONLY valid JSON matching this exact structure:
+{
+  "questions": [
+$schemaExample
   ]
 }
-For short or long questions, set "type" to "short" or "long", omit or provide empty "options", and give the ideal model answer in "answer".
 ''';
 
     // 1. Tier 1: Google Gemini (via shared GeminiClient)
@@ -124,15 +191,21 @@ For short or long questions, set "type" to "short" or "long", omit or provide em
         ],
         temperature: 0.3,
         jsonMode: true,
-        timeout: const Duration(seconds: 8),
+        timeout: const Duration(seconds: 5),
       );
 
       if (rawText != null && rawText.isNotEmpty) {
         final parsed = jsonDecode(GeminiClient.stripMarkdownFences(rawText));
         final questionsJson = parsed['questions'] as List?;
         if (questionsJson != null && questionsJson.isNotEmpty) {
-          QuotaService().consumeAiRequest();
-          return questionsJson.map((q) => QuizQuestion.fromJson(q)).toList();
+          final enforced = _enforceQuizType(
+            questionsJson.map((q) => QuizQuestion.fromJson(q)).toList(),
+            normalizedType,
+          );
+          if (enforced.isNotEmpty) {
+            QuotaService().consumeAiRequest();
+            return enforced;
+          }
         }
       }
     } catch (e) {
@@ -145,20 +218,56 @@ For short or long questions, set "type" to "short" or "long", omit or provide em
         topic: topic,
         subject: subject,
         studentLevel: studentLevel,
-        quizType: quizType,
+        quizType: normalizedType,
         count: count,
         prompt: prompt,
       );
       if (freeQuestions != null && freeQuestions.isNotEmpty) {
-        QuotaService().consumeAiRequest();
-        return freeQuestions;
+        final enforced = _enforceQuizType(freeQuestions, normalizedType);
+        if (enforced.isNotEmpty) {
+          QuotaService().consumeAiRequest();
+          return enforced;
+        }
       }
     } catch (e) {
       debugPrint('Free AI quiz generation error: $e');
     }
 
     // 3. Tier 3: Fallback offline mock quiz so students can test even when offline
-    return _generateOfflineFallbackQuestions(topic, subject, quizType, count);
+    return _generateOfflineFallbackQuestions(topic, subject, normalizedType, count);
+  }
+
+  List<QuizQuestion> _enforceQuizType(List<QuizQuestion> list, String normalizedType) {
+    if (normalizedType == 'mcq') {
+      return list.where((q) => q.type == QuestionType.mcq && q.options.isNotEmpty).toList();
+    } else if (normalizedType == 'short') {
+      return list
+          .where((q) => q.type != QuestionType.mcq || q.options.isEmpty)
+          .map((q) => QuizQuestion(
+                id: q.id,
+                type: QuestionType.short,
+                question: q.question,
+                options: const [],
+                correctAnswer: q.correctAnswer,
+                explanation: q.explanation,
+                topicTag: q.topicTag,
+              ))
+          .toList();
+    } else if (normalizedType == 'long') {
+      return list
+          .where((q) => q.type != QuestionType.mcq || q.options.isEmpty)
+          .map((q) => QuizQuestion(
+                id: q.id,
+                type: QuestionType.long,
+                question: q.question,
+                options: const [],
+                correctAnswer: q.correctAnswer,
+                explanation: q.explanation,
+                topicTag: q.topicTag,
+              ))
+          .toList();
+    }
+    return list;
   }
 
   /// Free AI Quiz generator for zero-cost operation across any department
@@ -505,28 +614,113 @@ Score must be a number between 0.0 and 1.0.
       ]);
     }
 
-    // Filter by requested question type if specific
-    List<QuizQuestion> filtered;
+    // Filter strictly by requested question type — NEVER backfill wrong question types!
     if (type == 'mcq') {
-      filtered = list.where((q) => q.type == QuestionType.mcq).toList();
-    } else if (type == 'short') {
-      filtered = list.where((q) => q.type == QuestionType.short).toList();
-    } else if (type == 'long') {
-      filtered = list.where((q) => q.type == QuestionType.long).toList();
-    } else {
-      filtered = list; // mixed
-    }
-
-    // If filtered is empty or less than count, backfill from list
-    if (filtered.length < count) {
-      for (final q in list) {
-        if (!filtered.contains(q)) {
-          filtered.add(q);
-        }
+      final filtered = list.where((q) => q.type == QuestionType.mcq).toList();
+      final extras = <QuizQuestion>[
+        QuizQuestion(
+          id: 'fb_mcq_extra_1',
+          type: QuestionType.mcq,
+          question: 'Which statement accurately describes a primary rule of "$topic" in $subject?',
+          options: [
+            'A) It follows systematic axioms, definitions, and boundary conditions',
+            'B) It operates randomly without governing equations or rules',
+            'C) It contradicts foundational $subject principles',
+            'D) It has no practical or theoretical significance'
+          ],
+          correctAnswer: 'A) It follows systematic axioms, definitions, and boundary conditions',
+          explanation: 'Every academic principle in $subject relies on defined conditions and logical consistency.',
+          topicTag: topic,
+        ),
+        QuizQuestion(
+          id: 'fb_mcq_extra_2',
+          type: QuestionType.mcq,
+          question: 'What is the most common exam mistake students make when solving "$topic" problems?',
+          options: [
+            'A) Writing units and steps clearly',
+            'B) Misapplying assumptions or ignoring boundary conditions',
+            'C) Checking the final result',
+            'D) Stating the core formula first'
+          ],
+          correctAnswer: 'B) Misapplying assumptions or ignoring boundary conditions',
+          explanation: 'Ignoring constraints or units is the leading cause of lost marks in exams.',
+          topicTag: topic,
+        ),
+      ];
+      for (final ex in extras) {
         if (filtered.length >= count) break;
+        filtered.add(ex);
       }
+      return filtered.take(count).toList();
+    } else if (type == 'short') {
+      final filtered = list.where((q) => q.type == QuestionType.short).toList();
+      final extras = <QuizQuestion>[
+        QuizQuestion(
+          id: 'fb_short_extra_1',
+          type: QuestionType.short,
+          question: 'Define "$topic" in the context of $subject in 2–3 concise sentences.',
+          correctAnswer: '$topic refers to the core principles, structural relationships, and analytical methods used in $subject to model and solve domain problems accurately.',
+          explanation: 'Tests concise conceptual definition.',
+          topicTag: topic,
+        ),
+        QuizQuestion(
+          id: 'fb_short_extra_2',
+          type: QuestionType.short,
+          question: 'State two key properties or conditions required when applying "$topic".',
+          correctAnswer: '1) Identify all given parameters and constraints accurately. 2) Apply the governing principles of $topic consistently while verifying edge cases.',
+          explanation: 'Tests practical recall of conditions and properties.',
+          topicTag: topic,
+        ),
+        QuizQuestion(
+          id: 'fb_short_extra_3',
+          type: QuestionType.short,
+          question: 'Give one real-world application of "$topic" in $subject and explain why it matters.',
+          correctAnswer: '$topic is widely applied in analytical modeling and system design within $subject to optimize accuracy, efficiency, and predictability.',
+          explanation: 'Evaluates applied understanding.',
+          topicTag: topic,
+        ),
+      ];
+      for (final ex in extras) {
+        if (filtered.length >= count) break;
+        filtered.add(ex);
+      }
+      return filtered.take(count).toList();
+    } else if (type == 'long') {
+      final filtered = list.where((q) => q.type == QuestionType.long).toList();
+      final extras = <QuizQuestion>[
+        QuizQuestion(
+          id: 'fb_long_extra_1',
+          type: QuestionType.long,
+          question: 'Explain "$topic" in detail. Discuss its theoretical foundation, step-by-step working mechanism, and key applications in $subject.',
+          correctAnswer: '1. Introduction & Definition: Define $topic clearly within $subject.\n2. Core Mechanism / Derivation: Present the step-by-step logical or mathematical framework.\n3. Applications & Limitations: Highlight real-world applications along with key assumptions and boundary conditions.',
+          explanation: 'Evaluates structured, board/university-level descriptive writing.',
+          topicTag: topic,
+        ),
+        QuizQuestion(
+          id: 'fb_long_extra_2',
+          type: QuestionType.long,
+          question: 'Compare the theoretical assumptions and practical implementation challenges of "$topic" in $subject with suitable examples.',
+          correctAnswer: 'A strong descriptive answer outlines the ideal theoretical model of $topic, contrasts it with real-world constraints, provides a worked example, and summarizes best practices to avoid common errors.',
+          explanation: 'Tests critical analysis and comprehensive synthesis.',
+          topicTag: topic,
+        ),
+        QuizQuestion(
+          id: 'fb_long_extra_3',
+          type: QuestionType.long,
+          question: 'Critically analyze a standard exam problem involving "$topic", detailing every stage from problem formulation to verification.',
+          correctAnswer: '1. Problem Formulation: List knowns, unknowns, and governing laws of $topic.\n2. Step-by-Step Solution: Execute each analytical step systematically.\n3. Verification: Validate consistency, units/complexity, and edge cases.',
+          explanation: 'Assesses end-to-end exam mastery.',
+          topicTag: topic,
+        ),
+      ];
+      for (final ex in extras) {
+        if (filtered.length >= count) break;
+        filtered.add(ex);
+      }
+      return filtered.take(count).toList();
     }
 
-    return filtered.take(count).toList();
+    // Mixed exam: keep balanced mix of MCQ, Short, and Long
+    return list.take(count).toList();
   }
 }

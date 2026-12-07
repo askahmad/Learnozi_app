@@ -183,13 +183,14 @@ Physics Class 11 - Chapter 5: Rotational and Circular Motion.
     required int byteSize,
     Uint8List? pdfBytes,
   }) async {
-    // 5MB limit check (FR-03)
-    if (byteSize > 5 * 1024 * 1024) {
-      throw Exception('File size exceeds 5 MB limit. Please upload a smaller document.');
+    final maxMb = QuotaService.maxFileSizeMb;
+    if (byteSize > maxMb * 1024 * 1024) {
+      throw Exception('File size exceeds $maxMb MB limit. Please upload a smaller document.');
     }
 
     if (!QuotaService().canUploadDocument()) {
-      throw Exception('Daily document upload quota reached (3/3). Please try again tomorrow.');
+      final cap = QuotaService.maxDailyDocUploads;
+      throw Exception('Daily document upload quota reached ($cap/$cap). Please try again tomorrow.');
     }
 
     final isPdf = pdfBytes != null || docName.toLowerCase().endsWith('.pdf');
@@ -251,7 +252,7 @@ $excerpt
           ],
           temperature: 0.3,
           jsonMode: true,
-          timeout: const Duration(seconds: 35),
+          timeout: const Duration(seconds: 6),
         );
         if (rawText != null && rawText.isNotEmpty) {
           final parsed = jsonDecode(GeminiClient.stripMarkdownFences(rawText));
@@ -373,11 +374,177 @@ $excerpt
     return result.isNotEmpty ? result : content.substring(0, maxChars);
   }
 
+  String? _detectQuestionFormat(String question, String? explicitFormat) {
+    if (explicitFormat != null && explicitFormat.trim().isNotEmpty) {
+      return explicitFormat.trim().toLowerCase();
+    }
+    final q = question.toLowerCase();
+    final hasMcq = q.contains('mcq') || q.contains('multiple choice') || q.contains('ایم سی کیو');
+    final hasShort = q.contains('short question') || q.contains('short answer') || q.contains('شارٹ');
+    final hasLong = q.contains('long question') || q.contains('detailed question') || q.contains('descriptive') || q.contains('لانگ');
+    final hasMix = q.contains('mix') || q.contains('all type') || q.contains('مکس');
+
+    if (hasMix || ((hasMcq ? 1 : 0) + (hasShort ? 1 : 0) + (hasLong ? 1 : 0) > 1)) {
+      return 'mixed';
+    }
+    if (hasMcq) return 'mcq';
+    if (hasShort) return 'short';
+    if (hasLong) return 'long';
+    return null;
+  }
+
+  String _buildFormatInstruction(String? format) {
+    switch (format) {
+      case 'mcq':
+        return '\nSTRICT FORMAT RULE: Generate ONLY 5 Multiple-Choice Questions (MCQs) strictly from this document, each with 4 options (A, B, C, D) and provide the Correct Answer + 1-line explanation. Do NOT include any short or long written questions.';
+      case 'short':
+        return '\nSTRICT FORMAT RULE: Generate ONLY 5 Short-Answer Questions strictly from this document, each followed by a concise 2–3 sentence model answer. Do NOT include any MCQs or long questions.';
+      case 'long':
+        return '\nSTRICT FORMAT RULE: Generate ONLY 3 Detailed Long-Answer / Descriptive Exam Questions strictly from this document, each followed by a structured multi-point model answer. Do NOT include any MCQs or short questions.';
+      case 'mixed':
+        return '\nSTRICT FORMAT RULE: Generate a Mixed Exam Paper strictly from this document divided into:\n- Section A: 3 Multiple-Choice Questions (MCQs with options A-D & answers)\n- Section B: 2 Short-Answer Questions (with concise 2–3 sentence answers)\n- Section C: 1 Detailed Long-Answer Question (with structured model answer).';
+      default:
+        return '';
+    }
+  }
+
+  /// Generates crisp Q&A flashcards directly from an uploaded document.
+  Future<List<Map<String, String>>> generateFlashcardsFromDoc(UploadedDoc doc) async {
+    final excerpt = doc.content.length > 3500
+        ? doc.content.substring(0, 3500)
+        : doc.content;
+
+    final prompt = '''
+Create 5 high-yield study flashcards strictly from this document ("${doc.name}").
+Return ONLY valid JSON matching this exact structure:
+{
+  "flashcards": [
+    {
+      "front": "Clear exam question or concept prompt?",
+      "back": "Concise, accurate 1-2 sentence answer."
+    }
+  ]
+}
+
+Document:
+"""
+$excerpt
+"""
+''';
+
+    // 1. Try Gemini fast
+    if (GeminiClient.cleanApiKey.isNotEmpty) {
+      try {
+        final raw = await GeminiClient.generateContent(
+          contents: [
+            {
+              'role': 'user',
+              'parts': [
+                {'text': prompt}
+              ],
+            }
+          ],
+          temperature: 0.3,
+          jsonMode: true,
+          timeout: const Duration(seconds: 5),
+        );
+        if (raw != null && raw.isNotEmpty) {
+          final parsed = jsonDecode(GeminiClient.stripMarkdownFences(raw));
+          final list = parsed['flashcards'] as List?;
+          if (list != null && list.isNotEmpty) {
+            return list
+                .map((item) => {
+                      'front': (item['front'] ?? '').toString().trim(),
+                      'back': (item['back'] ?? '').toString().trim(),
+                    })
+                .where((m) => m['front']!.isNotEmpty && m['back']!.isNotEmpty)
+                .toList();
+          }
+        }
+      } catch (e) {
+        debugPrint('Gemini flashcard generation error: $e');
+      }
+    }
+
+    // 2. Try Free OpenAI fallback
+    if (excerpt.trim().isNotEmpty) {
+      try {
+        final freeRaw = await GeminiClient.callFreeOpenAi(
+          messages: [
+            {
+              'role': 'system',
+              'content': 'Return ONLY valid JSON with a "flashcards" list of {"front": "...", "back": "..."} objects.'
+            },
+            {'role': 'user', 'content': prompt},
+          ],
+          jsonMode: true,
+        );
+        if (freeRaw != null && freeRaw.isNotEmpty) {
+          final parsed = jsonDecode(freeRaw);
+          final list = parsed['flashcards'] as List?;
+          if (list != null && list.isNotEmpty) {
+            return list
+                .map((item) => {
+                      'front': (item['front'] ?? '').toString().trim(),
+                      'back': (item['back'] ?? '').toString().trim(),
+                    })
+                .where((m) => m['front']!.isNotEmpty && m['back']!.isNotEmpty)
+                .toList();
+          }
+        }
+      } catch (e) {
+        debugPrint('Free AI flashcard generation error: $e');
+      }
+    }
+
+    // 3. Instant deterministic fallback from keyPoints / content
+    final fallback = <Map<String, String>>[];
+    final sources = doc.keyPoints.isNotEmpty
+        ? doc.keyPoints
+        : doc.content
+            .split('\n')
+            .map((l) => l.trim())
+            .where((l) => l.length > 15)
+            .take(5)
+            .toList();
+
+    for (var i = 0; i < sources.length; i++) {
+      final pt = sources[i].replaceAll('•', '').trim();
+      final colonIdx = pt.indexOf(':');
+      if (colonIdx > 2 && colonIdx < pt.length - 3) {
+        final topic = pt.substring(0, colonIdx).trim();
+        final detail = pt.substring(colonIdx + 1).trim();
+        fallback.add({
+          'front': 'What does "$topic" state or represent in ${doc.name}?',
+          'back': detail,
+        });
+      } else {
+        fallback.add({
+          'front': 'Explain Key Point ${i + 1} from ${doc.name}:',
+          'back': pt,
+        });
+      }
+    }
+    return fallback;
+  }
+
+  void logFlashcardGenerationInChat(String docId, String userPrompt, int count) {
+    final docIndex = _documents.indexWhere((d) => d.id == docId);
+    if (docIndex == -1) return;
+    _appendChatMessage(
+      docIndex,
+      userPrompt,
+      '✅ Generated **$count SM-2 Flashcards** from **"${_documents[docIndex].name}"** and added them to your **Study Notes** deck!',
+      _documents[docIndex].totalCharacters,
+    );
+  }
+
   /// Grounded Document Q&A Chat (FR-03)
   Future<String> askDocumentChat({
     required String docId,
     required String question,
     required String language,
+    String? questionFormat,
   }) async {
     final docIndex = _documents.indexWhere((d) => d.id == docId);
     if (docIndex == -1) return 'Document not found.';
@@ -387,7 +554,11 @@ $excerpt
       return '⚠️ Daily AI request limit reached. Resets at midnight.';
     }
 
-    final relevantExcerpt = _selectRelevantExcerpt(doc.content, question, maxChars: 6000);
+    final effectiveFormat = _detectQuestionFormat(question, questionFormat);
+    final formatInstruction = _buildFormatInstruction(effectiveFormat);
+    final relevantExcerpt = effectiveFormat != null
+        ? (doc.content.length > 5000 ? doc.content.substring(0, 5000) : doc.content)
+        : _selectRelevantExcerpt(doc.content, question, maxChars: 6000);
 
     // Tier 1: Gemini
     if (GeminiClient.cleanApiKey.isNotEmpty) {
@@ -401,18 +572,18 @@ $excerpt
         });
         parts.add({
           'text': '''
-You are an academic document tutor. Answer the student's question ONLY using the attached PDF document.
-If the answer is NOT present or cannot be inferred from this PDF, reply:
+You are an academic document tutor. Answer the student's request ONLY using the attached PDF document.$formatInstruction
+If the requested topic is NOT present or cannot be inferred from this PDF, reply:
 "This topic is not covered in your uploaded document."
 Language: $language.
-Question: $question
+Request: $question
 '''
         });
       } else {
         parts.add({
           'text': '''
-You are an academic document tutor. Answer the student's question ONLY using the document excerpt below.
-If the answer is NOT present or cannot be inferred from the document text, reply:
+You are an academic document tutor. Answer the student's request ONLY using the document excerpt below.$formatInstruction
+If the requested topic is NOT present or cannot be inferred from the document text, reply:
 "This topic is not covered in your uploaded document."
 Language: $language.
 
@@ -421,7 +592,7 @@ Document ("${doc.name}"):
 $relevantExcerpt
 """
 
-Question: $question
+Request: $question
 '''
         });
       }
@@ -431,8 +602,8 @@ Question: $question
           {'role': 'user', 'parts': parts}
         ],
         temperature: 0.4,
-        maxOutputTokens: 1000,
-        timeout: const Duration(seconds: 30),
+        maxOutputTokens: 1600,
+        timeout: const Duration(seconds: 6),
       );
       if (answer != null && answer.isNotEmpty) {
         QuotaService().consumeAiRequest();
@@ -443,17 +614,19 @@ Question: $question
 
     // Tier 2: Free Open AI Engine Grounded Q&A Fallback
     if (doc.content.trim().isNotEmpty) {
-      final snippet = _selectRelevantExcerpt(doc.content, question, maxChars: 2800);
+      final snippet = effectiveFormat != null
+          ? (doc.content.length > 3000 ? doc.content.substring(0, 3000) : doc.content)
+          : _selectRelevantExcerpt(doc.content, question, maxChars: 2800);
       final liveAnswer = await GeminiClient.callFreeOpenAi(
         messages: [
           {
             'role': 'system',
             'content':
-                'You are an academic document tutor. Answer ONLY using the provided document excerpt. If not covered, say "This topic is not covered in your uploaded document." Language: $language.'
+                'You are an academic document tutor. Answer ONLY using the provided document excerpt.$formatInstruction If not covered, say "This topic is not covered in your uploaded document." Language: $language.'
           },
           {
             'role': 'user',
-            'content': 'Document ("${doc.name}"):\n"""\n$snippet\n"""\n\nQuestion: $question',
+            'content': 'Document ("${doc.name}"):\n"""\n$snippet\n"""\n\nRequest: $question',
           },
         ],
       );
@@ -465,7 +638,11 @@ Question: $question
     }
 
     // Tier 3: Grounded Document Q&A Fallback (FR-03: answers ONLY from doc context)
-    final answer = _extractGroundedDocAnswer(doc: doc, question: question);
+    final answer = _extractGroundedDocAnswer(
+      doc: doc,
+      question: question,
+      questionFormat: effectiveFormat,
+    );
     QuotaService().consumeAiRequest();
     _appendChatMessage(docIndex, question, answer['text'] as String, answer['charactersUsed'] as int);
     return answer['text'] as String;
@@ -474,7 +651,62 @@ Question: $question
   Map<String, dynamic> _extractGroundedDocAnswer({
     required UploadedDoc doc,
     required String question,
+    String? questionFormat,
   }) {
+    if (questionFormat != null) {
+      final pts = doc.keyPoints.isNotEmpty
+          ? doc.keyPoints
+          : doc.content
+              .split('\n')
+              .map((l) => l.trim())
+              .where((l) => l.length > 12)
+              .take(5)
+              .toList();
+      final buf = StringBuffer();
+      if (questionFormat == 'mcq') {
+        buf.writeln('### MCQs from "${doc.name}"\n');
+        for (var i = 0; i < pts.length; i++) {
+          buf.writeln('**Q${i + 1}. Which statement accurately reflects concept ${i + 1} from "${doc.name}"?**');
+          buf.writeln('- A) ${pts[i]}');
+          buf.writeln('- B) The opposite of the stated principle holds under all conditions');
+          buf.writeln('- C) None of the variables in this section are related');
+          buf.writeln('- D) This rule is unrelated to the subject\n');
+          buf.writeln('**Correct Answer:** A\n');
+        }
+      } else if (questionFormat == 'short') {
+        buf.writeln('### Short-Answer Questions from "${doc.name}"\n');
+        for (var i = 0; i < pts.length; i++) {
+          final parts = pts[i].split(':');
+          final head = parts.first.replaceAll('•', '').trim();
+          buf.writeln('**Q${i + 1}. Briefly explain "$head" as covered in the document.**');
+          buf.writeln('**Answer:** ${pts[i]}\n');
+        }
+      } else if (questionFormat == 'long') {
+        buf.writeln('### Long-Answer Questions from "${doc.name}"\n');
+        buf.writeln('**Q1. Provide a comprehensive explanation of the core concepts in "${doc.name}" along with their key takeaways.**');
+        buf.writeln('**Model Answer:**\n${doc.summary}\n');
+        for (final p in pts) {
+          buf.writeln('- $p');
+        }
+      } else {
+        buf.writeln('### Mixed Exam Paper from "${doc.name}"\n');
+        if (pts.isNotEmpty) {
+          buf.writeln('**Section A — MCQ:**');
+          buf.writeln('**Q1. Which of the following is explicitly stated in "${doc.name}"?**');
+          buf.writeln('- A) ${pts.first}\n- B) Unrelated hypothesis\n- C) Inverse assumption\n- D) None of these\n**Answer:** A\n');
+        }
+        buf.writeln('**Section B — Short Question:**');
+        buf.writeln('**Q2. Summarize the primary takeaway of "${doc.name}".**');
+        buf.writeln('**Answer:** ${doc.summary}\n');
+        buf.writeln('**Section C — Long Question:**');
+        buf.writeln('**Q3. Discuss all major points covered in "${doc.name}" in detail.**');
+        buf.writeln('**Model Answer:**\n${pts.map((e) => '- $e').join('\n')}');
+      }
+      return {
+        'text': buf.toString().trim(),
+        'charactersUsed': doc.totalCharacters,
+      };
+    }
     final lowerQ = question.toLowerCase();
     final stopWords = {'what', 'is', 'the', 'of', 'and', 'in', 'to', 'a', 'an', 'are', 'for', 'with', 'on', 'how', 'why', 'describe', 'explain', 'tell', 'me', 'about'};
     final tokens = lowerQ

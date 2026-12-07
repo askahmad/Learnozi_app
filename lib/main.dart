@@ -3,6 +3,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 
 import 'firebase_options.dart';
+import 'screens/admin_panel_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/splash_screen.dart';
@@ -94,6 +95,9 @@ class AuthWrapper extends StatelessWidget {
       listenable: authService,
       builder: (context, _) {
         if (authService.isDemoActive) {
+          if (UserService().isAdminAccount) {
+            return const AdminPanelScreen(isStandaloneDashboard: true);
+          }
           return const HomeScreen();
         }
 
@@ -113,8 +117,11 @@ class AuthWrapper extends StatelessWidget {
               );
             }
 
-            // If user is logged in, show HomeScreen
+            // If user is logged in, route Admin to AdminPanelScreen and Student to HomeScreen
             if (snapshot.hasData && snapshot.data != null) {
+              if (UserService().isAdminAccount) {
+                return const AdminPanelScreen(isStandaloneDashboard: true);
+              }
               return const HomeScreen();
             }
 

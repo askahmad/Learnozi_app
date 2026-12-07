@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import '../models/user_profile.dart';
 import 'storage_service.dart';
@@ -34,11 +35,18 @@ class UserService extends ChangeNotifier {
   /// Add or remove emails here (always lowercase).
   static const List<String> adminEmails = [
     'ahmadkha8143@gmail.com',
-    'ahmad@learnozi.pk',
+    'admin@learnozi.pk',
   ];
 
-  bool get isAdminAccount =>
-      adminEmails.contains(_currentProfile.email.trim().toLowerCase());
+  bool get isAdminAccount {
+    final profileEmail = _currentProfile.email.trim().toLowerCase();
+    if (adminEmails.contains(profileEmail)) return true;
+    try {
+      final authEmail = FirebaseAuth.instance.currentUser?.email?.trim().toLowerCase() ?? '';
+      if (authEmail.isNotEmpty && adminEmails.contains(authEmail)) return true;
+    } catch (_) {}
+    return false;
+  }
 
   Future<void> loadFromStorage({String? fallbackName, String? fallbackEmail}) async {
     final raw = await StorageService().loadJson(_storageKey);

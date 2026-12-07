@@ -19,7 +19,6 @@ class GeminiClient {
 
   static const List<String> _candidateModels = [
     'gemini-3.5-flash-lite',
-    'gemini-flash-lite-latest',
   ];
 
   static String get cleanApiKey =>
@@ -32,7 +31,7 @@ class GeminiClient {
     double temperature = 0.7,
     int maxOutputTokens = 8192,
     bool jsonMode = false,
-    Duration timeout = const Duration(seconds: 6),
+    Duration timeout = const Duration(seconds: 5),
   }) async {
     if (_geminiCooldownUntil != null &&
         DateTime.now().isBefore(_geminiCooldownUntil!)) {
@@ -124,7 +123,7 @@ class GeminiClient {
     bool jsonMode = false,
     Duration timeout = const Duration(seconds: 12),
   }) async {
-    for (final model in const ['openai-fast', 'openai']) {
+    for (final model in const ['openai-fast']) {
       try {
         final response = await _httpClient
             .post(
@@ -166,7 +165,8 @@ class GeminiClient {
         !text.startsWith('Error:') &&
         !text.contains('FREE_LIMIT') &&
         !text.startsWith('{"status":400') &&
-        !text.startsWith('{"status":402');
+        !text.startsWith('{"status":402') &&
+        !text.startsWith('{"status":404');
   }
 
   static String stripMarkdownFences(String raw) {

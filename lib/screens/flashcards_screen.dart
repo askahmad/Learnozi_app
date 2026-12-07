@@ -4,7 +4,16 @@ import '../models/user_profile.dart';
 import '../services/flashcard_service.dart';
 
 class FlashcardsScreen extends StatefulWidget {
-  const FlashcardsScreen({super.key});
+  final String? initialCategory;
+  final int? generatedCount;
+  final String? sourceTitle;
+
+  const FlashcardsScreen({
+    super.key,
+    this.initialCategory,
+    this.generatedCount,
+    this.sourceTitle,
+  });
 
   @override
   State<FlashcardsScreen> createState() => _FlashcardsScreenState();
@@ -14,10 +23,36 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
   final _flashcardService = FlashcardService();
   String _selectedCategory = 'All';
   bool _onlyDueToday = false;
+  bool _showGeneratedBanner = false;
 
   // Active review card flip state
   int _currentReviewIndex = 0;
   bool _isAnswerRevealed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.initialCategory != null && widget.initialCategory!.isNotEmpty) {
+      _selectedCategory = widget.initialCategory!;
+    }
+    if ((widget.generatedCount ?? 0) > 0) {
+      _showGeneratedBanner = true;
+    }
+  }
+
+  List<String> get _availableCategories {
+    final ordered = <String>[
+      'All',
+      'Study Notes',
+      ..._flashcardService.cards.map((c) => c.category),
+      'Physics',
+      'Computer Science',
+      'Chemistry',
+      'Biology',
+    ];
+    final seen = <String>{};
+    return ordered.where((c) => c.trim().isNotEmpty && seen.add(c)).toList();
+  }
 
   List<Flashcard> get _filteredCards {
     var list = _flashcardService.cards;
@@ -201,6 +236,41 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
       ),
       body: Column(
         children: [
+          if (_showGeneratedBanner)
+            Container(
+              width: double.infinity,
+              margin: const EdgeInsets.fromLTRB(14, 6, 14, 8),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              decoration: BoxDecoration(
+                color: const Color(0xFFECFDF5),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: const Color(0xFF10B981)),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.auto_awesome_rounded, color: Color(0xFF059669), size: 20),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      widget.sourceTitle != null
+                          ? 'Your ${widget.generatedCount} flashcards from "${widget.sourceTitle}" have been generated!'
+                          : 'Your ${widget.generatedCount} flashcards have been generated and are ready for review!',
+                      style: const TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF065F46),
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    visualDensity: VisualDensity.compact,
+                    icon: const Icon(Icons.close_rounded, size: 18, color: Color(0xFF065F46)),
+                    onPressed: () => setState(() => _showGeneratedBanner = false),
+                  ),
+                ],
+              ),
+            ),
+
           // Filter Row
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
@@ -222,7 +292,7 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
                   child: SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
                     child: Row(
-                      children: ['All', 'Physics', 'Computer Science', 'Chemistry', 'Biology'].map((cat) {
+                      children: _availableCategories.map((cat) {
                         final isSel = _selectedCategory == cat;
                         return Padding(
                           padding: const EdgeInsets.only(right: 6),

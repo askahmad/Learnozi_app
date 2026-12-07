@@ -86,14 +86,18 @@ class FlashcardService extends ChangeNotifier {
     ]);
   }
 
+  int _idCounter = 0;
+
   void addFlashcard({
     required String front,
     required String back,
     required String category,
   }) {
-    _cards.add(
+    _idCounter++;
+    _cards.insert(
+      0,
       Flashcard(
-        id: 'fc_${DateTime.now().millisecondsSinceEpoch}',
+        id: 'fc_${DateTime.now().microsecondsSinceEpoch}_$_idCounter',
         frontQuestion: front,
         backAnswer: back,
         category: category,

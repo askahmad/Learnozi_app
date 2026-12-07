@@ -8,7 +8,15 @@ import '../utils/app_colors.dart';
 
 class QuizScreen extends StatefulWidget {
   final String? initialTopic;
-  const QuizScreen({super.key, this.initialTopic});
+  final String? documentContext;
+  final String? initialQuizType;
+
+  const QuizScreen({
+    super.key,
+    this.initialTopic,
+    this.documentContext,
+    this.initialQuizType,
+  });
 
   @override
   State<QuizScreen> createState() => _QuizScreenState();
@@ -50,6 +58,9 @@ class _QuizScreenState extends State<QuizScreen> {
     super.initState();
     if (widget.initialTopic != null && widget.initialTopic!.isNotEmpty) {
       _topicController.text = widget.initialTopic!;
+    }
+    if (widget.initialQuizType != null && widget.initialQuizType!.isNotEmpty) {
+      _selectedQuizType = widget.initialQuizType!;
     }
   }
 
@@ -102,6 +113,7 @@ class _QuizScreenState extends State<QuizScreen> {
         quizType: _selectedQuizType,
         count: _questionCount,
         weakTopics: weakTopicNames,
+        documentContext: widget.documentContext,
       );
 
       if (!mounted) return;
@@ -591,10 +603,12 @@ class _QuizScreenState extends State<QuizScreen> {
                 else ...[
                   TextField(
                     controller: _writtenAnswerController,
-                    maxLines: 4,
+                    maxLines: q.type == QuestionType.long ? 6 : 3,
                     enabled: !_isAnswerSubmitted && !_isGradingAnswer,
                     decoration: InputDecoration(
-                      hintText: 'Type your concise answer here...',
+                      hintText: q.type == QuestionType.long
+                          ? 'Write your detailed descriptive answer here...'
+                          : 'Type your concise 2–3 sentence answer here...',
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
                       filled: true,
                       fillColor: Colors.white,
@@ -834,7 +848,13 @@ class _QuizScreenState extends State<QuizScreen> {
             children: [
               _buildTypeChip('mcq', 'MCQs Only'),
               const SizedBox(width: 8),
-              _buildTypeChip('short', 'Short Answer'),
+              _buildTypeChip('short', 'Short Questions'),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              _buildTypeChip('long', 'Long Questions'),
               const SizedBox(width: 8),
               _buildTypeChip('mixed', 'Mixed Exam'),
             ],
@@ -842,13 +862,39 @@ class _QuizScreenState extends State<QuizScreen> {
           const SizedBox(height: 18),
 
           // Weak topic targeting switch (FR-05 integration)
-          SwitchListTile(
-            title: const Text('Target Identified Weak Topics', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5)),
-            subtitle: const Text('Injects topics with <60% accuracy from Adaptive Engine', style: TextStyle(fontSize: 12, color: Color(0xFF5B6762))),
-            value: _focusWeakTopics,
-            activeThumbColor: const Color(0xFF0B6B4F),
-            contentPadding: EdgeInsets.zero,
-            onChanged: (val) => setState(() => _focusWeakTopics = val),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+            decoration: BoxDecoration(
+              color: isDark ? AppColors.darkSurface : Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: _focusWeakTopics
+                    ? const Color(0xFF0B6B4F).withValues(alpha: 0.45)
+                    : (isDark ? AppColors.darkBorder : const Color(0xFFE3E6E1)),
+              ),
+            ),
+            child: SwitchListTile(
+              title: Text(
+                'Target Identified Weak Topics',
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 13.5,
+                  color: isDark ? AppColors.darkTextPrimary : const Color(0xFF0F1A16),
+                ),
+              ),
+              subtitle: const Text(
+                'Injects topics with <60% accuracy from Adaptive Engine',
+                style: TextStyle(fontSize: 12, color: Color(0xFF5B6762)),
+              ),
+              value: _focusWeakTopics,
+              activeThumbColor: Colors.white,
+              activeTrackColor: const Color(0xFF0B6B4F),
+              inactiveThumbColor: Colors.white,
+              inactiveTrackColor: const Color(0xFFCBD5E1),
+              trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
+              contentPadding: EdgeInsets.zero,
+              onChanged: (val) => setState(() => _focusWeakTopics = val),
+            ),
           ),
           const SizedBox(height: 24),
 

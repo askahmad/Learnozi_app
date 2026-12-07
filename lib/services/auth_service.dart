@@ -159,14 +159,66 @@ class AuthService extends ChangeNotifier {
   }
 
   // 2. User Login (Sign In)
+  static const String defaultAdminEmail = 'admin@learnozi.pk';
+  static const String defaultAdminPassword = 'Admin@2026';
+
   Future<String?> signIn({
     required String email,
     required String password,
   }) async {
+    final normalizedEmail = email.trim().toLowerCase();
+    final trimmedPassword = password.trim();
+
+    // Official Built-in Admin Account Login
+    if (normalizedEmail == defaultAdminEmail) {
+      if (trimmedPassword != defaultAdminPassword) {
+        return 'Incorrect admin password entered.';
+      }
+      try {
+        await _auth.signInWithEmailAndPassword(
+          email: defaultAdminEmail,
+          password: defaultAdminPassword,
+        );
+        _isDemoActive = false;
+      } on FirebaseAuthException catch (e) {
+        if (e.code == 'user-not-found' || e.code == 'invalid-credential') {
+          try {
+            final cred = await _auth.createUserWithEmailAndPassword(
+              email: defaultAdminEmail,
+              password: defaultAdminPassword,
+            );
+            await cred.user?.updateDisplayName('Learnozi Administrator');
+            _isDemoActive = false;
+          } catch (_) {
+            loginAsDemoAdmin();
+            return null;
+          }
+        } else {
+          loginAsDemoAdmin();
+          return null;
+        }
+      } catch (_) {
+        loginAsDemoAdmin();
+        return null;
+      }
+
+      UserService().updateProfile(
+        name: 'Learnozi Administrator',
+        email: defaultAdminEmail,
+        educationType: EducationType.university,
+        universityName: 'Learnozi Admin Control Center',
+        program: 'System Administrator',
+        role: 'admin',
+      );
+      await QuotaService().loadPlanConfig();
+      notifyListeners();
+      return null;
+    }
+
     try {
       await _auth.signInWithEmailAndPassword(
         email: email.trim(),
-        password: password.trim(),
+        password: trimmedPassword,
       );
       await _markEmailRegistered(email);
       _isDemoActive = false;
