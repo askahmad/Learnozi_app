@@ -19,7 +19,7 @@ class _BadgesScreenState extends State<BadgesScreen> {
       'title': 'First Step',
       'desc': 'Registered and began study companion journey',
       'icon': Icons.flag_rounded,
-      'color': Color(0xFF3B82F6),
+      'color': Color(0xFF2A4A85),
     },
     {
       'id': 'quiz_apprentice',
@@ -40,21 +40,21 @@ class _BadgesScreenState extends State<BadgesScreen> {
       'title': '3-Day Fire Streak',
       'desc': 'Maintained a 3-day active study streak',
       'icon': Icons.local_fire_department_rounded,
-      'color': Color(0xFFEA580C),
+      'color': Color(0xFFC2410C),
     },
     {
       'id': 'focus_scholar',
       'title': 'Focus Scholar',
       'desc': 'Logged 5 completed Pomodoro focus blocks',
       'icon': Icons.timer_rounded,
-      'color': Color(0xFF7C3AED),
+      'color': Color(0xFF0B6B4F),
     },
     {
       'id': 'flashcard_champ',
       'title': 'Flashcard Champ',
       'desc': 'Completed 20 SM-2 active recall repetitions',
       'icon': Icons.style_rounded,
-      'color': Color(0xFF06B6D4),
+      'color': Color(0xFF0B6B4F),
     },
   ];
 
@@ -320,7 +320,7 @@ class _BadgesScreenState extends State<BadgesScreen> {
                                   child: Container(
                                     padding: const EdgeInsets.all(3),
                                     decoration: const BoxDecoration(
-                                      color: Color(0xFF64748B),
+                                      color: Color(0xFF5B6762),
                                       shape: BoxShape.circle,
                                     ),
                                     child: const Icon(Icons.lock_rounded, size: 10, color: Colors.white),

@@ -122,7 +122,7 @@ class _HistoryScreenState extends State<HistoryScreen> with SingleTickerProvider
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Row(
           children: [
-            const Icon(Icons.picture_as_pdf_rounded, color: Color(0xFF4F46E5)),
+            const Icon(Icons.picture_as_pdf_rounded, color: Color(0xFF0B6B4F)),
             const SizedBox(width: 8),
             Text(title, style: const TextStyle(fontSize: 16)),
           ],
@@ -134,13 +134,13 @@ class _HistoryScreenState extends State<HistoryScreen> with SingleTickerProvider
             children: [
               const Text(
                 'Formatted Study Document Export:',
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF64748B)),
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF5B6762)),
               ),
               const SizedBox(height: 10),
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF1F5F9),
+                  color: const Color(0xFFEEF0EC),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: SelectableText(
@@ -172,7 +172,7 @@ class _HistoryScreenState extends State<HistoryScreen> with SingleTickerProvider
             },
             icon: const Icon(Icons.copy_all_rounded, size: 16),
             label: const Text('Copy'),
-            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF4F46E5), foregroundColor: Colors.white),
+            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0B6B4F), foregroundColor: Colors.white),
           ),
           ElevatedButton.icon(
             onPressed: () {
@@ -194,28 +194,29 @@ class _HistoryScreenState extends State<HistoryScreen> with SingleTickerProvider
     final docs = _docService.documents;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: const Color(0xFFF4F5F2),
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: const Color(0xFFF4F5F2),
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
         title: const Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               'Academic History & Records',
-              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: Color(0xFF0F172A)),
+              style: TextStyle(fontFamily: 'SpaceGrotesk', fontSize: 20, fontWeight: FontWeight.w500, color: Color(0xFF0F1A16)),
             ),
             Text(
               'Past quiz attempts, summaries & export',
-              style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+              style: TextStyle(fontSize: 11, color: Color(0xFF5B6762)),
             ),
           ],
         ),
         bottom: TabBar(
           controller: _tabController,
-          labelColor: const Color(0xFF4F46E5),
-          unselectedLabelColor: const Color(0xFF64748B),
-          indicatorColor: const Color(0xFF4F46E5),
+          labelColor: const Color(0xFF0B6B4F),
+          unselectedLabelColor: const Color(0xFF5B6762),
+          indicatorColor: const Color(0xFF0B6B4F),
           tabs: [
             Tab(text: 'Past Quizzes (${quizzes.length})'),
             Tab(text: 'Document Notes (${docs.length})'),
@@ -239,7 +240,7 @@ class _HistoryScreenState extends State<HistoryScreen> with SingleTickerProvider
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: const Color(0xFFE2E8F0)),
+                        border: Border.all(color: const Color(0xFFE3E6E1)),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -249,7 +250,7 @@ class _HistoryScreenState extends State<HistoryScreen> with SingleTickerProvider
                             children: [
                               Text(
                                 q.title,
-                                style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: Color(0xFF0F172A)),
+                                style: const TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w500, fontSize: 17, color: Color(0xFF0F1A16)),
                               ),
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -275,7 +276,7 @@ class _HistoryScreenState extends State<HistoryScreen> with SingleTickerProvider
                           const SizedBox(height: 6),
                           Text(
                             '${q.subject} • ${q.topic} • ${q.correctCount}/${q.totalQuestions} Correct',
-                            style: const TextStyle(fontSize: 12.5, color: Color(0xFF64748B)),
+                            style: const TextStyle(fontSize: 12.5, color: Color(0xFF5B6762)),
                           ),
                           const SizedBox(height: 10),
                           Row(
@@ -320,7 +321,7 @@ ${q.questions.map((item) => "Q: ${item.question}\nCorrect: ${item.correctAnswer}
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: const Color(0xFFE2E8F0)),
+                        border: Border.all(color: const Color(0xFFE3E6E1)),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -331,12 +332,12 @@ ${q.questions.map((item) => "Q: ${item.question}\nCorrect: ${item.correctAnswer}
                               Expanded(
                                 child: Text(
                                   d.name,
-                                  style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5, color: Color(0xFF0F172A)),
+                                  style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5, color: Color(0xFF0F1A16)),
                                 ),
                               ),
                               Text(
                                 '${(d.byteSize / 1024).toStringAsFixed(1)} KB',
-                                style: const TextStyle(fontSize: 11, color: Color(0xFF94A3B8)),
+                                style: const TextStyle(fontSize: 11, color: Color(0xFF8A9590)),
                               ),
                             ],
                           ),
@@ -345,7 +346,7 @@ ${q.questions.map((item) => "Q: ${item.question}\nCorrect: ${item.correctAnswer}
                             d.summary,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontSize: 12.5, color: Color(0xFF475569)),
+                            style: const TextStyle(fontSize: 12.5, color: Color(0xFF4A5752)),
                           ),
                           const SizedBox(height: 10),
                           Row(

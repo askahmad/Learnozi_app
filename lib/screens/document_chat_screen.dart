@@ -232,10 +232,10 @@ class _DocumentChatScreenState extends State<DocumentChatScreen> {
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                       decoration: BoxDecoration(
-                        color: pickedFileName != null ? const Color(0xFFF0FDF4) : const Color(0xFFEEF2FF),
+                        color: pickedFileName != null ? const Color(0xFFF0FDF4) : const Color(0xFFE3F1EA),
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(
-                          color: pickedFileName != null ? const Color(0xFF86EFAC) : const Color(0xFFC7D2FE),
+                          color: pickedFileName != null ? const Color(0xFF86EFAC) : const Color(0xFFB9DCC9),
                           width: 1.5,
                         ),
                       ),
@@ -244,12 +244,12 @@ class _DocumentChatScreenState extends State<DocumentChatScreen> {
                           Container(
                             padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
-                              color: pickedFileName != null ? const Color(0xFFDCFCE7) : const Color(0xFFE0E7FF),
+                              color: pickedFileName != null ? const Color(0xFFDCFCE7) : const Color(0xFFE3F1EA),
                               shape: BoxShape.circle,
                             ),
                             child: Icon(
                               pickedFileName != null ? Icons.check_circle_rounded : Icons.upload_file_rounded,
-                              color: pickedFileName != null ? const Color(0xFF16A34A) : const Color(0xFF4F46E5),
+                              color: pickedFileName != null ? const Color(0xFF16A34A) : const Color(0xFF0B6B4F),
                               size: 26,
                             ),
                           ),
@@ -263,7 +263,7 @@ class _DocumentChatScreenState extends State<DocumentChatScreen> {
                                   style: TextStyle(
                                     fontWeight: FontWeight.bold,
                                     fontSize: 14,
-                                    color: pickedFileName != null ? const Color(0xFF15803D) : const Color(0xFF1E1B4B),
+                                    color: pickedFileName != null ? const Color(0xFF15803D) : const Color(0xFF0F1A16),
                                   ),
                                   overflow: TextOverflow.ellipsis,
                                 ),
@@ -274,7 +274,7 @@ class _DocumentChatScreenState extends State<DocumentChatScreen> {
                                       : 'Supports .pdf, .txt, .docx (Max 5 MB)',
                                   style: TextStyle(
                                     fontSize: 12,
-                                    color: pickedFileName != null ? const Color(0xFF16A34A) : const Color(0xFF6366F1),
+                                    color: pickedFileName != null ? const Color(0xFF16A34A) : const Color(0xFF0B6B4F),
                                   ),
                                 ),
                               ],
@@ -296,10 +296,10 @@ class _DocumentChatScreenState extends State<DocumentChatScreen> {
                             const SizedBox(
                               width: 20,
                               height: 20,
-                              child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF4F46E5)),
+                              child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF0B6B4F)),
                             )
                           else
-                            const Icon(Icons.arrow_forward_ios_rounded, size: 14, color: Color(0xFF4F46E5)),
+                            const Icon(Icons.arrow_forward_ios_rounded, size: 14, color: Color(0xFF0B6B4F)),
                         ],
                       ),
                     ),
@@ -324,25 +324,25 @@ class _DocumentChatScreenState extends State<DocumentChatScreen> {
                           modalError = null;
                         });
                       },
-                      icon: const Icon(Icons.auto_stories_rounded, size: 14, color: Color(0xFF4F46E5)),
+                      icon: const Icon(Icons.auto_stories_rounded, size: 14, color: Color(0xFF0B6B4F)),
                       label: const Text(
                         'Load Sample Lecture Notes',
-                        style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: Color(0xFF4F46E5)),
+                        style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: Color(0xFF0B6B4F)),
                       ),
                     ),
                   ),
 
                   Row(
                     children: [
-                      const Expanded(child: Divider(color: Color(0xFFE2E8F0))),
+                      const Expanded(child: Divider(color: Color(0xFFE3E6E1))),
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 10),
                         child: Text(
                           pickedFileName != null ? 'DOCUMENT DETAILS' : 'OR PASTE TEXT MANUALLY',
-                          style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF94A3B8)),
+                          style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF8A9590)),
                         ),
                       ),
-                      const Expanded(child: Divider(color: Color(0xFFE2E8F0))),
+                      const Expanded(child: Divider(color: Color(0xFFE3E6E1))),
                     ],
                   ),
                   const SizedBox(height: 12),
@@ -437,7 +437,7 @@ class _DocumentChatScreenState extends State<DocumentChatScreen> {
                             }
                           },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF4F46E5),
+                      backgroundColor: const Color(0xFF0B6B4F),
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(
@@ -501,20 +501,20 @@ class _DocumentChatScreenState extends State<DocumentChatScreen> {
           children: [
             const Text(
               'You have used all free AI requests for today. This helps ensure fair usage under our free tier.',
-              style: TextStyle(fontSize: 14, color: Color(0xFF475569)),
+              style: TextStyle(fontSize: 14, color: Color(0xFF4A5752)),
             ),
             const SizedBox(height: 12),
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: const Color(0xFFF1F5F9),
+                color: const Color(0xFFEEF0EC),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Text(
                 _quotaService.getResetCountdownText(),
                 style: const TextStyle(
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF0F172A),
+                  color: Color(0xFF0F1A16),
                 ),
               ),
             ),
@@ -524,7 +524,7 @@ class _DocumentChatScreenState extends State<DocumentChatScreen> {
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF4F46E5),
+              backgroundColor: const Color(0xFF0B6B4F),
             ),
             child: const Text('Got It', style: TextStyle(color: Colors.white)),
           ),
@@ -538,9 +538,10 @@ class _DocumentChatScreenState extends State<DocumentChatScreen> {
     final doc = _currentDoc;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: const Color(0xFFF4F5F2),
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: const Color(0xFFF4F5F2),
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
         title: const Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -550,12 +551,12 @@ class _DocumentChatScreenState extends State<DocumentChatScreen> {
               style: TextStyle(
                 fontSize: 17,
                 fontWeight: FontWeight.w800,
-                color: Color(0xFF0F172A),
+                color: Color(0xFF0F1A16),
               ),
             ),
             Text(
               'Grounded strictly in your syllabus notes',
-              style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+              style: TextStyle(fontSize: 11, color: Color(0xFF5B6762)),
             ),
           ],
         ),
@@ -582,16 +583,16 @@ class _DocumentChatScreenState extends State<DocumentChatScreen> {
               margin: const EdgeInsets.symmetric(vertical: 12),
               padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
               decoration: BoxDecoration(
-                color: const Color(0xFFEEF2FF),
+                color: const Color(0xFFE3F1EA),
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: const Color(0xFFC7D2FE)),
+                border: Border.all(color: const Color(0xFFB9DCC9)),
               ),
               child: Row(
                 children: [
                   const Icon(
                     Icons.translate_rounded,
                     size: 14,
-                    color: Color(0xFF4F46E5),
+                    color: Color(0xFF0B6B4F),
                   ),
                   const SizedBox(width: 4),
                   Text(
@@ -599,7 +600,7 @@ class _DocumentChatScreenState extends State<DocumentChatScreen> {
                     style: const TextStyle(
                       fontSize: 11.5,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF4F46E5),
+                      color: Color(0xFF0B6B4F),
                     ),
                   ),
                 ],
@@ -611,7 +612,7 @@ class _DocumentChatScreenState extends State<DocumentChatScreen> {
             tooltip: 'Add Notes (Max 5MB)',
             icon: const Icon(
               Icons.add_circle_outline_rounded,
-              color: Color(0xFF4F46E5),
+              color: Color(0xFF0B6B4F),
             ),
             onPressed: _showNewDocDialog,
           ),
@@ -641,7 +642,7 @@ class _DocumentChatScreenState extends State<DocumentChatScreen> {
                         size: 14,
                         color: isSelected
                             ? Colors.white
-                            : (d.isPdf ? const Color(0xFFEF4444) : const Color(0xFF4F46E5)),
+                            : (d.isPdf ? const Color(0xFFEF4444) : const Color(0xFF0B6B4F)),
                       ),
                       const SizedBox(width: 5),
                       Text(
@@ -654,14 +655,14 @@ class _DocumentChatScreenState extends State<DocumentChatScreen> {
                               : FontWeight.normal,
                           color: isSelected
                               ? Colors.white
-                              : const Color(0xFF334155),
+                              : const Color(0xFF33403B),
                         ),
                       ),
                     ],
                   ),
                   selected: isSelected,
-                  selectedColor: const Color(0xFF4F46E5),
-                  backgroundColor: const Color(0xFFF1F5F9),
+                  selectedColor: const Color(0xFF0B6B4F),
+                  backgroundColor: const Color(0xFFEEF0EC),
                   onSelected: (val) {
                     if (val) setState(() => _selectedDocId = d.id);
                   },
@@ -669,7 +670,7 @@ class _DocumentChatScreenState extends State<DocumentChatScreen> {
               },
             ),
           ),
-          const Divider(height: 1, thickness: 1, color: Color(0xFFE2E8F0)),
+          const Divider(height: 1, thickness: 1, color: Color(0xFFE3E6E1)),
 
           // Main Chat / Summary Area
           Expanded(
@@ -681,7 +682,7 @@ class _DocumentChatScreenState extends State<DocumentChatScreen> {
                         const Icon(
                           Icons.picture_as_pdf_rounded,
                           size: 54,
-                          color: Color(0xFF94A3B8),
+                          color: Color(0xFF8A9590),
                         ),
                         const SizedBox(height: 12),
                         const Text(
@@ -689,7 +690,7 @@ class _DocumentChatScreenState extends State<DocumentChatScreen> {
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF334155),
+                            color: Color(0xFF33403B),
                           ),
                         ),
                         const SizedBox(height: 10),
@@ -698,7 +699,7 @@ class _DocumentChatScreenState extends State<DocumentChatScreen> {
                           icon: const Icon(Icons.upload_file_rounded),
                           label: const Text('Upload PDF / Add Notes'),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF4F46E5),
+                            backgroundColor: const Color(0xFF0B6B4F),
                             foregroundColor: Colors.white,
                             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -723,9 +724,9 @@ class _DocumentChatScreenState extends State<DocumentChatScreen> {
                             vertical: 6,
                           ),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFF1F5F9),
+                            color: const Color(0xFFEEF0EC),
                             borderRadius: BorderRadius.circular(20),
-                            border: Border.all(color: const Color(0xFFE2E8F0)),
+                            border: Border.all(color: const Color(0xFFE3E6E1)),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
@@ -733,14 +734,14 @@ class _DocumentChatScreenState extends State<DocumentChatScreen> {
                               const Icon(
                                 Icons.data_usage_rounded,
                                 size: 14,
-                                color: Color(0xFF64748B),
+                                color: Color(0xFF5B6762),
                               ),
                               const SizedBox(width: 6),
                               Text(
                                 '${doc.totalCharacters} chars loaded • ${(doc.byteSize / 1024).toStringAsFixed(1)} KB (Max 5MB)',
                                 style: const TextStyle(
                                   fontSize: 11,
-                                  color: Color(0xFF64748B),
+                                  color: Color(0xFF5B6762),
                                 ),
                               ),
                             ],
@@ -762,7 +763,7 @@ class _DocumentChatScreenState extends State<DocumentChatScreen> {
                                 height: 16,
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2,
-                                  color: Color(0xFF4F46E5),
+                                  color: Color(0xFF0B6B4F),
                                 ),
                               ),
                               SizedBox(width: 10),
@@ -770,7 +771,7 @@ class _DocumentChatScreenState extends State<DocumentChatScreen> {
                                 'Consulting document text...',
                                 style: TextStyle(
                                   fontSize: 12,
-                                  color: Color(0xFF64748B),
+                                  color: Color(0xFF5B6762),
                                 ),
                               ),
                             ],
@@ -785,7 +786,7 @@ class _DocumentChatScreenState extends State<DocumentChatScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: const BoxDecoration(
               color: Colors.white,
-              border: Border(top: BorderSide(color: Color(0xFFE2E8F0))),
+              border: Border(top: BorderSide(color: Color(0xFFE3E6E1))),
             ),
             child: SafeArea(
               child: Row(
@@ -799,12 +800,12 @@ class _DocumentChatScreenState extends State<DocumentChatScreen> {
                             : 'Ask anything covered in this document...',
                         hintStyle: const TextStyle(
                           fontSize: 13.5,
-                          color: Color(0xFF94A3B8),
+                          color: Color(0xFF8A9590),
                         ),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(24),
                           borderSide: const BorderSide(
-                            color: Color(0xFFE2E8F0),
+                            color: Color(0xFFE3E6E1),
                           ),
                         ),
                         contentPadding: const EdgeInsets.symmetric(
@@ -812,7 +813,7 @@ class _DocumentChatScreenState extends State<DocumentChatScreen> {
                           vertical: 10,
                         ),
                         filled: true,
-                        fillColor: const Color(0xFFF8FAFC),
+                        fillColor: const Color(0xFFF4F5F2),
                       ),
                       onSubmitted: (_) => _handleSendMessage(),
                     ),
@@ -821,7 +822,7 @@ class _DocumentChatScreenState extends State<DocumentChatScreen> {
                   Container(
                     decoration: const BoxDecoration(
                       gradient: LinearGradient(
-                        colors: [Color(0xFF4F46E5), Color(0xFF7C3AED)],
+                        colors: [Color(0xFF0B6B4F), Color(0xFF0B6B4F)],
                       ),
                       shape: BoxShape.circle,
                     ),
@@ -849,10 +850,10 @@ class _DocumentChatScreenState extends State<DocumentChatScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        border: Border.all(color: const Color(0xFFE3E6E1)),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF0F172A).withValues(alpha: 0.04),
+            color: const Color(0xFF0F1A16).withValues(alpha: 0.0),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -866,13 +867,13 @@ class _DocumentChatScreenState extends State<DocumentChatScreen> {
               Container(
                 padding: const EdgeInsets.all(6),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFEEF2FF),
+                  color: const Color(0xFFE3F1EA),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: const Icon(
                   Icons.auto_stories_rounded,
                   size: 16,
-                  color: Color(0xFF4F46E5),
+                  color: Color(0xFF0B6B4F),
                 ),
               ),
               const SizedBox(width: 8),
@@ -882,7 +883,7 @@ class _DocumentChatScreenState extends State<DocumentChatScreen> {
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 13.5,
-                    color: Color(0xFF0F172A),
+                    color: Color(0xFF0F1A16),
                   ),
                 ),
               ),
@@ -894,7 +895,7 @@ class _DocumentChatScreenState extends State<DocumentChatScreen> {
             style: const TextStyle(
               fontSize: 13,
               height: 1.4,
-              color: Color(0xFF334155),
+              color: Color(0xFF33403B),
             ),
           ),
           const SizedBox(height: 12),
@@ -903,7 +904,7 @@ class _DocumentChatScreenState extends State<DocumentChatScreen> {
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.bold,
-              color: Color(0xFF64748B),
+              color: Color(0xFF5B6762),
             ),
           ),
           const SizedBox(height: 6),
@@ -916,7 +917,7 @@ class _DocumentChatScreenState extends State<DocumentChatScreen> {
                   const Text(
                     '• ',
                     style: TextStyle(
-                      color: Color(0xFF4F46E5),
+                      color: Color(0xFF0B6B4F),
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -925,7 +926,7 @@ class _DocumentChatScreenState extends State<DocumentChatScreen> {
                       point,
                       style: const TextStyle(
                         fontSize: 12.5,
-                        color: Color(0xFF334155),
+                        color: Color(0xFF33403B),
                       ),
                     ),
                   ),
@@ -934,7 +935,7 @@ class _DocumentChatScreenState extends State<DocumentChatScreen> {
             ),
           ),
           const SizedBox(height: 14),
-          const Divider(height: 1, color: Color(0xFFE2E8F0)),
+          const Divider(height: 1, color: Color(0xFFE3E6E1)),
           const SizedBox(height: 12),
           Row(
             children: [
@@ -1004,7 +1005,7 @@ class _DocumentChatScreenState extends State<DocumentChatScreen> {
                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11.5),
                 ),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF4F46E5),
+                  backgroundColor: const Color(0xFF0B6B4F),
                   foregroundColor: Colors.white,
                   elevation: 0,
                   padding: const EdgeInsets.symmetric(
@@ -1033,7 +1034,7 @@ class _DocumentChatScreenState extends State<DocumentChatScreen> {
           maxWidth: MediaQuery.of(context).size.width * 0.78,
         ),
         decoration: BoxDecoration(
-          color: m.isUser ? const Color(0xFF4F46E5) : Colors.white,
+          color: m.isUser ? const Color(0xFF0B6B4F) : Colors.white,
           borderRadius: BorderRadius.circular(16).copyWith(
             bottomRight: m.isUser
                 ? const Radius.circular(0)
@@ -1042,10 +1043,10 @@ class _DocumentChatScreenState extends State<DocumentChatScreen> {
                 ? const Radius.circular(0)
                 : const Radius.circular(16),
           ),
-          border: m.isUser ? null : Border.all(color: const Color(0xFFE2E8F0)),
+          border: m.isUser ? null : Border.all(color: const Color(0xFFE3E6E1)),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF0F172A).withValues(alpha: 0.03),
+              color: const Color(0xFF0F1A16).withValues(alpha: 0.0),
               blurRadius: 6,
               offset: const Offset(0, 2),
             ),
@@ -1068,14 +1069,14 @@ class _DocumentChatScreenState extends State<DocumentChatScreen> {
                     baseStyle: const TextStyle(
                       fontSize: 13.5,
                       height: 1.55,
-                      color: Color(0xFF0F172A),
+                      color: Color(0xFF0F1A16),
                     ),
                   ),
             if (!m.isUser && m.charactersUsed > 0) ...[
               const SizedBox(height: 6),
               Text(
                 'Grounded in ${m.charactersUsed} doc characters',
-                style: const TextStyle(fontSize: 10, color: Color(0xFF94A3B8)),
+                style: const TextStyle(fontSize: 10, color: Color(0xFF8A9590)),
               ),
             ],
           ],

@@ -22,6 +22,7 @@ import 'analytics_screen.dart';
 import 'history_screen.dart';
 import 'badges_screen.dart';
 import 'admin_panel_screen.dart';
+import 'adaptive_learning_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -98,12 +99,12 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         content: const Text(
           'Are you sure you want to sign out from your Learnozi account?',
-          style: TextStyle(color: Color(0xFF475569), fontSize: 14),
+          style: TextStyle(color: Color(0xFF4A5752), fontSize: 14),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Cancel', style: TextStyle(color: Color(0xFF64748B))),
+            child: const Text('Cancel', style: TextStyle(color: Color(0xFF5B6762))),
           ),
           ElevatedButton(
             onPressed: () async {
@@ -190,7 +191,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 children: [
                   const Text('Academic Profile Setup', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                   const SizedBox(height: 4),
-                  const Text('Personalize your syllabus, AI explanations, and mock test curriculum', style: TextStyle(fontSize: 12, color: Color(0xFF64748B))),
+                  const Text('Personalize your syllabus, AI explanations, and mock test curriculum', style: TextStyle(fontSize: 12, color: Color(0xFF5B6762))),
                   const SizedBox(height: 14),
                   TextField(
                     controller: nameController,
@@ -420,7 +421,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       setState(() {});
                     },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF4F46E5),
+                      backgroundColor: const Color(0xFF0B6B4F),
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -458,6 +459,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
         return Scaffold(
           backgroundColor: _bg,
+          extendBody: false,
           body: SafeArea(
             child: IndexedStack(
               index: _currentIndex,
@@ -482,7 +484,160 @@ class _HomeScreenState extends State<HomeScreen> {
     return 'Good evening';
   }
 
-  // --- 1. DASHBOARD VIEW ---
+  // ===========================================================================
+  // "Deep Ink & Lime" design helpers
+  // ===========================================================================
+  TextStyle _display(double size, {Color? color, FontWeight weight = FontWeight.w500}) => TextStyle(
+        fontFamily: 'SpaceGrotesk',
+        fontSize: size,
+        fontWeight: weight,
+        letterSpacing: size >= 22 ? -0.5 : -0.3,
+        height: 1.15,
+        color: color ?? _textPrimary,
+      );
+
+  TextStyle _caption(Color color) => TextStyle(
+        fontSize: 12,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 1.0,
+        color: color,
+      );
+
+  Color _tint(Color light, Color accent) => _isDark ? accent.withValues(alpha: 0.18) : light;
+
+  void _open(Widget screen) {
+    Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
+  }
+
+  Widget _iconBadge(IconData icon, Color bg, Color fg, {double size = 40, double iconSize = 20}) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(size * 0.3)),
+      child: Icon(icon, color: fg, size: iconSize),
+    );
+  }
+
+  Widget _surfaceCard({
+    required Widget child,
+    EdgeInsetsGeometry padding = const EdgeInsets.all(16),
+    Color? color,
+    Color? borderColor,
+    double radius = 20,
+    VoidCallback? onTap,
+  }) {
+    final card = Container(
+      padding: padding,
+      decoration: BoxDecoration(
+        color: color ?? _cardBg,
+        borderRadius: BorderRadius.circular(radius),
+        border: Border.all(color: borderColor ?? _cardBorder),
+      ),
+      child: child,
+    );
+    if (onTap == null) return card;
+    return Material(
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(radius),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(radius),
+        onTap: onTap,
+        child: card,
+      ),
+    );
+  }
+
+  Widget _sectionHeader(String title, {String? action, VoidCallback? onAction}) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Expanded(child: Text(title, style: _display(18))),
+        if (action != null)
+          TextButton(
+            onPressed: onAction,
+            style: TextButton.styleFrom(
+              foregroundColor: _isDark ? AppColors.lime : AppColors.primary,
+              minimumSize: const Size(44, 44),
+            ),
+            child: Text(action, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+          ),
+      ],
+    );
+  }
+
+  Widget _squareButton({required IconData icon, required String tooltip, required VoidCallback onTap, Widget? child}) {
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: _cardBg,
+        borderRadius: BorderRadius.circular(14),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: onTap,
+          child: Container(
+            height: 44,
+            constraints: const BoxConstraints(minWidth: 44),
+            padding: EdgeInsets.symmetric(horizontal: child == null ? 0 : 14),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: _isDark ? AppColors.darkBorder : AppColors.line),
+            ),
+            alignment: Alignment.center,
+            child: child ?? Icon(icon, size: 20, color: _textPrimary),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _pill(String text, {required Color bg, required Color fg, IconData? icon, Color? border}) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(999),
+        border: border != null ? Border.all(color: border) : null,
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[Icon(icon, size: 14, color: fg), const SizedBox(width: 5)],
+          Flexible(
+            child: Text(
+              text,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: fg),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _initials(String name) {
+    final parts = name.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
+    if (parts.isEmpty) return 'L';
+    if (parts.length == 1) return parts.first.substring(0, 1).toUpperCase();
+    return '${parts.first.substring(0, 1)}${parts.last.substring(0, 1)}'.toUpperCase();
+  }
+
+  Widget _avatar(String name, {double size = 44}) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: _isDark ? AppColors.inkSoft : AppColors.ink,
+        borderRadius: BorderRadius.circular(size * 0.32),
+      ),
+      alignment: Alignment.center,
+      child: Text(_initials(name), style: _display(size * 0.34, color: AppColors.lime)),
+    );
+  }
+
+  // ===========================================================================
+  // 1. DASHBOARD
+  // ===========================================================================
   Widget _buildDashboardView(String displayName) {
     final profile = _userService.profile;
     final lang = profile.language;
@@ -490,456 +645,227 @@ class _HomeScreenState extends State<HomeScreen> {
     final remainingQuota = _quotaService.remainingAiRequests;
     final weakTopics = _adaptiveService.weakTopics;
     final primaryWeak = weakTopics.isNotEmpty ? weakTopics.first : null;
+    const goalMinutes = 45;
+    final focusMinutes = _plannerService.totalFocusMinutesLogged;
+    final goalProgress = (focusMinutes / goalMinutes).clamp(0.0, 1.0);
+    final dueCards = _flashcardService.dueTodayCards.length;
+    final milestones = _plannerService.activeMilestones.length;
+    final docs = _docService.documents;
 
     return SingleChildScrollView(
       physics: const BouncingScrollPhysics(),
-      padding: const EdgeInsets.symmetric(horizontal: 18.0, vertical: 14.0),
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Top Greeting Header Bar (Row 1: Profile & Quick Actions)
+          // Header
           Row(
             children: [
-              // User Avatar
-              Stack(
-                children: [
-                  CircleAvatar(
-                    radius: 22,
-                    backgroundColor: AppColors.primary,
-                    child: Text(
-                      displayName.isNotEmpty ? displayName[0].toUpperCase() : 'S',
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
-                  Positioned(
-                    bottom: 0,
-                    right: 0,
-                    child: Container(
-                      width: 12,
-                      height: 12,
-                      decoration: BoxDecoration(
-                        color: AppColors.success,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: Colors.white, width: 2),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+              _avatar(displayName),
               const SizedBox(width: 12),
-              // Greeting & Name
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      isUrdu ? 'السلام علیکم،' : '${_getGreeting(lang)},',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
-                        color: _textSecondary,
-                      ),
+                      isUrdu ? 'السلام علیکم' : 'Assalam-o-Alaikum',
+                      style: TextStyle(fontSize: 12, color: _textSecondary),
                     ),
                     Text(
                       displayName,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
-                        color: _textPrimary,
-                        letterSpacing: -0.4,
-                      ),
+                      style: _display(20),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
-              // Dual Theme Switcher Button
-              InkWell(
-                onTap: () {
-                  _themeService.toggleTheme();
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        _themeService.isDarkMode
-                            ? (isUrdu ? 'ڈارک تھیم فعال ہو گئی' : 'Switched to Dark Theme')
-                            : (isUrdu ? 'لائٹ تھیم فعال ہو گئی' : 'Switched to Light Theme'),
-                      ),
-                      duration: const Duration(seconds: 1),
-                      behavior: SnackBarBehavior.floating,
-                    ),
-                  );
-                },
-                borderRadius: BorderRadius.circular(20),
-                child: Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: _themeService.isDarkMode ? const Color(0xFF334155) : const Color(0xFFF1F5F9),
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: _themeService.isDarkMode ? const Color(0xFF475569) : const Color(0xFFE2E8F0),
-                    ),
-                  ),
-                  child: Icon(
-                    _themeService.isDarkMode ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
-                    size: 16,
-                    color: _themeService.isDarkMode ? Colors.amber : const Color(0xFF64748B),
-                  ),
+              _squareButton(
+                icon: Icons.translate_rounded,
+                tooltip: isUrdu ? 'Switch to English' : 'اردو میں دیکھیں',
+                onTap: () => _userService.toggleLanguage(),
+                child: Text(
+                  isUrdu ? 'EN' : 'اردو',
+                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: _textPrimary),
                 ),
               ),
               const SizedBox(width: 8),
-              // Bilingual Language Switcher Pill
-              InkWell(
-                onTap: () {
-                  _userService.toggleLanguage();
-                  final currentLang = _userService.profile.language;
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        currentLang == 'Urdu' ? 'اردو زبان منتخب ہو گئی ہے' : 'Switched to English language',
-                      ),
-                      duration: const Duration(seconds: 1),
-                      behavior: SnackBarBehavior.floating,
-                    ),
-                  );
-                },
-                borderRadius: BorderRadius.circular(20),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: isUrdu
-                        ? const Color(0xFF10B981).withValues(alpha: 0.18)
-                        : (_themeService.isDarkMode ? const Color(0xFF334155) : const Color(0xFFF1F5F9)),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(
-                      color: isUrdu
-                          ? const Color(0xFF10B981)
-                          : (_themeService.isDarkMode ? const Color(0xFF475569) : const Color(0xFFE2E8F0)),
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.translate_rounded,
-                        size: 13,
-                        color: isUrdu ? const Color(0xFF10B981) : (_themeService.isDarkMode ? Colors.white70 : const Color(0xFF64748B)),
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        isUrdu ? 'اردو' : 'EN',
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w800,
-                          color: isUrdu ? const Color(0xFF047857) : (_themeService.isDarkMode ? Colors.white : const Color(0xFF334155)),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+              _squareButton(
+                icon: _isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
+                tooltip: _isDark ? 'Light theme' : 'Dark theme',
+                onTap: () => _themeService.toggleTheme(),
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 16),
 
-          // Sub-bar (Row 2: Academic Level Badge & Activity Status Pills)
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          // Status chips
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
             children: [
-              // Academic Level Chip
-              Flexible(
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: _surfaceElevated,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: _cardBorder),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.school_outlined, size: 13, color: AppColors.primary),
-                      const SizedBox(width: 5),
-                      Flexible(
-                        child: Text(
-                          profile.academicLevelString,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: _textSecondary,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+              _pill(
+                profile.academicLevelString,
+                bg: _cardBg,
+                fg: _textPrimary,
+                border: _isDark ? AppColors.darkBorder : AppColors.line,
               ),
-              const SizedBox(width: 8),
-              // Status Pills: Streak + Daily AI Quota
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  // Streak Pill
-                  InkWell(
-                    onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => const BadgesScreen()),
-                    ),
-                    borderRadius: BorderRadius.circular(20),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-                      decoration: BoxDecoration(
-                        color: AppColors.streakOrangeSoft,
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: const Color(0xFFFFEDD5)),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.local_fire_department_rounded,
-                            size: 14,
-                            color: AppColors.streakOrange,
-                          ),
-                          const SizedBox(width: 3),
-                          Text(
-                            '${profile.currentStreak}d',
-                            style: const TextStyle(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w800,
-                              color: Color(0xFFC2410C),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  // Daily AI Quota Pill
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-                    decoration: BoxDecoration(
-                      color: AppColors.primarySoft,
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: AppColors.primaryBorder),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(Icons.bolt_rounded, size: 14, color: AppColors.primary),
-                        const SizedBox(width: 3),
-                        Text(
-                          '$remainingQuota AI',
-                          style: const TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.primary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+              GestureDetector(
+                onTap: () => _open(const BadgesScreen()),
+                child: _pill(
+                  isUrdu ? '${profile.currentStreak} دن کی سٹریک' : '${profile.currentStreak}-day streak',
+                  bg: _tint(AppColors.emberSoft, AppColors.streakOrange),
+                  fg: _isDark ? const Color(0xFFFFB48A) : AppColors.ember,
+                  icon: Icons.local_fire_department_rounded,
+                ),
               ),
             ],
           ),
           const SizedBox(height: 18),
 
-          // Hero AI Banner
+          // AI Tutor hero
           Container(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(22),
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Color(0xFF4338CA), Color(0xFF6D28D9)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(24),
-              boxShadow: [
-                BoxShadow(
-                  color: const Color(0xFF4F46E5).withValues(alpha: 0.32),
-                  blurRadius: 20,
-                  offset: const Offset(0, 8),
-                ),
-              ],
+              color: _isDark ? AppColors.darkSurface : AppColors.ink,
+              borderRadius: BorderRadius.circular(28),
+              border: _isDark ? Border.all(color: AppColors.darkBorder) : null,
             ),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.2),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: Colors.white.withValues(alpha: 0.25)),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(Icons.auto_awesome, color: Colors.white, size: 13),
-                          const SizedBox(width: 5),
-                          Text(
-                            AppLocale.t('hero_tag', lang),
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 0.2,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.15),
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(Icons.school_rounded, color: Colors.white, size: 20),
+                    Text(isUrdu ? 'اے آئی ٹیوٹر' : 'AI TUTOR', style: _caption(AppColors.lime)),
+                    const Spacer(),
+                    Text(
+                      isUrdu
+                          ? '$remainingQuota / ${QuotaService.maxDailyAiRequests} باقی'
+                          : '$remainingQuota of ${QuotaService.maxDailyAiRequests} requests left',
+                      style: const TextStyle(fontSize: 12, color: Color(0xFFB7C2BD)),
                     ),
                   ],
                 ),
                 const SizedBox(height: 14),
                 Text(
-                  AppLocale.t('hero_title', lang),
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 20,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.3,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  AppLocale.t('hero_subtitle', lang),
-                  style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.9),
-                    fontSize: 13,
-                    height: 1.35,
-                  ),
+                  isUrdu ? 'آج ہم کیا سیکھیں گے؟' : 'What are we learning today?',
+                  style: _display(26, color: Colors.white),
                 ),
                 const SizedBox(height: 16),
-                Row(
+                Material(
+                  color: AppColors.inkSoft,
+                  borderRadius: BorderRadius.circular(16),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(16),
+                    onTap: () => setState(() => _currentIndex = 1),
+                    child: Container(
+                      height: 52,
+                      padding: const EdgeInsets.only(left: 16, right: 6),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              isUrdu ? 'کسی بھی موضوع کے بارے میں پوچھیں…' : 'Ask about any topic…',
+                              style: const TextStyle(fontSize: 14, color: Color(0xFFB7C2BD)),
+                            ),
+                          ),
+                          Container(
+                            width: 40,
+                            height: 40,
+                            decoration: BoxDecoration(
+                              color: AppColors.lime,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: const Icon(Icons.arrow_forward_rounded, color: AppColors.ink, size: 20),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
                   children: [
-                    ElevatedButton.icon(
-                      onPressed: () => setState(() => _currentIndex = 1),
-                      icon: const Icon(Icons.chat_bubble_outline_rounded, size: 16),
-                      label: Text(AppLocale.t('ask_tutor_now', lang)),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.white,
-                        foregroundColor: AppColors.primary,
-                        elevation: 0,
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                        textStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
+                    for (final s in const ['Explain recursion', 'What is 3NF?'])
+                      InkWell(
+                        borderRadius: BorderRadius.circular(999),
+                        onTap: () => setState(() => _currentIndex = 1),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(999),
+                            border: Border.all(color: AppColors.inkLine),
+                          ),
+                          child: Text(s, style: const TextStyle(fontSize: 12, color: Color(0xFFE4EAE7))),
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 10),
-                    OutlinedButton.icon(
-                      onPressed: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (_) => const DocumentChatScreen(autoOpenNewDialog: true)),
-                      ),
-                      icon: const Icon(Icons.upload_file_rounded, size: 16, color: Colors.white),
-                      label: Text(AppLocale.t('upload_notes', lang), style: const TextStyle(color: Colors.white)),
-                      style: OutlinedButton.styleFrom(
-                        side: BorderSide(color: Colors.white.withValues(alpha: 0.4), width: 1.2),
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                        textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5),
-                      ),
-                    ),
                   ],
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 18),
 
-          // Daily Study Progress Card
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-            decoration: BoxDecoration(
-              color: _cardBg,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: _cardBorder),
-              boxShadow: AppColors.cardShadow,
-            ),
+          // Today's study goal
+          _surfaceCard(
+            padding: const EdgeInsets.all(18),
+            radius: 22,
             child: Row(
               children: [
-                Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: _isDark ? AppColors.primaryDark.withValues(alpha: 0.4) : AppColors.primarySoft,
-                    borderRadius: BorderRadius.circular(12),
+                SizedBox(
+                  width: 64,
+                  height: 64,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      SizedBox(
+                        width: 64,
+                        height: 64,
+                        child: CircularProgressIndicator(
+                          value: goalProgress,
+                          strokeWidth: 8,
+                          strokeCap: StrokeCap.round,
+                          backgroundColor: _tint(AppColors.primarySoft, AppColors.primary),
+                          color: _isDark ? AppColors.lime : AppColors.primary,
+                        ),
+                      ),
+                      Text('${(goalProgress * 100).round()}%', style: _display(14, weight: FontWeight.w700)),
+                    ],
                   ),
-                  child: const Icon(Icons.track_changes_rounded, color: AppColors.primary, size: 22),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 16),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            AppLocale.t('today_target', lang),
-                            style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: _textPrimary),
-                          ),
-                          Text(
-                            '${_plannerService.totalFocusMinutesLogged} / 45m',
-                            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.primary),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 6),
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(6),
-                        child: LinearProgressIndicator(
-                          value: (_plannerService.totalFocusMinutesLogged / 45).clamp(0.0, 1.0),
-                          minHeight: 6,
-                          backgroundColor: _surfaceElevated,
-                          valueColor: const AlwaysStoppedAnimation<Color>(AppColors.primary),
-                        ),
+                      Text(isUrdu ? 'آج کا ہدف' : "TODAY'S STUDY GOAL", style: _caption(_textSecondary)),
+                      const SizedBox(height: 2),
+                      Text('$focusMinutes of $goalMinutes min', style: _display(18)),
+                      const SizedBox(height: 2),
+                      Text(
+                        focusMinutes >= goalMinutes
+                            ? (isUrdu ? 'ہدف مکمل!' : 'Goal complete, great work!')
+                            : (isUrdu ? 'ایک فوکس سیشن شروع کریں' : 'Start a focus session to continue'),
+                        style: TextStyle(fontSize: 13, color: _textSecondary),
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(width: 12),
-                InkWell(
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const PomodoroTimerScreen()),
-                  ),
-                  borderRadius: BorderRadius.circular(10),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: _isDark ? AppColors.primaryDark.withValues(alpha: 0.4) : AppColors.primarySoft,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(Icons.play_arrow_rounded, size: 16, color: AppColors.primary),
-                        const SizedBox(width: 2),
-                        Text(
-                          AppLocale.t('focus', lang),
-                          style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: AppColors.primary),
-                        ),
-                      ],
+                Tooltip(
+                  message: 'Start focus session',
+                  child: Material(
+                    color: _tint(AppColors.primarySoft, AppColors.primary),
+                    borderRadius: BorderRadius.circular(14),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(14),
+                      onTap: () => _open(const PomodoroTimerScreen()),
+                      child: SizedBox(
+                        width: 44,
+                        height: 44,
+                        child: Icon(Icons.play_arrow_rounded, color: _isDark ? AppColors.lime : AppColors.primary),
+                      ),
                     ),
                   ),
                 ),
@@ -948,549 +874,422 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           const SizedBox(height: 22),
 
-          // Section Title: Quick Actions
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    AppLocale.t('core_modules', lang),
-                    style: TextStyle(
-                      fontSize: 16.5,
-                      fontWeight: FontWeight.w800,
-                      color: _textPrimary,
-                      letterSpacing: -0.3,
-                    ),
-                  ),
-                  Text(
-                    AppLocale.t('core_modules_sub', lang),
-                    style: TextStyle(fontSize: 11.5, color: _textSecondary),
-                  ),
-                ],
-              ),
-              InkWell(
-                onTap: () => setState(() => _currentIndex = 3),
-                borderRadius: BorderRadius.circular(8),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-                  child: Row(
-                    children: [
-                      Text(
-                        AppLocale.t('view_all', lang),
-                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.primary),
-                      ),
-                      const Icon(Icons.chevron_right_rounded, size: 16, color: AppColors.primary),
-                    ],
-                  ),
-                ),
-              ),
-            ],
+          // Study modules
+          _sectionHeader(
+            isUrdu ? 'مطالعہ کے ماڈیولز' : 'Study modules',
+            action: isUrdu ? 'سب دیکھیں' : 'See all',
+            onAction: () => setState(() => _currentIndex = 3),
           ),
-          const SizedBox(height: 14),
-
-          // Grid Action Cards (All FYP Core Modules)
+          const SizedBox(height: 8),
           GridView.count(
             crossAxisCount: 2,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            crossAxisSpacing: 12,
             mainAxisSpacing: 12,
-            childAspectRatio: 1.15,
+            crossAxisSpacing: 12,
+            childAspectRatio: 1.08,
             children: [
-              _buildFeatureCard(
-                title: isUrdu ? 'دستاویز و نوٹس چیٹ' : 'PDF Notes Chat',
-                description: isUrdu ? 'اپنے نوٹس اور سلائیڈز سے سوال جواب' : 'Query lecture slides & notes',
-                badgeText: isUrdu ? 'اے آئی دستاویز' : 'AI Document',
-                icon: Icons.upload_file_rounded,
-                color: const Color(0xFF7C3AED),
-                bgColor: const Color(0xFFF3E8FF),
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const DocumentChatScreen()),
-                ),
+              _moduleCard(
+                icon: Icons.description_outlined,
+                bg: _tint(AppColors.primarySoft, AppColors.primary),
+                fg: _isDark ? AppColors.lime : AppColors.primary,
+                title: isUrdu ? 'ڈاکومنٹ چیٹ' : 'Document Chat',
+                subtitle: isUrdu ? 'اپنی PDF سے سوال پوچھیں' : 'Ask questions from your PDFs',
+                onTap: () => _open(const DocumentChatScreen()),
               ),
-              _buildFeatureCard(
-                title: isUrdu ? 'امتحانی کوئزز' : 'Adaptive Quizzes',
-                description: isUrdu ? 'ایم سی کیوز اور آن اسپاٹ چیکنگ' : 'MCQs & mocks with anti-cheat',
-                badgeText: isUrdu ? 'پروکٹرڈ' : 'Proctored',
-                icon: Icons.quiz_rounded,
-                color: const Color(0xFF059669),
-                bgColor: const Color(0xFFECFDF5),
+              _moduleCard(
+                icon: Icons.checklist_rounded,
+                bg: _tint(AppColors.limeSoft, AppColors.lime),
+                fg: _isDark ? AppColors.lime : AppColors.limeDeep,
+                title: isUrdu ? 'اے آئی کوئز' : 'AI Quiz',
+                subtitle: isUrdu ? 'MCQs، مختصر اور تفصیلی سوالات' : 'MCQs, short & long answers',
                 onTap: () => setState(() => _currentIndex = 2),
               ),
-              _buildFeatureCard(
-                title: isUrdu ? 'پڑھائی اینالیٹکس' : 'Study Analytics',
-                description: isUrdu ? 'چارٹس اور کارکردگی کی رپورٹ' : 'Charts, accuracy & milestones',
-                badgeText: isUrdu ? 'لائیو شماریات' : 'Live Stats',
-                icon: Icons.bar_chart_rounded,
-                color: const Color(0xFF0D9488),
-                bgColor: const Color(0xFFCCFBF1),
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const AnalyticsScreen()),
-                ),
+              _moduleCard(
+                icon: Icons.style_outlined,
+                bg: _tint(AppColors.emberSoft, AppColors.streakOrange),
+                fg: _isDark ? const Color(0xFFFFB48A) : AppColors.ember,
+                title: isUrdu ? 'فلیش کارڈز' : 'Flashcards',
+                subtitle: dueCards > 0
+                    ? (isUrdu ? '$dueCards کارڈز آج دہرانے ہیں' : '$dueCards cards due for review')
+                    : (isUrdu ? 'آج کوئی کارڈ باقی نہیں' : 'All caught up today'),
+                onTap: () => _open(const FlashcardsScreen()),
               ),
-              _buildFeatureCard(
-                title: isUrdu ? 'فوکس ٹائمر' : 'Focus Timer',
-                description: isUrdu ? '25 منٹ کی توجہ مرکوز پڑھائی' : '25-min Pomodoro deep work',
-                badgeText: isUrdu ? 'پروڈکٹیوٹی' : 'Productivity',
-                icon: Icons.timer_rounded,
-                color: const Color(0xFFD97706),
-                bgColor: const Color(0xFFFFFBEB),
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const PomodoroTimerScreen()),
-                ),
+              _moduleCard(
+                icon: Icons.calendar_month_outlined,
+                bg: _tint(AppColors.navySoft, AppColors.navy),
+                fg: _isDark ? const Color(0xFFA9C1EE) : AppColors.navy,
+                title: isUrdu ? 'سٹڈی پلانر' : 'Study Planner',
+                subtitle: isUrdu ? '$milestones فعال اہداف' : '$milestones active milestones',
+                onTap: () => _open(const StudyPlannerScreen()),
               ),
             ],
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 18),
 
-          // Weak Topic Diagnostic Alert Card
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-            decoration: BoxDecoration(
-              color: _cardBg,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: _isDark ? const Color(0xFF7F1D1D) : const Color(0xFFFECACA)),
-              boxShadow: AppColors.cardShadow,
-            ),
-            child: Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: _isDark ? const Color(0xFF450A0A) : const Color(0xFFFEF2F2),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: const Icon(
-                    Icons.warning_amber_rounded,
-                    color: Color(0xFFEF4444),
-                    size: 22,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Wrap(
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        spacing: 6,
-                        runSpacing: 2,
-                        children: [
-                          Text(
-                            'Targeted Revision Needed',
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w800,
-                              color: _textPrimary,
-                            ),
-                          ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: _isDark ? const Color(0xFF7F1D1D) : const Color(0xFFFEF2F2),
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: const Text(
-                              'Weak Topic',
-                              style: TextStyle(
-                                fontSize: 9.5,
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFFEF4444),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        primaryWeak != null
-                            ? '${primaryWeak.subject}: ${primaryWeak.topic} (${(primaryWeak.accuracy * 100).toStringAsFixed(0)}% acc)'
-                            : 'Physics: Rotational Motion (Accuracy: 42%)',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 11.5,
-                          color: _textSecondary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 8),
-                ElevatedButton(
-                  onPressed: () {
-                    final topicToPractice = primaryWeak?.topic ?? 'Rotational & Circular Motion';
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => QuizScreen(initialTopic: topicToPractice),
-                      ),
-                    );
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFEF4444),
-                    foregroundColor: Colors.white,
-                    elevation: 0,
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                    minimumSize: Size.zero,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                  ),
-                  child: const Text(
-                    'Practice',
-                    style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12),
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          // --- RECENT SAVED NOTES SECTION ---
-          const SizedBox(height: 22),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Recent Study Notes',
-                    style: TextStyle(
-                      fontSize: 16.5,
-                      fontWeight: FontWeight.w800,
-                      color: _textPrimary,
-                      letterSpacing: -0.3,
-                    ),
-                  ),
-                  Text(
-                    'Saved notes & AI summaries in real-time',
-                    style: TextStyle(fontSize: 11.5, color: _textSecondary),
-                  ),
-                ],
-              ),
-              InkWell(
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const DocumentChatScreen(autoOpenNewDialog: true)),
-                ),
-                borderRadius: BorderRadius.circular(8),
-                child: const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-                  child: Row(
-                    children: [
-                      Text(
-                        '+ Add Note',
-                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.primary),
-                      ),
-                      Icon(Icons.add_rounded, size: 16, color: AppColors.primary),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-
-          if (_docService.documents.isEmpty)
+          // Weak topic alert
+          if (primaryWeak != null)
             Container(
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
-                color: _cardBg,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: _cardBorder),
+                color: _tint(AppColors.emberSoft, AppColors.streakOrange),
+                borderRadius: BorderRadius.circular(22),
               ),
-              child: Row(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(Icons.note_add_rounded, color: AppColors.primary, size: 28),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'No saved notes yet',
-                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5, color: _textPrimary),
-                        ),
-                        Text(
-                          'Type or paste your notes to generate AI summaries',
-                          style: TextStyle(fontSize: 11.5, color: _textSecondary),
-                        ),
-                      ],
-                    ),
+                  Row(
+                    children: [
+                      Icon(Icons.track_changes_rounded, size: 16, color: _isDark ? const Color(0xFFFFB48A) : AppColors.ember),
+                      const SizedBox(width: 6),
+                      Text(
+                        isUrdu ? 'توجہ درکار ہے' : 'NEEDS ATTENTION',
+                        style: _caption(_isDark ? const Color(0xFFFFB48A) : AppColors.ember),
+                      ),
+                    ],
                   ),
-                  ElevatedButton(
-                    onPressed: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => const DocumentChatScreen(autoOpenNewDialog: true)),
-                    ),
-                    style: ElevatedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                      textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
-                    ),
-                    child: const Text('Add Note'),
+                  const SizedBox(height: 10),
+                  Text(primaryWeak.topic, style: _display(17)),
+                  const SizedBox(height: 4),
+                  Text(
+                    isUrdu
+                        ? '${primaryWeak.subject} میں ${(primaryWeak.accuracy * 100).toStringAsFixed(0)}% درستگی'
+                        : '${(primaryWeak.accuracy * 100).toStringAsFixed(0)}% accuracy in ${primaryWeak.subject}. A short practice round will help.',
+                    style: TextStyle(fontSize: 13, height: 1.45, color: _isDark ? _textSecondary : const Color(0xFF5E3A26)),
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      ElevatedButton(
+                        onPressed: () => _open(QuizScreen(initialTopic: primaryWeak.topic)),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: _isDark ? AppColors.lime : AppColors.ink,
+                          foregroundColor: _isDark ? AppColors.ink : Colors.white,
+                          minimumSize: const Size(44, 44),
+                        ),
+                        child: Text(isUrdu ? '5 سوالات کی مشق' : 'Practice 5 questions'),
+                      ),
+                      const SizedBox(width: 6),
+                      TextButton(
+                        onPressed: () => _open(const AdaptiveLearningScreen()),
+                        style: TextButton.styleFrom(
+                          foregroundColor: _isDark ? const Color(0xFFFFB48A) : AppColors.ember,
+                          minimumSize: const Size(44, 44),
+                        ),
+                        child: Text(isUrdu ? 'سب دیکھیں' : 'All weak topics'),
+                      ),
+                    ],
                   ),
                 ],
               ),
             )
           else
-            ..._docService.documents.take(3).map((d) {
-              return Container(
-                margin: const EdgeInsets.only(bottom: 10),
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: _cardBg,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: _cardBorder),
-                  boxShadow: AppColors.cardShadow,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
+            _surfaceCard(
+              radius: 22,
+              color: _tint(AppColors.primarySoft, AppColors.primary),
+              borderColor: Colors.transparent,
+              onTap: () => setState(() => _currentIndex = 2),
+              child: Row(
+                children: [
+                  Icon(Icons.track_changes_rounded, color: _isDark ? AppColors.lime : AppColors.primary),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      isUrdu
+                          ? 'ابھی کوئی کمزور موضوع نہیں۔ ایک کوئز دیں تاکہ لرنوزی آپ کی کمزوریاں پہچان سکے۔'
+                          : 'No weak topics yet. Take a quiz so Learnozi can spot what needs revision.',
+                      style: TextStyle(fontSize: 13, height: 1.45, color: _textPrimary),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          const SizedBox(height: 22),
+
+          // Recent notes
+          _sectionHeader(
+            isUrdu ? 'حالیہ نوٹس' : 'Recent notes',
+            action: isUrdu ? 'ہسٹری' : 'History',
+            onAction: () => _open(const HistoryScreen()),
+          ),
+          const SizedBox(height: 8),
+          if (docs.isEmpty)
+            _surfaceCard(
+              onTap: () => _open(const DocumentChatScreen()),
+              child: Row(
+                children: [
+                  _iconBadge(Icons.upload_file_rounded, _tint(AppColors.primarySoft, AppColors.primary),
+                      _isDark ? AppColors.lime : AppColors.primary),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Container(
-                          padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                            color: _isDark ? const Color(0xFF3B0764) : const Color(0xFFF3E8FF),
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: const Icon(Icons.description_rounded, color: Color(0xFF7C3AED), size: 18),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                d.name,
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w800,
-                                  fontSize: 13.5,
-                                  color: _textPrimary,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              Text(
-                                '${d.totalCharacters} chars • ${(d.byteSize / 1024).toStringAsFixed(1)} KB',
-                                style: TextStyle(fontSize: 11, color: _textSecondary),
-                              ),
-                            ],
-                          ),
-                        ),
+                        Text(isUrdu ? 'نوٹس اپ لوڈ کریں' : 'Upload your first notes',
+                            style: TextStyle(fontWeight: FontWeight.w600, fontSize: 15, color: _textPrimary)),
+                        Text(isUrdu ? 'PDF، TXT یا MD (زیادہ سے زیادہ 5MB)' : 'PDF, TXT or MD up to 5 MB',
+                            style: TextStyle(fontSize: 12, color: _textSecondary)),
                       ],
                     ),
-                    const SizedBox(height: 8),
-                    Text(
-                      d.summary,
-                      style: TextStyle(fontSize: 12, color: _textSecondary, height: 1.3),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 10),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        OutlinedButton.icon(
-                          onPressed: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => QuizScreen(initialTopic: d.name),
-                              ),
-                            );
-                          },
-                          icon: const Icon(Icons.quiz_rounded, size: 13),
-                          label: const Text('Quiz', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
-                          style: OutlinedButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  ),
+                  Icon(Icons.chevron_right_rounded, color: _textSecondary),
+                ],
+              ),
+            )
+          else
+            _surfaceCard(
+              padding: EdgeInsets.zero,
+              child: Column(
+                children: [
+                  for (int i = 0; i < docs.take(3).length; i++)
+                    _listRow(
+                      leading: Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          color: _isDark ? AppColors.darkSurfaceElevated : AppColors.paper,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        alignment: Alignment.center,
+                        child: Text(
+                          docs[i].isPdf ? 'PDF' : 'TXT',
+                          style: TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w800,
+                            color: docs[i].isPdf ? AppColors.ember : AppColors.navy,
                           ),
                         ),
-                        const SizedBox(width: 8),
-                        ElevatedButton.icon(
-                          onPressed: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => DocumentChatScreen(initialDocId: d.id),
-                              ),
-                            );
-                          },
-                          icon: const Icon(Icons.chat_bubble_outline_rounded, size: 13),
-                          label: const Text('Open Note', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
-                          style: ElevatedButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                          ),
-                        ),
-                      ],
+                      ),
+                      title: docs[i].name,
+                      subtitle: '${(docs[i].byteSize / 1024).toStringAsFixed(1)} KB · ${docs[i].chatHistory.length} messages',
+                      showDivider: i < docs.take(3).length - 1,
+                      onTap: () => _open(DocumentChatScreen(initialDocId: docs[i].id)),
                     ),
-                  ],
-                ),
-              );
-            }),
-          const SizedBox(height: 24),
+                ],
+              ),
+            ),
         ],
       ),
     );
   }
 
-  // Feature Card Widget
-  Widget _buildFeatureCard({
-    required String title,
-    required String description,
-    required String badgeText,
+  Widget _moduleCard({
     required IconData icon,
-    required Color color,
-    required Color bgColor,
+    required Color bg,
+    required Color fg,
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+  }) {
+    return _surfaceCard(
+      onTap: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _iconBadge(icon, bg, fg),
+          const Spacer(),
+          Text(title, maxLines: 1, overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontWeight: FontWeight.w600, fontSize: 15, color: _textPrimary)),
+          const SizedBox(height: 4),
+          Text(subtitle, maxLines: 2, overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 12, height: 1.35, color: _textSecondary)),
+        ],
+      ),
+    );
+  }
+
+  Widget _listRow({
+    required Widget leading,
+    required String title,
+    String? subtitle,
+    Widget? trailing,
+    bool showDivider = true,
     required VoidCallback onTap,
   }) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(18),
       child: Container(
-        padding: const EdgeInsets.all(14),
+        constraints: const BoxConstraints(minHeight: 64),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
-          color: _cardBg,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: _cardBorder),
-          boxShadow: AppColors.cardShadow,
+          border: showDivider
+              ? Border(bottom: BorderSide(color: _isDark ? AppColors.darkBorder : AppColors.borderLight))
+              : null,
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        child: Row(
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(9),
-                  decoration: BoxDecoration(
-                    color: _isDark ? color.withValues(alpha: 0.18) : bgColor,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(icon, color: color, size: 20),
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: _surfaceElevated,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Text(
-                    badgeText,
-                    style: TextStyle(
-                      fontSize: 9.5,
-                      fontWeight: FontWeight.w700,
-                      color: _textSecondary,
-                    ),
-                  ),
-                ),
-              ],
+            leading,
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, maxLines: 1, overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontWeight: FontWeight.w600, fontSize: 15, color: _textPrimary)),
+                  if (subtitle != null)
+                    Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 12, color: _textSecondary)),
+                ],
+              ),
             ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: TextStyle(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w800,
-                    color: _textPrimary,
-                    letterSpacing: -0.2,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  description,
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: _textSecondary,
-                    height: 1.25,
-                  ),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-            ),
+            trailing ?? Icon(Icons.chevron_right_rounded, color: _textSecondary),
           ],
         ),
       ),
     );
   }
 
-  // --- 2. STUDY TOOLS HUB TAB (Flashcards, Planner, Timer) ---
+  // ===========================================================================
+  // 2. STUDY TOOLS TAB
+  // ===========================================================================
   Widget _buildStudyToolsHub() {
+    final isUrdu = _userService.profile.language == 'Urdu';
+    final dueCards = _flashcardService.dueTodayCards.length;
+    final totalCards = _flashcardService.cards.length;
+    final weakCount = _adaptiveService.weakTopics.length;
+    final badges = _userService.profile.earnedBadges.length;
+
     return SingleChildScrollView(
       physics: const BouncingScrollPhysics(),
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            'Smart Study Tools',
-            style: TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.w800,
-              color: _textPrimary,
-              letterSpacing: -0.4,
-            ),
-          ),
+          Text(isUrdu ? 'مطالعہ کے اوزار' : 'STUDY TOOLS', style: _caption(_isDark ? AppColors.lime : AppColors.primary)),
           const SizedBox(height: 4),
-          Text(
-            'Science-backed active recall, scheduling, and deep work intervals',
-            style: TextStyle(fontSize: 13, color: _textSecondary),
-          ),
-          const SizedBox(height: 20),
+          Text(isUrdu ? 'ٹریک پر رہیں' : 'Stay on track', style: _display(28)),
+          const SizedBox(height: 18),
 
-          // Tool 1: Spaced Repetition Flashcards
-          _buildToolBannerCard(
-            title: 'Active Recall Flashcards',
-            subtitle: 'SuperMemo SM-2 spaced repetition memory intervals',
-            metaBadge: '${_flashcardService.cards.length} Cards in Deck',
-            icon: Icons.style_rounded,
-            gradient: const [Color(0xFF4F46E5), Color(0xFF7C3AED)],
-            buttonText: 'Open Flashcards Deck',
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const FlashcardsScreen()),
+          // Flashcards feature card (lime)
+          Material(
+            color: AppColors.lime,
+            borderRadius: BorderRadius.circular(26),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(26),
+              onTap: () => _open(const FlashcardsScreen()),
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        _iconBadge(Icons.style_outlined, AppColors.ink, AppColors.lime, size: 44, iconSize: 22),
+                        const Spacer(),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                          decoration: BoxDecoration(color: AppColors.ink, borderRadius: BorderRadius.circular(999)),
+                          child: Text(
+                            isUrdu ? '$dueCards آج باقی' : '$dueCards due today',
+                            style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    Text(isUrdu ? 'فلیش کارڈز' : 'Flashcards', style: _display(22, color: AppColors.ink)),
+                    const SizedBox(height: 4),
+                    Text(
+                      isUrdu ? 'وقفے سے دہرائی · $totalCards کارڈز' : 'Spaced repetition · $totalCards cards',
+                      style: const TextStyle(fontSize: 13, color: AppColors.limeDeep),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
 
-          // Tool 2: Smart Study Planner
-          _buildToolBannerCard(
-            title: 'Smart Study Planner',
-            subtitle: 'Automated exam timetable & syllabus milestone checklist',
-            metaBadge: '${_plannerService.activeMilestones.length} Active Milestones',
-            icon: Icons.calendar_month_rounded,
-            gradient: const [Color(0xFF059669), Color(0xFF10B981)],
-            buttonText: 'View Study Schedule',
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const StudyPlannerScreen()),
-            ),
+          Row(
+            children: [
+              Expanded(
+                child: _surfaceCard(
+                  radius: 22,
+                  onTap: () => _open(const StudyPlannerScreen()),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _iconBadge(Icons.calendar_month_outlined, _tint(AppColors.navySoft, AppColors.navy),
+                          _isDark ? const Color(0xFFA9C1EE) : AppColors.navy),
+                      const SizedBox(height: 12),
+                      Text(isUrdu ? 'پلانر' : 'Planner', style: _display(17)),
+                      const SizedBox(height: 2),
+                      Text(
+                        isUrdu
+                            ? '${_plannerService.activeMilestones.length} فعال اہداف'
+                            : '${_plannerService.activeMilestones.length} active milestones',
+                        style: TextStyle(fontSize: 12, color: _textSecondary),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _surfaceCard(
+                  radius: 22,
+                  color: _isDark ? AppColors.darkSurface : AppColors.ink,
+                  borderColor: _isDark ? AppColors.darkBorder : AppColors.ink,
+                  onTap: () => _open(const PomodoroTimerScreen()),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _iconBadge(Icons.timer_outlined, AppColors.inkSoft, AppColors.lime),
+                      const SizedBox(height: 12),
+                      Text(isUrdu ? 'فوکس ٹائمر' : 'Focus timer', style: _display(17, color: Colors.white)),
+                      const SizedBox(height: 2),
+                      Text(
+                        isUrdu
+                            ? 'آج ${_plannerService.totalFocusMinutesLogged} منٹ'
+                            : '${_plannerService.totalFocusMinutesLogged} min today',
+                        style: const TextStyle(fontSize: 12, color: Color(0xFFB7C2BD)),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 22),
 
-          // Tool 3: Pomodoro Focus Timer
-          _buildToolBannerCard(
-            title: 'Pomodoro Focus Timer',
-            subtitle: '25/5 interval timer with productivity streaks',
-            metaBadge: '${_plannerService.totalFocusMinutesLogged} Mins Logged Today',
-            icon: Icons.timer_rounded,
-            gradient: const [Color(0xFFD97706), Color(0xFFF59E0B)],
-            buttonText: 'Launch Focus Timer',
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const PomodoroTimerScreen()),
+          Text(isUrdu ? 'پیش رفت' : 'Progress', style: _display(17)),
+          const SizedBox(height: 10),
+          _surfaceCard(
+            padding: EdgeInsets.zero,
+            child: Column(
+              children: [
+                _listRow(
+                  leading: _iconBadge(Icons.bar_chart_rounded, _tint(AppColors.primarySoft, AppColors.primary),
+                      _isDark ? AppColors.lime : AppColors.primary),
+                  title: isUrdu ? 'اینالیٹکس' : 'Analytics',
+                  subtitle: isUrdu ? 'مطالعہ کا وقت اور کوئز کی درستگی' : 'Study time and quiz accuracy',
+                  onTap: () => _open(const AnalyticsScreen()),
+                ),
+                _listRow(
+                  leading: _iconBadge(Icons.track_changes_rounded, _tint(AppColors.emberSoft, AppColors.streakOrange),
+                      _isDark ? const Color(0xFFFFB48A) : AppColors.ember),
+                  title: isUrdu ? 'کمزور موضوعات' : 'Weak topics',
+                  subtitle: weakCount == 0
+                      ? (isUrdu ? 'ابھی کوئی کمزور موضوع نہیں' : 'No weak topics right now')
+                      : (isUrdu ? '$weakCount موضوعات دہرائی چاہتے ہیں' : '$weakCount topics need revision'),
+                  onTap: () => _open(const AdaptiveLearningScreen()),
+                ),
+                _listRow(
+                  leading: _iconBadge(Icons.military_tech_outlined, _tint(AppColors.limeSoft, AppColors.lime),
+                      _isDark ? AppColors.lime : AppColors.limeDeep),
+                  title: isUrdu ? 'بیجز اور سٹریکس' : 'Badges & streaks',
+                  subtitle: isUrdu ? '$badges بیجز حاصل کیے' : '$badges badges unlocked',
+                  onTap: () => _open(const BadgesScreen()),
+                ),
+                _listRow(
+                  leading: _iconBadge(Icons.history_rounded, _tint(AppColors.navySoft, AppColors.navy),
+                      _isDark ? const Color(0xFFA9C1EE) : AppColors.navy),
+                  title: isUrdu ? 'ہسٹری اور پی ڈی ایف' : 'History & PDF export',
+                  subtitle: isUrdu ? 'پرانے کوئز اور نوٹس' : 'Past quizzes and notes',
+                  showDivider: false,
+                  onTap: () => _open(const HistoryScreen()),
+                ),
+              ],
             ),
           ),
         ],
@@ -1498,421 +1297,179 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildToolBannerCard({
-    required String title,
-    required String subtitle,
-    required String metaBadge,
-    required IconData icon,
-    required List<Color> gradient,
-    required String buttonText,
-    required VoidCallback onTap,
-  }) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: _cardBg,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: _cardBorder),
-        boxShadow: AppColors.cardShadow,
-      ),
+  // ===========================================================================
+  // 3. PROFILE TAB
+  // ===========================================================================
+  Widget _buildProfileTab(String displayName, String email) {
+    final profile = _userService.profile;
+    final isUrdu = profile.language == 'Urdu';
+
+    Widget stat(String value, String label) => Expanded(
+          child: Column(
+            children: [
+              Text(value, style: _display(20)),
+              const SizedBox(height: 2),
+              Text(label, style: TextStyle(fontSize: 12, color: _textSecondary)),
+            ],
+          ),
+        );
+
+    Widget groupLabel(String text) => Padding(
+          padding: const EdgeInsets.only(left: 4, bottom: 8),
+          child: Text(text, style: _caption(_textSecondary)),
+        );
+
+    return SingleChildScrollView(
+      physics: const BouncingScrollPhysics(),
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(colors: gradient),
-                  borderRadius: BorderRadius.circular(16),
-                  boxShadow: [
-                    BoxShadow(
-                      color: gradient.first.withValues(alpha: 0.28),
-                      blurRadius: 10,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
-                child: Icon(icon, color: Colors.white, size: 26),
-              ),
+              _avatar(displayName, size: 64),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            title,
-                            style: TextStyle(
-                              fontSize: 15.5,
-                              fontWeight: FontWeight.w800,
-                              color: _textPrimary,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      subtitle,
-                      style: TextStyle(fontSize: 12, color: _textSecondary),
-                    ),
-                    const SizedBox(height: 5),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
-                      decoration: BoxDecoration(
-                        color: gradient.first.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: Text(
-                        metaBadge,
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          color: gradient.first,
-                        ),
-                      ),
-                    ),
+                    Text(displayName, maxLines: 1, overflow: TextOverflow.ellipsis, style: _display(22)),
+                    const SizedBox(height: 2),
+                    Text(profile.academicLevelString, maxLines: 2, overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 13, color: _textSecondary)),
+                    if (email.isNotEmpty)
+                      Text(email, maxLines: 1, overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontSize: 12, color: _textSecondary)),
                   ],
                 ),
               ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          ElevatedButton(
-            onPressed: onTap,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: gradient.first,
-              foregroundColor: Colors.white,
-              minimumSize: const Size.fromHeight(44),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              textStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5),
-            ),
-            child: Text(buttonText),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // --- 3. PROFILE VIEW ---
-  Widget _buildProfileTab(String displayName, String email) {
-    final profile = _userService.profile;
-    final isUrdu = profile.language == 'Urdu';
-
-    return SingleChildScrollView(
-      physics: const BouncingScrollPhysics(),
-      padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 20.0),
-      child: Column(
-        children: [
-          Center(
-            child: Stack(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(4),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: AppColors.primaryGradient,
-                    boxShadow: AppColors.primaryGlow(AppColors.primary),
-                  ),
-                  child: CircleAvatar(
-                    radius: 46,
-                    backgroundColor: Colors.white,
-                    child: Text(
-                      displayName.isNotEmpty ? displayName[0].toUpperCase() : 'S',
-                      style: const TextStyle(
-                        fontSize: 36,
-                        color: AppColors.primary,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
-                ),
-                Positioned(
-                  bottom: 4,
-                  right: 4,
-                  child: Container(
-                    padding: const EdgeInsets.all(5),
-                    decoration: BoxDecoration(
-                      color: AppColors.success,
-                      shape: BoxShape.circle,
-                      border: Border.all(color: Colors.white, width: 2),
-                    ),
-                    child: const Icon(Icons.check, color: Colors.white, size: 13),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 14),
-          Text(
-            displayName,
-            style: TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.w800,
-              color: _textPrimary,
-              letterSpacing: -0.4,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            email,
-            style: TextStyle(fontSize: 13.5, color: _textSecondary),
-          ),
-          if (profile.phoneNumber.trim().isNotEmpty) ...[
-            const SizedBox(height: 4),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(Icons.phone_rounded, size: 14, color: Color(0xFF10B981)),
-                const SizedBox(width: 4),
-                Text(
-                  profile.phoneNumber,
-                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF10B981)),
-                ),
-              ],
-            ),
-          ],
-          const SizedBox(height: 8),
-          Wrap(
-            alignment: WrapAlignment.center,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 8,
-            runSpacing: 6,
-            children: [
-              Container(
-                constraints: BoxConstraints(
-                  maxWidth: MediaQuery.of(context).size.width - 48,
-                ),
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: _isDark ? AppColors.primaryDark.withValues(alpha: 0.4) : AppColors.primarySoft,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: _isDark ? AppColors.primary : AppColors.primaryBorder),
-                ),
-                child: Text(
-                  profile.academicLevelString,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.primary,
-                  ),
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: profile.isAdmin ? const Color(0xFFFEF2F2) : AppColors.successSoft,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: profile.isAdmin ? const Color(0xFFFECACA) : AppColors.successBorder,
-                  ),
-                ),
-                child: Text(
-                  profile.role.toUpperCase(),
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w800,
-                    color: profile.isAdmin ? AppColors.error : AppColors.successDark,
-                  ),
-                ),
+              _squareButton(
+                icon: Icons.edit_outlined,
+                tooltip: isUrdu ? 'پروفائل میں ترمیم' : 'Edit profile',
+                onTap: _showEditProfileDialog,
               ),
             ],
           ),
-          const SizedBox(height: 22),
+          const SizedBox(height: 18),
 
-          // User Stats Card (4 KPIs)
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
-            decoration: BoxDecoration(
-              color: _cardBg,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: _cardBorder),
-              boxShadow: AppColors.cardShadow,
-            ),
+          _surfaceCard(
+            padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 6),
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
-                _StatItem(
-                  value: '${profile.currentStreak}d',
-                  label: isUrdu ? 'سٹریک' : 'Streak',
-                  icon: Icons.local_fire_department_rounded,
-                  color: AppColors.streakOrange,
+                stat('${profile.currentStreak}d', isUrdu ? 'سٹریک' : 'Streak'),
+                stat('${_quizService.pastAttempts.length}', isUrdu ? 'کوئزز' : 'Quizzes'),
+                stat('${_flashcardService.cards.length}', isUrdu ? 'کارڈز' : 'Cards'),
+                stat('${_quotaService.remainingAiRequests}/${QuotaService.maxDailyAiRequests}',
+                    isUrdu ? 'اے آئی آج' : 'AI left'),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
+
+          groupLabel(isUrdu ? 'ترجیحات' : 'PREFERENCES'),
+          _surfaceCard(
+            padding: EdgeInsets.zero,
+            child: Column(
+              children: [
+                _listRow(
+                  leading: _iconBadge(Icons.language_rounded, _tint(AppColors.navySoft, AppColors.navy),
+                      _isDark ? const Color(0xFFA9C1EE) : AppColors.navy, size: 38, iconSize: 19),
+                  title: isUrdu ? 'زبان' : 'Language',
+                  trailing: Text(isUrdu ? 'اردو' : 'English',
+                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: _textSecondary)),
+                  onTap: () => _userService.toggleLanguage(),
                 ),
-                _StatItem(
-                  value: '${_quizService.pastAttempts.length}',
-                  label: isUrdu ? 'کوئزز' : 'Quizzes',
-                  icon: Icons.quiz_rounded,
-                  color: AppColors.success,
-                ),
-                _StatItem(
-                  value: '${_quotaService.remainingAiRequests}',
-                  label: isUrdu ? 'اے آئی کوٹہ' : 'AI Credits',
-                  icon: Icons.bolt_rounded,
-                  color: AppColors.primary,
-                ),
-                _StatItem(
-                  value: '${_flashcardService.cards.length}',
-                  label: isUrdu ? 'فلیش کارڈز' : 'Flashcards',
-                  icon: Icons.style_rounded,
-                  color: const Color(0xFF06B6D4),
+                _listRow(
+                  leading: _iconBadge(Icons.dark_mode_outlined, _isDark ? AppColors.darkSurfaceElevated : AppColors.borderLight,
+                      _textPrimary, size: 38, iconSize: 19),
+                  title: isUrdu ? 'ڈارک تھیم' : 'Dark theme',
+                  showDivider: false,
+                  trailing: Switch(
+                    value: _isDark,
+                    onChanged: (_) => _themeService.toggleTheme(),
+                  ),
+                  onTap: () => _themeService.toggleTheme(),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 22),
+          const SizedBox(height: 20),
 
-          // Action menu items
-          _buildMenuTile(
-            icon: Icons.edit_note_rounded,
-            title: isUrdu ? 'اکیڈمک پروفائل سیٹ اپ' : 'Academic Profile Setup',
-            subtitle: profile.academicLevelString,
-            color: AppColors.primary,
-            onTap: _showEditProfileDialog,
-          ),
-          _buildMenuTile(
-            icon: Icons.language_rounded,
-            title: isUrdu ? 'زبان کی ترجیح' : 'Language Preference',
-            subtitle: isUrdu
-                ? 'موجودہ: اردو (اردو اور انگلش سپورٹ فعال)'
-                : 'Current: English (English & Urdu Support)',
-            color: AppColors.success,
-            onTap: () {
-              _userService.toggleLanguage();
-              final currentLang = _userService.profile.language;
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(currentLang == 'Urdu' ? 'اردو زبان منتخب ہو گئی ہے' : 'Language switched to English'),
-                  backgroundColor: AppColors.primary,
+          groupLabel(isUrdu ? 'اکاؤنٹ' : 'ACCOUNT'),
+          _surfaceCard(
+            padding: EdgeInsets.zero,
+            child: Column(
+              children: [
+                _listRow(
+                  leading: _iconBadge(Icons.history_rounded, _tint(AppColors.primarySoft, AppColors.primary),
+                      _isDark ? AppColors.lime : AppColors.primary, size: 38, iconSize: 19),
+                  title: isUrdu ? 'ہسٹری اور پی ڈی ایف ایکسپورٹ' : 'History & PDF export',
+                  onTap: () => _open(const HistoryScreen()),
                 ),
-              );
-            },
-          ),
-          _buildMenuTile(
-            icon: _themeService.isDarkMode ? Icons.dark_mode_rounded : Icons.light_mode_rounded,
-            title: isUrdu ? 'ڈوئل تھیم (لائٹ و ڈارک موڈ)' : 'Dual Theme (Light & Dark Mode)',
-            subtitle: _themeService.isDarkMode
-                ? (isUrdu ? 'موجودہ: ڈارک تھیم • تبدیل کرنے کے لیے ٹیپ کریں' : 'Current: Dark Theme • Tap to switch')
-                : (isUrdu ? 'موجودہ: لائٹ تھیم • تبدیل کرنے کے لیے ٹیپ کریں' : 'Current: Light Theme • Tap to switch'),
-            color: Colors.amber.shade700,
-            onTap: () {
-              _themeService.toggleTheme();
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(
-                    _themeService.isDarkMode
-                        ? (isUrdu ? 'ڈارک تھیم فعال ہو گئی' : 'Dark Theme Enabled')
-                        : (isUrdu ? 'لائٹ تھیم فعال ہو گئی' : 'Light Theme Enabled'),
+                _listRow(
+                  leading: _iconBadge(Icons.military_tech_outlined, _tint(AppColors.limeSoft, AppColors.lime),
+                      _isDark ? AppColors.lime : AppColors.limeDeep, size: 38, iconSize: 19),
+                  title: isUrdu ? 'بیجز اور سٹریکس' : 'Badges & streaks',
+                  subtitle: isUrdu
+                      ? '${profile.earnedBadges.length} بیجز حاصل کیے'
+                      : '${profile.earnedBadges.length} badges unlocked',
+                  showDivider: _userService.isAdminAccount,
+                  onTap: () => _open(const BadgesScreen()),
+                ),
+                // Admin Panel entry: visible only to allowlisted admin accounts
+                if (_userService.isAdminAccount)
+                  _listRow(
+                    leading: _iconBadge(Icons.admin_panel_settings_outlined,
+                        _isDark ? AppColors.inkSoft : AppColors.ink, AppColors.lime, size: 38, iconSize: 19),
+                    title: isUrdu ? 'ایڈمن پینل' : 'Admin panel',
+                    showDivider: false,
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: _tint(AppColors.limeSoft, AppColors.lime),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Text('ADMIN',
+                              style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                  color: _isDark ? AppColors.lime : AppColors.limeDeep)),
+                        ),
+                        Icon(Icons.chevron_right_rounded, color: _textSecondary),
+                      ],
+                    ),
+                    onTap: () => _open(const AdminPanelScreen()),
                   ),
-                  duration: const Duration(seconds: 1),
-                  behavior: SnackBarBehavior.floating,
-                ),
-              );
-            },
-          ),
-          _buildMenuTile(
-            icon: Icons.history_rounded,
-            title: isUrdu ? 'ماضی کی ہسٹری اور پی ڈی ایف ایکسپورٹ' : 'Academic History & Study Notes Export',
-            subtitle: isUrdu ? 'سابقہ کوئزز، سمریز اور نوٹس ایکسپورٹ' : 'Past mock quizzes, notes summaries & PDF export',
-            color: const Color(0xFF7C3AED),
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const HistoryScreen()),
+              ],
             ),
           ),
-          _buildMenuTile(
-            icon: Icons.military_tech_rounded,
-            title: isUrdu ? 'بیجز اور سٹریکس' : 'Achievements & Badges',
-            subtitle: isUrdu ? '${profile.earnedBadges.length} انعامات و بیجز کھلے ہیں' : '${profile.earnedBadges.length} Badges unlocked • View rewards',
-            color: const Color(0xFFD97706),
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const BadgesScreen()),
-            ),
-          ),
-          // Admin Panel entry: visible only to allowlisted admin accounts
-          if (_userService.isAdminAccount)
-            _buildMenuTile(
-              icon: Icons.admin_panel_settings_rounded,
-              title: isUrdu ? 'ایڈمن پینل' : 'Admin Panel',
-              subtitle: isUrdu ? 'سسٹم کے اعداد و شمار اور کمیونٹی موڈریشن' : 'System stats & community moderation',
-              color: const Color(0xFF0F766E),
-              onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const AdminPanelScreen()),
+          const SizedBox(height: 20),
+
+          SizedBox(
+            height: 52,
+            child: TextButton.icon(
+              onPressed: _confirmLogout,
+              style: TextButton.styleFrom(
+                backgroundColor: _tint(AppColors.emberSoft, AppColors.streakOrange),
+                foregroundColor: _isDark ? const Color(0xFFFFB48A) : AppColors.ember,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
               ),
+              icon: const Icon(Icons.logout_rounded, size: 20),
+              label: Text(isUrdu ? 'سائن آؤٹ' : 'Sign out',
+                  style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15)),
             ),
-
-
-          const SizedBox(height: 14),
-
-          // Sign Out Tile
-          ListTile(
-            onTap: _confirmLogout,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-              side: BorderSide(color: _isDark ? const Color(0xFF7F1D1D) : const Color(0xFFFEE2E2)),
-            ),
-            tileColor: _isDark ? const Color(0xFF450A0A) : const Color(0xFFFEF2F2),
-            leading: const Icon(Icons.logout_rounded, color: Color(0xFFEF4444)),
-            title: Text(
-              isUrdu ? 'اکاؤنٹ لاگ آؤٹ کریں' : 'Sign Out Account',
-              style: const TextStyle(
-                color: Color(0xFFEF4444),
-                fontWeight: FontWeight.bold,
-                fontSize: 14,
-              ),
-            ),
-            trailing: const Icon(Icons.chevron_right_rounded, color: Color(0xFFEF4444)),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildMenuTile({
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    required Color color,
-    required VoidCallback onTap,
-  }) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      decoration: BoxDecoration(
-        color: _cardBg,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: _cardBorder),
-        boxShadow: AppColors.cardShadow,
-      ),
-      child: ListTile(
-        onTap: onTap,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-        leading: Container(
-          padding: const EdgeInsets.all(9),
-          decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Icon(icon, color: color, size: 22),
-        ),
-        title: Text(
-          title,
-          style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5, color: _textPrimary),
-        ),
-        subtitle: Text(
-          subtitle,
-          style: TextStyle(fontSize: 11.5, color: _textSecondary),
-        ),
-        trailing: const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted, size: 20),
-      ),
-    );
-  }
-
-  // --- MODERN FLOATING BOTTOM NAVIGATION BAR ---
+  // ===========================================================================
+  // FLOATING INK BOTTOM NAVIGATION
+  // ===========================================================================
   Widget _buildModernBottomNav() {
     final bool isKeyboardOpen = MediaQuery.of(context).viewInsets.bottom > 0;
     if (isKeyboardOpen && _currentIndex == 1) {
@@ -1920,134 +1477,76 @@ class _HomeScreenState extends State<HomeScreen> {
     }
     final isUrdu = _userService.profile.language == 'Urdu';
     final navItems = [
-      (Icons.dashboard_outlined, Icons.dashboard_rounded, isUrdu ? 'ڈیش بورڈ' : 'Home'),
-      (Icons.auto_awesome_outlined, Icons.auto_awesome_rounded, isUrdu ? 'اے آئی ٹیوٹر' : 'AI Tutor'),
-      (Icons.quiz_outlined, Icons.quiz_rounded, isUrdu ? 'کوئز ٹیسٹ' : 'Quizzes'),
-      (Icons.timer_outlined, Icons.timer_rounded, isUrdu ? 'اسٹڈی ٹولز' : 'Tools'),
+      (Icons.home_outlined, Icons.home_rounded, isUrdu ? 'ہوم' : 'Home'),
+      (Icons.chat_bubble_outline_rounded, Icons.chat_bubble_rounded, isUrdu ? 'ٹیوٹر' : 'Tutor'),
+      (Icons.checklist_rounded, Icons.checklist_rounded, isUrdu ? 'کوئز' : 'Quiz'),
+      (Icons.grid_view_outlined, Icons.grid_view_rounded, isUrdu ? 'اوزار' : 'Tools'),
       (Icons.person_outline_rounded, Icons.person_rounded, isUrdu ? 'پروفائل' : 'Profile'),
     ];
 
-    return Container(
-      padding: const EdgeInsets.only(left: 10, right: 10, bottom: 10, top: 2),
-      color: Colors.transparent,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
-        decoration: BoxDecoration(
-          color: _cardBg,
-          borderRadius: BorderRadius.circular(26),
-          border: Border.all(color: _cardBorder),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0xFF0F172A).withValues(alpha: _isDark ? 0.35 : 0.08),
-              blurRadius: 20,
-              offset: const Offset(0, 6),
-            ),
-          ],
-        ),
-        child: Row(
-          children: List.generate(navItems.length, (index) {
-            final isSelected = _currentIndex == index;
-            final item = navItems[index];
-            return Expanded(
-              flex: isSelected ? 3 : 2,
-              child: InkWell(
-                onTap: () => setState(() => _currentIndex = index),
-                borderRadius: BorderRadius.circular(18),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  curve: Curves.easeInOut,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 4,
-                    vertical: 7,
-                  ),
-                  decoration: BoxDecoration(
-                    color: isSelected
-                        ? (_isDark ? AppColors.primary.withValues(alpha: 0.25) : AppColors.primarySoft)
-                        : Colors.transparent,
-                    borderRadius: BorderRadius.circular(18),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        isSelected ? item.$2 : item.$1,
-                        color: isSelected
-                            ? (_isDark ? AppColors.primaryLight : AppColors.primary)
-                            : (_isDark ? AppColors.darkTextMuted : AppColors.textMuted),
-                        size: 20,
-                      ),
-                      if (isSelected) ...[
-                        const SizedBox(width: 4),
-                        Flexible(
-                          child: Text(
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+        child: Container(
+          height: 68,
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          decoration: BoxDecoration(
+            color: _isDark ? AppColors.darkSurface : AppColors.ink,
+            borderRadius: BorderRadius.circular(24),
+            border: _isDark ? Border.all(color: AppColors.darkBorder) : null,
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: List.generate(navItems.length, (index) {
+              final item = navItems[index];
+              final isSelected = _currentIndex == index;
+              return Semantics(
+                button: true,
+                selected: isSelected,
+                label: item.$3,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(16),
+                  onTap: () => setState(() => _currentIndex = index),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 220),
+                    curve: Curves.easeOutCubic,
+                    height: 48,
+                    constraints: const BoxConstraints(minWidth: 48),
+                    padding: EdgeInsets.symmetric(horizontal: isSelected ? 14 : 0),
+                    decoration: BoxDecoration(
+                      color: isSelected ? AppColors.lime : Colors.transparent,
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          isSelected ? item.$2 : item.$1,
+                          size: isSelected ? 20 : 22,
+                          color: isSelected ? AppColors.ink : const Color(0xFFB7C2BD),
+                        ),
+                        if (isSelected) ...[
+                          const SizedBox(width: 6),
+                          Text(
                             item.$3,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: _isDark ? AppColors.primaryLight : AppColors.primary,
-                              fontWeight: FontWeight.w800,
-                              fontSize: 11,
+                            style: const TextStyle(
+                              color: AppColors.ink,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 13,
                             ),
                           ),
-                        ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                 ),
-              ),
-            );
-          }),
+              );
+            }),
+          ),
         ),
       ),
     );
   }
 }
-
-class _StatItem extends StatelessWidget {
-  final String value;
-  final String label;
-  final IconData icon;
-  final Color color;
-
-  const _StatItem({
-    required this.value,
-    required this.label,
-    required this.icon,
-    required this.color,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Column(
-      children: [
-        Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: Icon(icon, color: color, size: 20),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          value,
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w800,
-            color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
-          ),
-        ),
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: 11,
-            color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-      ],
-    );
-  }
-}
-

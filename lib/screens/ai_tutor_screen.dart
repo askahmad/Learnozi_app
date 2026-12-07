@@ -482,13 +482,13 @@ class _AiTutorScreenState extends State<AiTutorScreen> {
         ),
         content: const Text(
           'You have reached your 15 free AI queries for today. Your quota resets at midnight to keep everything free of cost!',
-          style: TextStyle(fontSize: 13.5, color: Color(0xFF64748B), height: 1.4),
+          style: TextStyle(fontSize: 13.5, color: Color(0xFF5B6762), height: 1.4),
         ),
         actions: [
           ElevatedButton(
             onPressed: () => Navigator.of(ctx).pop(),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF4F46E5),
+              backgroundColor: const Color(0xFF0B6B4F),
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
             ),
@@ -503,23 +503,22 @@ class _AiTutorScreenState extends State<AiTutorScreen> {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
-      backgroundColor: isDark ? AppColors.darkBackground : const Color(0xFFF8FAFC),
+      backgroundColor: isDark ? AppColors.darkBackground : const Color(0xFFF4F5F2),
       appBar: AppBar(
-        backgroundColor: isDark ? AppColors.darkSurface : Colors.white,
+        backgroundColor: isDark ? AppColors.darkBackground : AppColors.background,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         titleSpacing: 16,
         title: Row(
           children: [
             Container(
-              padding: const EdgeInsets.all(8),
+              width: 44,
+              height: 44,
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [Color(0xFF4F46E5), Color(0xFF7C3AED)],
-                ),
-                borderRadius: BorderRadius.circular(12),
+                color: AppColors.ink,
+                borderRadius: BorderRadius.circular(14),
               ),
-              child: const Icon(Icons.auto_awesome, color: Colors.white, size: 18),
+              child: const Icon(Icons.chat_bubble_outline_rounded, color: AppColors.lime, size: 20),
             ),
             const SizedBox(width: 10),
             Expanded(
@@ -530,9 +529,10 @@ class _AiTutorScreenState extends State<AiTutorScreen> {
                     _selectedLanguage == 'Urdu' ? 'اے آئی اسٹڈی ٹیوٹر' : 'AI Study Tutor',
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w800,
-                      color: isDark ? AppColors.darkTextPrimary : const Color(0xFF0F172A),
+                      fontFamily: 'SpaceGrotesk',
+                      fontSize: 20,
+                      fontWeight: FontWeight.w500,
+                      color: isDark ? AppColors.darkTextPrimary : const Color(0xFF0F1A16),
                     ),
                   ),
                   Text(
@@ -544,7 +544,7 @@ class _AiTutorScreenState extends State<AiTutorScreen> {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 11,
-                      color: isDark ? AppColors.darkTextSecondary : const Color(0xFF64748B),
+                      color: isDark ? AppColors.darkTextSecondary : const Color(0xFF5B6762),
                     ),
                   ),
                 ],
@@ -558,7 +558,7 @@ class _AiTutorScreenState extends State<AiTutorScreen> {
             icon: Icon(
               Icons.add_comment_outlined,
               size: 20,
-              color: isDark ? AppColors.darkTextSecondary : const Color(0xFF475569),
+              color: isDark ? AppColors.darkTextSecondary : const Color(0xFF4A5752),
             ),
             onPressed: _clearCurrentSubjectChat,
           ),
@@ -587,20 +587,20 @@ class _AiTutorScreenState extends State<AiTutorScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
               margin: const EdgeInsets.symmetric(vertical: 12),
               decoration: BoxDecoration(
-                color: isDark ? AppColors.darkSurfaceElevated : const Color(0xFFEEF2FF),
+                color: isDark ? AppColors.darkSurfaceElevated : const Color(0xFFE3F1EA),
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: isDark ? AppColors.darkBorder : const Color(0xFFC7D2FE)),
+                border: Border.all(color: isDark ? AppColors.darkBorder : const Color(0xFFB9DCC9)),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.translate_rounded, size: 14, color: Color(0xFF4F46E5)),
+                  const Icon(Icons.translate_rounded, size: 14, color: Color(0xFF0B6B4F)),
                   const SizedBox(width: 4),
                   Text(
                     _selectedLanguage == 'Urdu' ? 'اردو' : 'EN',
                     style: const TextStyle(
                       fontSize: 11.5,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF4F46E5),
+                      color: Color(0xFF0B6B4F),
                     ),
                   ),
                 ],
@@ -617,7 +617,7 @@ class _AiTutorScreenState extends State<AiTutorScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             decoration: BoxDecoration(
               color: isDark ? AppColors.darkSurface : Colors.white,
-              border: Border(bottom: BorderSide(color: isDark ? AppColors.darkBorder : const Color(0xFFE2E8F0))),
+              border: Border(bottom: BorderSide(color: isDark ? AppColors.darkBorder : const Color(0xFFE3E6E1))),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -631,7 +631,7 @@ class _AiTutorScreenState extends State<AiTutorScreen> {
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: isDark ? AppColors.darkTextSecondary : const Color(0xFF475569),
+                        color: isDark ? AppColors.darkTextSecondary : const Color(0xFF4A5752),
                       ),
                     ),
                   ],
@@ -646,11 +646,11 @@ class _AiTutorScreenState extends State<AiTutorScreen> {
                           ? _selectedLevel
                           : _availableLevels.first,
                       underline: const SizedBox(),
-                      icon: const Icon(Icons.arrow_drop_down, color: Color(0xFF4F46E5), size: 18),
+                      icon: const Icon(Icons.arrow_drop_down, color: Color(0xFF0B6B4F), size: 18),
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: isDark ? AppColors.primaryLight : const Color(0xFF4F46E5),
+                        color: isDark ? AppColors.primaryLight : const Color(0xFF0B6B4F),
                       ),
                       items: _availableLevels.map((lvl) {
                         return DropdownMenuItem<String>(
@@ -699,7 +699,7 @@ class _AiTutorScreenState extends State<AiTutorScreen> {
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: const Color(0xFFE2E8F0)),
+                      border: Border.all(color: const Color(0xFFE3E6E1)),
                     ),
                     child: const Row(
                       mainAxisSize: MainAxisSize.min,
@@ -709,13 +709,13 @@ class _AiTutorScreenState extends State<AiTutorScreen> {
                           height: 14,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            color: Color(0xFF4F46E5),
+                            color: Color(0xFF0B6B4F),
                           ),
                         ),
                         SizedBox(width: 10),
                         Text(
                           'Learnozi AI is thinking...',
-                          style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                          style: TextStyle(fontSize: 12, color: Color(0xFF5B6762)),
                         ),
                       ],
                     ),
@@ -737,10 +737,10 @@ class _AiTutorScreenState extends State<AiTutorScreen> {
                   return ActionChip(
                     label: Text(
                       _quickSuggestions[i],
-                      style: const TextStyle(fontSize: 12, color: Color(0xFF4F46E5)),
+                      style: const TextStyle(fontSize: 12, color: Color(0xFF0B6B4F)),
                     ),
-                    backgroundColor: const Color(0xFFEEF2FF),
-                    side: const BorderSide(color: Color(0xFFC7D2FE)),
+                    backgroundColor: const Color(0xFFE3F1EA),
+                    side: const BorderSide(color: Color(0xFFB9DCC9)),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                     onPressed: () => _sendMessage(_quickSuggestions[i]),
                   );
@@ -752,35 +752,24 @@ class _AiTutorScreenState extends State<AiTutorScreen> {
 
           // Bottom Input Bar (Text + Voice + Camera)
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            margin: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+            padding: const EdgeInsets.fromLTRB(4, 4, 6, 4),
             decoration: BoxDecoration(
               color: isDark ? AppColors.darkSurface : Colors.white,
-              border: Border(top: BorderSide(color: isDark ? AppColors.darkBorder : const Color(0xFFE2E8F0))),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: isDark ? AppColors.darkBorder : AppColors.line),
             ),
             child: Row(
               children: [
                 // Document / PDF Attachment Icon
                 IconButton(
-                  icon: const Icon(Icons.attach_file_rounded, color: Color(0xFF4F46E5), size: 22),
+                  icon: const Icon(Icons.attach_file_rounded, color: Color(0xFF0B6B4F), size: 22),
                   tooltip: 'Upload PDF Notes / Document',
                   onPressed: () {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
                         builder: (_) => const DocumentChatScreen(autoOpenNewDialog: true),
-                      ),
-                    );
-                  },
-                ),
-                // Voice Mic Button
-                IconButton(
-                  icon: const Icon(Icons.mic_none_rounded, color: Color(0xFF64748B), size: 22),
-                  tooltip: 'Voice Input in Urdu / English',
-                  onPressed: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text('Voice input language set to $_selectedLanguage. Tap and hold to speak.'),
-                        behavior: SnackBarBehavior.floating,
                       ),
                     );
                   },
@@ -793,27 +782,17 @@ class _AiTutorScreenState extends State<AiTutorScreen> {
                     maxLines: 4,
                     textInputAction: TextInputAction.send,
                     onSubmitted: (_) => _sendMessage(),
-                    style: TextStyle(fontSize: 14, color: isDark ? AppColors.darkTextPrimary : const Color(0xFF0F172A)),
+                    style: TextStyle(fontSize: 14, color: isDark ? AppColors.darkTextPrimary : const Color(0xFF0F1A16)),
                     decoration: InputDecoration(
                       hintText: _selectedLanguage == 'Urdu'
                           ? 'اردو یا انگلش میں سوال پوچھیں...'
                           : 'Ask any syllabus question...',
-                      hintStyle: TextStyle(fontSize: 13, color: isDark ? AppColors.darkTextMuted : const Color(0xFF94A3B8)),
-                      filled: true,
-                      fillColor: isDark ? AppColors.darkSurfaceElevated : const Color(0xFFF8FAFC),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(20),
-                        borderSide: BorderSide(color: isDark ? AppColors.darkBorder : const Color(0xFFE2E8F0)),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(20),
-                        borderSide: BorderSide(color: isDark ? AppColors.darkBorder : const Color(0xFFE2E8F0)),
-                      ),
-                      focusedBorder: const OutlineInputBorder(
-                        borderRadius: BorderRadius.all(Radius.circular(20)),
-                        borderSide: BorderSide(color: Color(0xFF4F46E5), width: 1.5),
-                      ),
+                      hintStyle: TextStyle(fontSize: 13, color: isDark ? AppColors.darkTextMuted : const Color(0xFF8A9590)),
+                      filled: false,
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 6, vertical: 12),
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
                     ),
                   ),
                 ),
@@ -823,20 +802,12 @@ class _AiTutorScreenState extends State<AiTutorScreen> {
                   width: 44,
                   height: 44,
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFF4F46E5), Color(0xFF7C3AED)],
-                    ),
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0xFF4F46E5).withValues(alpha: 0.3),
-                        blurRadius: 8,
-                        offset: const Offset(0, 3),
-                      ),
-                    ],
+                    color: isDark ? AppColors.lime : AppColors.ink,
+                    borderRadius: BorderRadius.circular(14),
                   ),
                   child: IconButton(
-                    icon: const Icon(Icons.arrow_upward_rounded, color: Colors.white, size: 20),
+                    tooltip: 'Send',
+                    icon: Icon(Icons.send_rounded, color: isDark ? AppColors.ink : AppColors.lime, size: 19),
                     onPressed: () => _sendMessage(),
                   ),
                 ),
@@ -857,20 +828,20 @@ class _AiTutorScreenState extends State<AiTutorScreen> {
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF312E81) : const Color(0xFFEEF2FF),
+              color: isDark ? const Color(0xFF0F1A16) : const Color(0xFFE3F1EA),
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.auto_stories_rounded, size: 40, color: Color(0xFF4F46E5)),
+            child: const Icon(Icons.auto_stories_rounded, size: 40, color: Color(0xFF0B6B4F)),
           ),
           const SizedBox(height: 16),
           Text(
             'Ask Any Study Topic',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: isDark ? AppColors.darkTextPrimary : const Color(0xFF0F172A)),
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: isDark ? AppColors.darkTextPrimary : const Color(0xFF0F1A16)),
           ),
           const SizedBox(height: 6),
           Text(
             'Computer Science, Math, Physics, Chemistry, Biology',
-            style: TextStyle(fontSize: 13, color: isDark ? AppColors.darkTextSecondary : const Color(0xFF64748B)),
+            style: TextStyle(fontSize: 13, color: isDark ? AppColors.darkTextSecondary : const Color(0xFF5B6762)),
           ),
         ],
       ),
@@ -889,22 +860,13 @@ class _AiTutorScreenState extends State<AiTutorScreen> {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFF4F46E5), Color(0xFF6366F1)],
-                  ),
+                  color: Theme.of(context).brightness == Brightness.dark ? AppColors.inkSoft : AppColors.ink,
                   borderRadius: const BorderRadius.only(
-                    topLeft: Radius.circular(18),
-                    topRight: Radius.circular(18),
-                    bottomLeft: Radius.circular(18),
-                    bottomRight: Radius.circular(4),
+                    topLeft: Radius.circular(20),
+                    topRight: Radius.circular(20),
+                    bottomLeft: Radius.circular(20),
+                    bottomRight: Radius.circular(6),
                   ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFF4F46E5).withValues(alpha: 0.2),
-                      blurRadius: 8,
-                      offset: const Offset(0, 3),
-                    ),
-                  ],
                 ),
                 child: Text(
                   msg.text,
@@ -926,12 +888,12 @@ class _AiTutorScreenState extends State<AiTutorScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            padding: const EdgeInsets.all(6),
+            padding: const EdgeInsets.all(7),
             decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF312E81) : const Color(0xFFEEF2FF),
+              color: isDark ? AppColors.inkSoft : AppColors.ink,
               borderRadius: BorderRadius.circular(10),
             ),
-            child: const Icon(Icons.auto_awesome, color: Color(0xFF4F46E5), size: 16),
+            child: const Icon(Icons.auto_awesome, color: AppColors.lime, size: 15),
           ),
           const SizedBox(width: 8),
           Flexible(
@@ -940,15 +902,15 @@ class _AiTutorScreenState extends State<AiTutorScreen> {
               decoration: BoxDecoration(
                 color: isDark ? AppColors.darkSurface : Colors.white,
                 borderRadius: const BorderRadius.only(
-                  topLeft: Radius.circular(4),
-                  topRight: Radius.circular(18),
-                  bottomLeft: Radius.circular(18),
-                  bottomRight: Radius.circular(18),
+                  topLeft: Radius.circular(6),
+                  topRight: Radius.circular(20),
+                  bottomLeft: Radius.circular(20),
+                  bottomRight: Radius.circular(20),
                 ),
-                border: Border.all(color: isDark ? AppColors.darkBorder : const Color(0xFFE2E8F0)),
+                border: Border.all(color: isDark ? AppColors.darkBorder : const Color(0xFFE3E6E1)),
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFF0F172A).withValues(alpha: isDark ? 0.3 : 0.04),
+                    color: const Color(0xFF0F1A16).withValues(alpha: isDark ? 0.3 : 0.04),
                     blurRadius: 10,
                     offset: const Offset(0, 3),
                   ),
@@ -961,13 +923,13 @@ class _AiTutorScreenState extends State<AiTutorScreen> {
                   AcademicMarkdownView(
                     text: msg.text,
                     baseStyle: TextStyle(
-                      color: isDark ? AppColors.darkTextPrimary : const Color(0xFF0F172A),
+                      color: isDark ? AppColors.darkTextPrimary : const Color(0xFF0F1A16),
                       fontSize: 14,
                       height: 1.6,
                     ),
                   ),
                   const SizedBox(height: 12),
-                  Divider(color: isDark ? AppColors.darkBorder : const Color(0xFFF1F5F9), height: 1),
+                  Divider(color: isDark ? AppColors.darkBorder : const Color(0xFFEEF0EC), height: 1),
                   const SizedBox(height: 8),
 
                   // Actions & Feedback Row (Thumbs up/down & Copy - FR-16)
@@ -980,7 +942,7 @@ class _AiTutorScreenState extends State<AiTutorScreen> {
                             icon: Icon(
                               msg.feedback == 1 ? Icons.thumb_up : Icons.thumb_up_alt_outlined,
                               size: 16,
-                              color: msg.feedback == 1 ? const Color(0xFF4F46E5) : const Color(0xFF94A3B8),
+                              color: msg.feedback == 1 ? const Color(0xFF0B6B4F) : const Color(0xFF8A9590),
                             ),
                             tooltip: 'Helpful answer',
                             onPressed: () {
@@ -991,7 +953,7 @@ class _AiTutorScreenState extends State<AiTutorScreen> {
                             icon: Icon(
                               msg.feedback == -1 ? Icons.thumb_down : Icons.thumb_down_alt_outlined,
                               size: 16,
-                              color: msg.feedback == -1 ? const Color(0xFFEF4444) : const Color(0xFF94A3B8),
+                              color: msg.feedback == -1 ? const Color(0xFFEF4444) : const Color(0xFF8A9590),
                             ),
                             tooltip: 'Needs improvement',
                             onPressed: () {
@@ -1001,7 +963,7 @@ class _AiTutorScreenState extends State<AiTutorScreen> {
                         ],
                       ),
                       IconButton(
-                        icon: const Icon(Icons.copy_rounded, size: 16, color: Color(0xFF94A3B8)),
+                        icon: const Icon(Icons.copy_rounded, size: 16, color: Color(0xFF8A9590)),
                         tooltip: 'Copy explanation',
                         onPressed: () {
                           Clipboard.setData(ClipboardData(text: msg.text));
@@ -1035,10 +997,10 @@ class _AiTutorScreenState extends State<AiTutorScreen> {
     return Container(
       height: 44,
       decoration: BoxDecoration(
-        color: isDark ? AppColors.darkSurfaceElevated : const Color(0xFFF1F5F9),
+        color: isDark ? AppColors.darkSurfaceElevated : const Color(0xFFEEF0EC),
         border: Border(
           bottom: BorderSide(
-            color: isDark ? AppColors.darkBorder : const Color(0xFFE2E8F0),
+            color: isDark ? AppColors.darkBorder : const Color(0xFFE3E6E1),
           ),
         ),
       ),
@@ -1058,7 +1020,7 @@ class _AiTutorScreenState extends State<AiTutorScreen> {
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(
-                    color: isDark ? AppColors.darkBorder : const Color(0xFFCBD5E1),
+                    color: isDark ? AppColors.darkBorder : const Color(0xFFC9CEC7),
                   ),
                 ),
                 child: Row(
@@ -1067,7 +1029,7 @@ class _AiTutorScreenState extends State<AiTutorScreen> {
                     Icon(
                       Icons.add_rounded,
                       size: 14,
-                      color: isDark ? AppColors.darkTextSecondary : const Color(0xFF64748B),
+                      color: isDark ? AppColors.darkTextSecondary : const Color(0xFF5B6762),
                     ),
                     const SizedBox(width: 4),
                     Text(
@@ -1075,7 +1037,7 @@ class _AiTutorScreenState extends State<AiTutorScreen> {
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
-                        color: isDark ? AppColors.darkTextSecondary : const Color(0xFF64748B),
+                        color: isDark ? AppColors.darkTextSecondary : const Color(0xFF5B6762),
                       ),
                     ),
                   ],
@@ -1099,18 +1061,18 @@ class _AiTutorScreenState extends State<AiTutorScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
               decoration: BoxDecoration(
                 color: isSelected
-                    ? const Color(0xFF4F46E5)
+                    ? const Color(0xFF0B6B4F)
                     : (isDark ? AppColors.darkSurface : Colors.white),
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
                   color: isSelected
-                      ? const Color(0xFF4F46E5)
-                      : (isDark ? AppColors.darkBorder : const Color(0xFFCBD5E1)),
+                      ? const Color(0xFF0B6B4F)
+                      : (isDark ? AppColors.darkBorder : const Color(0xFFC9CEC7)),
                 ),
                 boxShadow: isSelected
                     ? [
                         BoxShadow(
-                          color: const Color(0xFF4F46E5).withValues(alpha: 0.3),
+                          color: const Color(0xFF0B6B4F).withValues(alpha: 0.3),
                           blurRadius: 4,
                           offset: const Offset(0, 2),
                         )
@@ -1124,7 +1086,7 @@ class _AiTutorScreenState extends State<AiTutorScreen> {
                   fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                   color: isSelected
                       ? Colors.white
-                      : (isDark ? AppColors.darkTextPrimary : const Color(0xFF334155)),
+                      : (isDark ? AppColors.darkTextPrimary : const Color(0xFF33403B)),
                 ),
               ),
             ),
@@ -1155,7 +1117,7 @@ class _AiTutorScreenState extends State<AiTutorScreen> {
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
                   fontSize: 16,
-                  color: isDark ? AppColors.darkTextPrimary : const Color(0xFF0F172A),
+                  color: isDark ? AppColors.darkTextPrimary : const Color(0xFF0F1A16),
                 ),
               ),
               const SizedBox(height: 12),
@@ -1170,7 +1132,7 @@ class _AiTutorScreenState extends State<AiTutorScreen> {
                         s,
                         style: TextStyle(
                           fontSize: 13.5,
-                          color: isDark ? AppColors.darkTextPrimary : const Color(0xFF334155),
+                          color: isDark ? AppColors.darkTextPrimary : const Color(0xFF33403B),
                         ),
                       ),
                       onTap: () {

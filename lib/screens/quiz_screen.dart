@@ -150,7 +150,7 @@ class _QuizScreenState extends State<QuizScreen> {
         ),
         content: const Text(
           'Leaving or switching screens mid-test will immediately terminate your attempt with 0 marks according to examination security protocols. Are you sure you want to quit?',
-          style: TextStyle(fontSize: 13.5, color: Color(0xFF475569)),
+          style: TextStyle(fontSize: 13.5, color: Color(0xFF4A5752)),
         ),
         actions: [
           TextButton(
@@ -295,19 +295,19 @@ class _QuizScreenState extends State<QuizScreen> {
             const SizedBox(height: 16),
             Text(
               percent >= 60 ? 'Assessment Passed! 🎉' : 'Needs Practice',
-              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 20, color: Color(0xFF0F172A)),
+              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 20, color: Color(0xFF0F1A16)),
             ),
             const SizedBox(height: 6),
             Text(
               'You scored ${percent.toStringAsFixed(1)}% on ${_topicController.text.trim()}',
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 13, color: Color(0xFF64748B)),
+              style: const TextStyle(fontSize: 13, color: Color(0xFF5B6762)),
             ),
             const SizedBox(height: 16),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
               decoration: BoxDecoration(
-                color: const Color(0xFFF1F5F9),
+                color: const Color(0xFFEEF0EC),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Row(
@@ -315,20 +315,20 @@ class _QuizScreenState extends State<QuizScreen> {
                 children: [
                   Column(
                     children: [
-                      const Text('Questions', style: TextStyle(fontSize: 11, color: Color(0xFF64748B))),
+                      const Text('Questions', style: TextStyle(fontSize: 11, color: Color(0xFF5B6762))),
                       Text('${attempt.totalQuestions}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                     ],
                   ),
                   Column(
                     children: [
-                      const Text('Correct', style: TextStyle(fontSize: 11, color: Color(0xFF64748B))),
+                      const Text('Correct', style: TextStyle(fontSize: 11, color: Color(0xFF5B6762))),
                       Text('${attempt.correctCount}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Color(0xFF10B981))),
                     ],
                   ),
                   Column(
                     children: [
-                      const Text('Accuracy', style: TextStyle(fontSize: 11, color: Color(0xFF64748B))),
-                      Text('${percent.toStringAsFixed(0)}%', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Color(0xFF4F46E5))),
+                      const Text('Accuracy', style: TextStyle(fontSize: 11, color: Color(0xFF5B6762))),
+                      Text('${percent.toStringAsFixed(0)}%', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Color(0xFF0B6B4F))),
                     ],
                   ),
                 ],
@@ -341,7 +341,7 @@ class _QuizScreenState extends State<QuizScreen> {
                 setState(() => _isQuizActive = false);
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF4F46E5),
+                backgroundColor: const Color(0xFF0B6B4F),
                 foregroundColor: Colors.white,
                 minimumSize: const Size.fromHeight(46),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -365,7 +365,7 @@ class _QuizScreenState extends State<QuizScreen> {
         }
       },
       child: Scaffold(
-        backgroundColor: isDark ? AppColors.darkBackground : const Color(0xFFF8FAFC),
+        backgroundColor: isDark ? AppColors.darkBackground : const Color(0xFFF4F5F2),
         appBar: AppBar(
           backgroundColor: isDark ? AppColors.darkSurface : Colors.white,
           elevation: 0,
@@ -380,7 +380,7 @@ class _QuizScreenState extends State<QuizScreen> {
             style: TextStyle(
               fontSize: 17,
               fontWeight: FontWeight.w800,
-              color: isDark ? AppColors.darkTextPrimary : const Color(0xFF0F172A),
+              color: isDark ? AppColors.darkTextPrimary : const Color(0xFF0F1A16),
             ),
           ),
           actions: [
@@ -411,11 +411,11 @@ class _QuizScreenState extends State<QuizScreen> {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    CircularProgressIndicator(color: Color(0xFF4F46E5)),
+                    CircularProgressIndicator(color: Color(0xFF0B6B4F)),
                     SizedBox(height: 16),
                     Text(
                       'Generating tailored exam questions with Gemini AI...',
-                      style: TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF475569)),
+                      style: TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF4A5752)),
                     ),
                   ],
                 ),
@@ -436,11 +436,17 @@ class _QuizScreenState extends State<QuizScreen> {
     return Column(
       children: [
         // Top Progress Bar (FR-04)
-        LinearProgressIndicator(
-          value: progress,
-          backgroundColor: isDark ? AppColors.darkBorder : const Color(0xFFE2E8F0),
-          color: const Color(0xFF4F46E5),
-          minHeight: 5,
+        Padding(
+          padding: const EdgeInsets.fromLTRB(18, 10, 18, 0),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: LinearProgressIndicator(
+              value: progress,
+              backgroundColor: isDark ? AppColors.darkBorder : const Color(0xFFE3E6E1),
+              color: isDark ? AppColors.lime : AppColors.primary,
+              minHeight: 6,
+            ),
+          ),
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
@@ -449,17 +455,17 @@ class _QuizScreenState extends State<QuizScreen> {
             children: [
               Text(
                 'Question ${_currentIndex + 1} of $total',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: isDark ? AppColors.darkTextSecondary : const Color(0xFF64748B)),
+                style: TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w500, fontSize: 18, color: isDark ? AppColors.darkTextPrimary : AppColors.ink),
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF312E81) : const Color(0xFFEEF2FF),
-                  borderRadius: BorderRadius.circular(8),
+                  color: AppColors.ink,
+                  borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
                   q.type.name.toUpperCase(),
-                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 11, color: Color(0xFF4F46E5)),
+                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12, color: AppColors.lime),
                 ),
               ),
             ],
@@ -477,22 +483,16 @@ class _QuizScreenState extends State<QuizScreen> {
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
                     color: isDark ? AppColors.darkSurface : Colors.white,
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: isDark ? AppColors.darkBorder : const Color(0xFFE2E8F0)),
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0xFF0F172A).withValues(alpha: isDark ? 0.3 : 0.03),
-                        blurRadius: 10,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
+                    borderRadius: BorderRadius.circular(24),
+                    border: Border.all(color: isDark ? AppColors.darkBorder : const Color(0xFFE3E6E1)),
                   ),
                   child: Text(
                     q.question,
                     style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                      color: isDark ? AppColors.darkTextPrimary : const Color(0xFF0F172A),
+                      fontFamily: 'SpaceGrotesk',
+                      fontSize: 20,
+                      fontWeight: FontWeight.w500,
+                      color: isDark ? AppColors.darkTextPrimary : const Color(0xFF0F1A16),
                       height: 1.4,
                     ),
                   ),
@@ -510,10 +510,10 @@ class _QuizScreenState extends State<QuizScreen> {
                         opt.startsWith(q.correctAnswer.split(')').first);
 
                     Color bgColor = isDark ? AppColors.darkSurface : Colors.white;
-                    Color borderColor = isDark ? AppColors.darkBorder : const Color(0xFFE2E8F0);
-                    Color textColor = isDark ? AppColors.darkTextPrimary : const Color(0xFF1E293B);
-                    Color pillBg = isDark ? AppColors.darkSurfaceElevated : const Color(0xFFF1F5F9);
-                    Color pillText = isDark ? AppColors.darkTextSecondary : const Color(0xFF64748B);
+                    Color borderColor = isDark ? AppColors.darkBorder : const Color(0xFFE3E6E1);
+                    Color textColor = isDark ? AppColors.darkTextPrimary : const Color(0xFF15211C);
+                    Color pillBg = isDark ? AppColors.darkSurfaceElevated : const Color(0xFFEEF0EC);
+                    Color pillText = isDark ? AppColors.darkTextSecondary : const Color(0xFF5B6762);
 
                     if (_isAnswerSubmitted) {
                       if (isCorrect) {
@@ -530,10 +530,10 @@ class _QuizScreenState extends State<QuizScreen> {
                         pillText = Colors.white;
                       }
                     } else if (isSelected) {
-                      bgColor = const Color(0xFFEEF2FF);
-                      borderColor = const Color(0xFF4F46E5);
-                      textColor = const Color(0xFF4F46E5);
-                      pillBg = const Color(0xFF4F46E5);
+                      bgColor = isDark ? AppColors.inkSoft : const Color(0xFFE3F1EA);
+                      borderColor = isDark ? AppColors.lime : const Color(0xFF0B6B4F);
+                      textColor = isDark ? AppColors.darkTextPrimary : AppColors.ink;
+                      pillBg = const Color(0xFF0B6B4F);
                       pillText = Colors.white;
                     }
 
@@ -541,30 +541,24 @@ class _QuizScreenState extends State<QuizScreen> {
                       padding: const EdgeInsets.only(bottom: 12),
                       child: InkWell(
                         onTap: _isAnswerSubmitted ? null : () => _submitMcqAnswer(opt),
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(18),
                         child: AnimatedContainer(
                           duration: const Duration(milliseconds: 180),
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                          constraints: const BoxConstraints(minHeight: 60),
+                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                           decoration: BoxDecoration(
                             color: bgColor,
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: borderColor, width: isSelected ? 1.8 : 1.0),
-                            boxShadow: [
-                              BoxShadow(
-                                color: const Color(0xFF0F172A).withValues(alpha: 0.03),
-                                blurRadius: 8,
-                                offset: const Offset(0, 2),
-                              ),
-                            ],
+                            borderRadius: BorderRadius.circular(18),
+                            border: Border.all(color: borderColor, width: isSelected ? 2.0 : 1.0),
                           ),
                           child: Row(
                             children: [
                               Container(
-                                width: 30,
-                                height: 30,
+                                width: 32,
+                                height: 32,
                                 decoration: BoxDecoration(
                                   color: pillBg,
-                                  shape: BoxShape.circle,
+                                  borderRadius: BorderRadius.circular(10),
                                 ),
                                 alignment: Alignment.center,
                                 child: Text(
@@ -580,7 +574,7 @@ class _QuizScreenState extends State<QuizScreen> {
                               Expanded(
                                 child: Text(
                                   opt,
-                                  style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: textColor),
+                                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: textColor),
                                 ),
                               ),
                               if (_isAnswerSubmitted && isCorrect)
@@ -611,7 +605,7 @@ class _QuizScreenState extends State<QuizScreen> {
                     ElevatedButton(
                       onPressed: _isGradingAnswer ? null : _submitWrittenAnswer,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF4F46E5),
+                        backgroundColor: const Color(0xFF0B6B4F),
                         foregroundColor: Colors.white,
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                       ),
@@ -631,9 +625,9 @@ class _QuizScreenState extends State<QuizScreen> {
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF1F5F9),
+                      color: const Color(0xFFEEF0EC),
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: const Color(0xFFCBD5E1)),
+                      border: Border.all(color: const Color(0xFFC9CEC7)),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -642,7 +636,7 @@ class _QuizScreenState extends State<QuizScreen> {
                           children: [
                             Icon(
                               q.isCorrect ? Icons.check_circle_outline_rounded : Icons.info_outline_rounded,
-                              color: q.isCorrect ? const Color(0xFF10B981) : const Color(0xFF4F46E5),
+                              color: q.isCorrect ? const Color(0xFF10B981) : const Color(0xFF0B6B4F),
                               size: 18,
                             ),
                             const SizedBox(width: 8),
@@ -676,18 +670,18 @@ class _QuizScreenState extends State<QuizScreen> {
                         const SizedBox(height: 8),
                         Text(
                           'Model Answer: ${q.correctAnswer}',
-                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF0F172A)),
+                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF0F1A16)),
                         ),
                         const SizedBox(height: 4),
                         Text(
                           q.explanation,
-                          style: const TextStyle(fontSize: 12.5, color: Color(0xFF475569)),
+                          style: const TextStyle(fontSize: 12.5, color: Color(0xFF4A5752)),
                         ),
                         if (q.aiFeedback != null && q.aiFeedback!.isNotEmpty) ...[
                           const SizedBox(height: 6),
                           Text(
                             'AI Note: ${q.aiFeedback}',
-                            style: const TextStyle(fontSize: 12, fontStyle: FontStyle.italic, color: Color(0xFF4F46E5)),
+                            style: const TextStyle(fontSize: 12, fontStyle: FontStyle.italic, color: Color(0xFF0B6B4F)),
                           ),
                         ],
                       ],
@@ -697,7 +691,7 @@ class _QuizScreenState extends State<QuizScreen> {
                   ElevatedButton(
                     onPressed: _nextQuestion,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF0F172A),
+                      backgroundColor: const Color(0xFF0F1A16),
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -727,12 +721,8 @@ class _QuizScreenState extends State<QuizScreen> {
           Container(
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Color(0xFF059669), Color(0xFF10B981)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(20),
+              color: isDark ? AppColors.darkSurface : AppColors.ink,
+              borderRadius: BorderRadius.circular(28),
             ),
             child: const Row(
               children: [
@@ -741,18 +731,23 @@ class _QuizScreenState extends State<QuizScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'AI Auto-Quiz Generator',
-                        style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18),
+                        'AI QUIZ',
+                        style: TextStyle(color: AppColors.lime, fontWeight: FontWeight.w700, fontSize: 12, letterSpacing: 1),
+                      ),
+                      SizedBox(height: 8),
+                      Text(
+                        'Test yourself in minutes',
+                        style: TextStyle(fontFamily: 'SpaceGrotesk', color: Colors.white, fontWeight: FontWeight.w500, fontSize: 24, height: 1.15),
                       ),
                       SizedBox(height: 4),
                       Text(
                         'MCQs, Short & Long questions tailored to Pakistani exam boards with instant grading.',
-                        style: TextStyle(color: Colors.white70, fontSize: 12.5),
+                        style: TextStyle(color: Color(0xFFB7C2BD), fontSize: 13, height: 1.4),
                       ),
                     ],
                   ),
                 ),
-                Icon(Icons.quiz_rounded, size: 42, color: Colors.white),
+                Icon(Icons.checklist_rounded, size: 40, color: AppColors.lime),
               ],
             ),
           ),
@@ -764,7 +759,7 @@ class _QuizScreenState extends State<QuizScreen> {
             style: TextStyle(
               fontWeight: FontWeight.bold,
               fontSize: 14,
-              color: isDark ? AppColors.darkTextPrimary : const Color(0xFF0F172A),
+              color: isDark ? AppColors.darkTextPrimary : const Color(0xFF0F1A16),
             ),
           ),
           const SizedBox(height: 8),
@@ -800,11 +795,11 @@ class _QuizScreenState extends State<QuizScreen> {
             const SizedBox(height: 10),
             TextField(
               controller: _customSubjectController,
-              style: TextStyle(color: isDark ? AppColors.darkTextPrimary : const Color(0xFF0F172A)),
+              style: TextStyle(color: isDark ? AppColors.darkTextPrimary : const Color(0xFF0F1A16)),
               decoration: InputDecoration(
                 labelText: 'Enter Your Custom Subject',
                 hintText: 'e.g. Compiler Construction, Numerical Computing, Law, Psychology',
-                prefixIcon: const Icon(Icons.edit_note_rounded, color: Color(0xFF4F46E5)),
+                prefixIcon: const Icon(Icons.edit_note_rounded, color: Color(0xFF0B6B4F)),
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                 filled: true,
                 fillColor: isDark ? AppColors.darkSurface : Colors.white,
@@ -815,7 +810,7 @@ class _QuizScreenState extends State<QuizScreen> {
 
           TextField(
             controller: _topicController,
-            style: TextStyle(color: isDark ? AppColors.darkTextPrimary : const Color(0xFF0F172A)),
+            style: TextStyle(color: isDark ? AppColors.darkTextPrimary : const Color(0xFF0F1A16)),
             decoration: InputDecoration(
               labelText: 'Topic / Chapter Name',
               hintText: 'e.g. Circular Motion, Organic Chemistry, Arrays',
@@ -831,7 +826,7 @@ class _QuizScreenState extends State<QuizScreen> {
             style: TextStyle(
               fontWeight: FontWeight.bold,
               fontSize: 14,
-              color: isDark ? AppColors.darkTextPrimary : const Color(0xFF0F172A),
+              color: isDark ? AppColors.darkTextPrimary : const Color(0xFF0F1A16),
             ),
           ),
           const SizedBox(height: 8),
@@ -849,9 +844,9 @@ class _QuizScreenState extends State<QuizScreen> {
           // Weak topic targeting switch (FR-05 integration)
           SwitchListTile(
             title: const Text('Target Identified Weak Topics', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5)),
-            subtitle: const Text('Injects topics with <60% accuracy from Adaptive Engine', style: TextStyle(fontSize: 12, color: Color(0xFF64748B))),
+            subtitle: const Text('Injects topics with <60% accuracy from Adaptive Engine', style: TextStyle(fontSize: 12, color: Color(0xFF5B6762))),
             value: _focusWeakTopics,
-            activeThumbColor: const Color(0xFF4F46E5),
+            activeThumbColor: const Color(0xFF0B6B4F),
             contentPadding: EdgeInsets.zero,
             onChanged: (val) => setState(() => _focusWeakTopics = val),
           ),
@@ -860,7 +855,7 @@ class _QuizScreenState extends State<QuizScreen> {
           ElevatedButton(
             onPressed: _startQuiz,
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF4F46E5),
+              backgroundColor: const Color(0xFF0B6B4F),
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(vertical: 16),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
@@ -883,12 +878,12 @@ class _QuizScreenState extends State<QuizScreen> {
             style: TextStyle(
               fontSize: 12,
               fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-              color: isSelected ? Colors.white : const Color(0xFF334155),
+              color: isSelected ? Colors.white : const Color(0xFF33403B),
             ),
           ),
         ),
         selected: isSelected,
-        selectedColor: const Color(0xFF4F46E5),
+        selectedColor: const Color(0xFF0B6B4F),
         backgroundColor: Colors.white,
         onSelected: (val) {
           if (val) setState(() => _selectedQuizType = type);

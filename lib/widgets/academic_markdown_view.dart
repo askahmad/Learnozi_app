@@ -131,7 +131,7 @@ class AcademicMarkdownView extends StatelessWidget {
         TextStyle(
           fontSize: 14,
           height: 1.6,
-          color: isDark ? const Color(0xFFF1F5F9) : const Color(0xFF0F172A),
+          color: isDark ? const Color(0xFFEEF0EC) : const Color(0xFF0F1A16),
         );
 
     final blocks = _parseBlocks(text);
@@ -150,7 +150,7 @@ class AcademicMarkdownView extends StatelessWidget {
           child: Divider(
             height: 16,
             thickness: 1,
-            color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
+            color: isDark ? const Color(0xFF33403B) : const Color(0xFFE3E6E1),
           ),
         );
 
@@ -158,10 +158,10 @@ class AcademicMarkdownView extends StatelessWidget {
         return Container(
           margin: const EdgeInsets.symmetric(vertical: 8),
           decoration: BoxDecoration(
-            color: isDark ? const Color(0xFF0F172A) : const Color(0xFF1E293B),
+            color: isDark ? const Color(0xFF0F1A16) : const Color(0xFF15211C),
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: isDark ? const Color(0xFF334155) : const Color(0xFF334155),
+              color: isDark ? const Color(0xFF33403B) : const Color(0xFF33403B),
             ),
           ),
           child: Column(
@@ -181,7 +181,7 @@ class AcademicMarkdownView extends StatelessWidget {
                       style: const TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF94A3B8),
+                        color: Color(0xFF8A9590),
                         letterSpacing: 0.5,
                       ),
                     ),
@@ -198,9 +198,9 @@ class AcademicMarkdownView extends StatelessWidget {
                       },
                       child: const Row(
                         children: [
-                          Icon(Icons.copy_rounded, size: 13, color: Color(0xFF94A3B8)),
+                          Icon(Icons.copy_rounded, size: 13, color: Color(0xFF8A9590)),
                           SizedBox(width: 4),
-                          Text('Copy', style: TextStyle(fontSize: 11, color: Color(0xFF94A3B8))),
+                          Text('Copy', style: TextStyle(fontSize: 11, color: Color(0xFF8A9590))),
                         ],
                       ),
                     ),
@@ -216,7 +216,7 @@ class AcademicMarkdownView extends StatelessWidget {
                     fontFamily: 'monospace',
                     fontSize: 12.5,
                     height: 1.45,
-                    color: Color(0xFFF8FAFC),
+                    color: Color(0xFFF4F5F2),
                   ),
                 ),
               ),
@@ -230,10 +230,10 @@ class AcademicMarkdownView extends StatelessWidget {
           margin: const EdgeInsets.symmetric(vertical: 8),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           decoration: BoxDecoration(
-            color: isDark ? const Color(0xFF1E1B4B).withValues(alpha: 0.6) : const Color(0xFFEEF2FF),
+            color: isDark ? const Color(0xFF0F1A16).withValues(alpha: 0.6) : const Color(0xFFE3F1EA),
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
-              color: isDark ? const Color(0xFF4338CA) : const Color(0xFFC7D2FE),
+              color: isDark ? const Color(0xFF08513C) : const Color(0xFFB9DCC9),
               width: 1.3,
             ),
           ),
@@ -242,10 +242,10 @@ class AcademicMarkdownView extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(6),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF4F46E5).withValues(alpha: 0.15),
+                  color: const Color(0xFF0B6B4F).withValues(alpha: 0.15),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.functions_rounded, size: 16, color: Color(0xFF4F46E5)),
+                child: const Icon(Icons.functions_rounded, size: 16, color: Color(0xFF0B6B4F)),
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -258,7 +258,7 @@ class AcademicMarkdownView extends StatelessWidget {
                       fontSize: 15.5,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 0.4,
-                      color: isDark ? const Color(0xFFA5B4FC) : const Color(0xFF3730A3),
+                      color: isDark ? const Color(0xFFA5B4FC) : const Color(0xFF08513C),
                     ),
                   ),
                 ),
@@ -273,7 +273,7 @@ class AcademicMarkdownView extends StatelessWidget {
         final hStyle = defaultStyle.copyWith(
           fontSize: block.level == 1 ? 16.5 : (block.level == 2 ? 15.5 : 14.5),
           fontWeight: FontWeight.w800,
-          color: isDark ? const Color(0xFF818CF8) : const Color(0xFF4338CA),
+          color: isDark ? const Color(0xFF6FBF9A) : const Color(0xFF08513C),
           height: 1.4,
         );
 
@@ -288,7 +288,7 @@ class AcademicMarkdownView extends StatelessWidget {
                   width: 4,
                   height: 16,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF4F46E5),
+                    color: const Color(0xFF0B6B4F),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -327,7 +327,7 @@ class AcademicMarkdownView extends StatelessWidget {
                   ),
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
                   decoration: BoxDecoration(
-                    color: isDark ? const Color(0xFF312E81) : const Color(0xFFEEF2FF),
+                    color: isDark ? const Color(0xFF0F1A16) : const Color(0xFFE3F1EA),
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: Text(
@@ -335,7 +335,7 @@ class AcademicMarkdownView extends StatelessWidget {
                     style: const TextStyle(
                       fontSize: 11.5,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF4F46E5),
+                      color: Color(0xFF0B6B4F),
                     ),
                   ),
                 ),
@@ -403,7 +403,7 @@ class AcademicMarkdownView extends StatelessWidget {
           text: inner,
           style: baseStyle.copyWith(
             fontWeight: FontWeight.bold,
-            color: isDark ? Colors.white : const Color(0xFF0F172A),
+            color: isDark ? Colors.white : const Color(0xFF0F1A16),
           ),
         ));
       } else if (matched.startsWith('`') && matched.endsWith('`') && matched.length >= 2) {
@@ -414,16 +414,16 @@ class AcademicMarkdownView extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
             margin: const EdgeInsets.symmetric(horizontal: 2),
             decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9),
+              color: isDark ? const Color(0xFF15211C) : const Color(0xFFEEF0EC),
               borderRadius: BorderRadius.circular(4),
-              border: Border.all(color: isDark ? const Color(0xFF334155) : const Color(0xFFCBD5E1)),
+              border: Border.all(color: isDark ? const Color(0xFF33403B) : const Color(0xFFC9CEC7)),
             ),
             child: Text(
               inner,
               style: TextStyle(
                 fontFamily: 'monospace',
                 fontSize: baseStyle.fontSize != null ? baseStyle.fontSize! * 0.9 : 12,
-                color: const Color(0xFF4F46E5),
+                color: const Color(0xFF0B6B4F),
                 fontWeight: FontWeight.w600,
               ),
             ),

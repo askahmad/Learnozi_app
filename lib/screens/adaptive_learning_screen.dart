@@ -35,20 +35,21 @@ class _AdaptiveLearningScreenState extends State<AdaptiveLearningScreen> {
     final recommendation = mlResult['recommendation'] as String;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: const Color(0xFFF4F5F2),
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: const Color(0xFFF4F5F2),
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
         title: const Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               'Adaptive Learning Engine',
-              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: Color(0xFF0F172A)),
+              style: TextStyle(fontFamily: 'SpaceGrotesk', fontSize: 20, fontWeight: FontWeight.w500, color: Color(0xFF0F1A16)),
             ),
             Text(
               'Self-Trained ML Weak-Topic Diagnostic Engine',
-              style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+              style: TextStyle(fontSize: 11, color: Color(0xFF5B6762)),
             ),
           ],
         ),
@@ -62,11 +63,7 @@ class _AdaptiveLearningScreenState extends State<AdaptiveLearningScreen> {
             Container(
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [Color(0xFF7C3AED), Color(0xFF4F46E5)],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
+                color: const Color(0xFF0F1A16),
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Row(
@@ -97,7 +94,7 @@ class _AdaptiveLearningScreenState extends State<AdaptiveLearningScreen> {
             // Section 1: Detected Weak Topics List
             const Text(
               'Identified Weak Topics (Requires Revision)',
-              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Color(0xFF0F172A)),
+              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Color(0xFF0F1A16)),
             ),
             const SizedBox(height: 10),
             if (weakTopics.isEmpty)
@@ -106,7 +103,7 @@ class _AdaptiveLearningScreenState extends State<AdaptiveLearningScreen> {
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: const Color(0xFFE2E8F0)),
+                  border: Border.all(color: const Color(0xFFE3E6E1)),
                 ),
                 child: const Row(
                   children: [
@@ -127,10 +124,10 @@ class _AdaptiveLearningScreenState extends State<AdaptiveLearningScreen> {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: const Color(0xFFE2E8F0)),
+                border: Border.all(color: const Color(0xFFE3E6E1)),
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFF0F172A).withValues(alpha: 0.04),
+                    color: const Color(0xFF0F1A16).withValues(alpha: 0.0),
                     blurRadius: 10,
                     offset: const Offset(0, 4),
                   ),
@@ -144,16 +141,16 @@ class _AdaptiveLearningScreenState extends State<AdaptiveLearningScreen> {
                       Container(
                         padding: const EdgeInsets.all(6),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFEEF2FF),
+                          color: const Color(0xFFE3F1EA),
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        child: const Icon(Icons.memory_rounded, size: 18, color: Color(0xFF4F46E5)),
+                        child: const Icon(Icons.memory_rounded, size: 18, color: Color(0xFF0B6B4F)),
                       ),
                       const SizedBox(width: 8),
                       const Expanded(
                         child: Text(
                           'Self-Trained Model Simulator (Section G)',
-                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Color(0xFF0F172A)),
+                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Color(0xFF0F1A16)),
                         ),
                       ),
                     ],
@@ -172,7 +169,7 @@ class _AdaptiveLearningScreenState extends State<AdaptiveLearningScreen> {
                     min: 1,
                     max: 30,
                     divisions: 29,
-                    activeColor: const Color(0xFF4F46E5),
+                    activeColor: const Color(0xFF0B6B4F),
                     onChanged: (val) => setState(() => _testAttempts = val),
                   ),
 
@@ -183,7 +180,7 @@ class _AdaptiveLearningScreenState extends State<AdaptiveLearningScreen> {
                     min: 0.0,
                     max: 1.0,
                     divisions: 20,
-                    activeColor: const Color(0xFF4F46E5),
+                    activeColor: const Color(0xFF0B6B4F),
                     onChanged: (val) => setState(() => _testAccuracy = val),
                   ),
 
@@ -194,7 +191,7 @@ class _AdaptiveLearningScreenState extends State<AdaptiveLearningScreen> {
                     min: 10,
                     max: 120,
                     divisions: 22,
-                    activeColor: const Color(0xFF4F46E5),
+                    activeColor: const Color(0xFF0B6B4F),
                     onChanged: (val) => setState(() => _testAvgTime = val),
                   ),
 
@@ -247,7 +244,7 @@ class _AdaptiveLearningScreenState extends State<AdaptiveLearningScreen> {
             // Section 3: All Tracked Topics Table
             const Text(
               'All Tracked Topics Performance',
-              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Color(0xFF0F172A)),
+              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Color(0xFF0F1A16)),
             ),
             const SizedBox(height: 10),
             ...allTopics.map((t) => _buildAllTopicTile(t)),
@@ -267,7 +264,7 @@ class _AdaptiveLearningScreenState extends State<AdaptiveLearningScreen> {
         border: Border.all(color: const Color(0xFFFECACA)),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFFEF4444).withValues(alpha: 0.05),
+            color: const Color(0xFFEF4444).withValues(alpha: 0.0),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -290,12 +287,12 @@ class _AdaptiveLearningScreenState extends State<AdaptiveLearningScreen> {
               children: [
                 Text(
                   t.topic,
-                  style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
+                  style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.bold, color: Color(0xFF0F1A16)),
                 ),
                 const SizedBox(height: 3),
                 Text(
                   '${t.subject} • Accuracy: ${(t.accuracy * 100).toStringAsFixed(0)}% (${t.correct}/${t.attempts})',
-                  style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                  style: const TextStyle(fontSize: 12, color: Color(0xFF5B6762)),
                 ),
               ],
             ),
@@ -331,7 +328,7 @@ class _AdaptiveLearningScreenState extends State<AdaptiveLearningScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        border: Border.all(color: const Color(0xFFE3E6E1)),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -341,7 +338,7 @@ class _AdaptiveLearningScreenState extends State<AdaptiveLearningScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(t.topic, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-                Text(t.subject, style: const TextStyle(fontSize: 11, color: Color(0xFF64748B))),
+                Text(t.subject, style: const TextStyle(fontSize: 11, color: Color(0xFF5B6762))),
               ],
             ),
           ),

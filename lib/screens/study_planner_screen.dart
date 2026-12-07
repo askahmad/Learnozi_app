@@ -81,7 +81,7 @@ class _StudyPlannerScreenState extends State<StudyPlannerScreen> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       const Text('Daily Study Goal:', style: TextStyle(fontWeight: FontWeight.bold)),
-                      Text('$dailyMins minutes / day', style: const TextStyle(color: Color(0xFF4F46E5), fontWeight: FontWeight.bold)),
+                      Text('$dailyMins minutes / day', style: const TextStyle(color: Color(0xFF0B6B4F), fontWeight: FontWeight.bold)),
                     ],
                   ),
                   Slider(
@@ -89,7 +89,7 @@ class _StudyPlannerScreenState extends State<StudyPlannerScreen> {
                     min: 20,
                     max: 180,
                     divisions: 16,
-                    activeColor: const Color(0xFF4F46E5),
+                    activeColor: const Color(0xFF0B6B4F),
                     onChanged: (val) => setModalState(() => dailyMins = val.round()),
                   ),
                   const SizedBox(height: 18),
@@ -107,7 +107,7 @@ class _StudyPlannerScreenState extends State<StudyPlannerScreen> {
                       setState(() {});
                     },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF4F46E5),
+                      backgroundColor: const Color(0xFF0B6B4F),
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -128,26 +128,27 @@ class _StudyPlannerScreenState extends State<StudyPlannerScreen> {
     final plans = _plannerService.plans;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: const Color(0xFFF4F5F2),
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: const Color(0xFFF4F5F2),
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
         title: const Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               'Smart Study Planner',
-              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: Color(0xFF0F172A)),
+              style: TextStyle(fontFamily: 'SpaceGrotesk', fontSize: 20, fontWeight: FontWeight.w500, color: Color(0xFF0F1A16)),
             ),
             Text(
               'Timetable & Milestone Scheduler',
-              style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+              style: TextStyle(fontSize: 11, color: Color(0xFF5B6762)),
             ),
           ],
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.add_circle_outline_rounded, color: Color(0xFF4F46E5)),
+            icon: const Icon(Icons.add_circle_outline_rounded, color: Color(0xFF0B6B4F)),
             onPressed: _showNewPlanDialog,
           ),
         ],
@@ -157,7 +158,7 @@ class _StudyPlannerScreenState extends State<StudyPlannerScreen> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(Icons.event_note_rounded, size: 54, color: Color(0xFF94A3B8)),
+                  const Icon(Icons.event_note_rounded, size: 54, color: Color(0xFF8A9590)),
                   const SizedBox(height: 12),
                   const Text('No Study Plans Yet', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                   const SizedBox(height: 8),
@@ -185,10 +186,10 @@ class _StudyPlannerScreenState extends State<StudyPlannerScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        border: Border.all(color: const Color(0xFFE3E6E1)),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF0F172A).withValues(alpha: 0.04),
+            color: const Color(0xFF0F1A16).withValues(alpha: 0.0),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -203,18 +204,18 @@ class _StudyPlannerScreenState extends State<StudyPlannerScreen> {
               Expanded(
                 child: Text(
                   plan.subject,
-                  style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: Color(0xFF0F172A)),
+                  style: const TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w500, fontSize: 17, color: Color(0xFF0F1A16)),
                 ),
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFEEF2FF),
+                  color: const Color(0xFFE3F1EA),
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
                   '${plan.daysRemaining} days left',
-                  style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: Color(0xFF4F46E5)),
+                  style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: Color(0xFF0B6B4F)),
                 ),
               ),
             ],
@@ -225,7 +226,7 @@ class _StudyPlannerScreenState extends State<StudyPlannerScreen> {
             children: [
               Text(
                 'Milestones: ${plan.completedTasksCount}/${plan.tasks.length} Done',
-                style: const TextStyle(fontSize: 12, color: Color(0xFF64748B), fontWeight: FontWeight.w600),
+                style: const TextStyle(fontSize: 12, color: Color(0xFF5B6762), fontWeight: FontWeight.w600),
               ),
               Text(
                 '${(progress * 100).toStringAsFixed(0)}%',
@@ -236,7 +237,7 @@ class _StudyPlannerScreenState extends State<StudyPlannerScreen> {
           const SizedBox(height: 6),
           LinearProgressIndicator(
             value: progress,
-            backgroundColor: const Color(0xFFE2E8F0),
+            backgroundColor: const Color(0xFFE3E6E1),
             color: const Color(0xFF10B981),
             borderRadius: BorderRadius.circular(6),
             minHeight: 6,
@@ -244,7 +245,7 @@ class _StudyPlannerScreenState extends State<StudyPlannerScreen> {
           const SizedBox(height: 16),
           const Text(
             'Dynamic Syllabus Tasks:',
-            style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Color(0xFF334155)),
+            style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Color(0xFF33403B)),
           ),
           const SizedBox(height: 8),
           ...plan.tasks.map(
@@ -252,19 +253,19 @@ class _StudyPlannerScreenState extends State<StudyPlannerScreen> {
               contentPadding: EdgeInsets.zero,
               dense: true,
               value: task.isCompleted,
-              activeColor: const Color(0xFF4F46E5),
+              activeColor: const Color(0xFF0B6B4F),
               title: Text(
                 task.title,
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w500,
                   decoration: task.isCompleted ? TextDecoration.lineThrough : null,
-                  color: task.isCompleted ? const Color(0xFF94A3B8) : const Color(0xFF0F172A),
+                  color: task.isCompleted ? const Color(0xFF8A9590) : const Color(0xFF0F1A16),
                 ),
               ),
               subtitle: Text(
                 'Due: ${task.dueDate.day}/${task.dueDate.month} • ${task.minutesEstimated} mins',
-                style: const TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+                style: const TextStyle(fontSize: 11, color: Color(0xFF5B6762)),
               ),
               onChanged: (_) {
                 setState(() {

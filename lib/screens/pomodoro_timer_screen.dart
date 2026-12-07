@@ -134,20 +134,21 @@ class _PomodoroTimerScreenState extends State<PomodoroTimerScreen> {
     final progress = totalSecs > 0 ? (totalSecs - _remainingSeconds) / totalSecs : 0.0;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: const Color(0xFFF4F5F2),
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: const Color(0xFFF4F5F2),
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
         title: const Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               'Pomodoro Focus Timer',
-              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: Color(0xFF0F172A)),
+              style: TextStyle(fontFamily: 'SpaceGrotesk', fontSize: 20, fontWeight: FontWeight.w500, color: Color(0xFF0F1A16)),
             ),
             Text(
               'Deep work & productivity streaks',
-              style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+              style: TextStyle(fontSize: 11, color: Color(0xFF5B6762)),
             ),
           ],
         ),
@@ -160,16 +161,16 @@ class _PomodoroTimerScreenState extends State<PomodoroTimerScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               decoration: BoxDecoration(
-                color: _isBreak ? const Color(0xFFECFDF5) : const Color(0xFFEEF2FF),
+                color: _isBreak ? const Color(0xFFECFDF5) : const Color(0xFFE3F1EA),
                 borderRadius: BorderRadius.circular(30),
-                border: Border.all(color: _isBreak ? const Color(0xFFA7F3D0) : const Color(0xFFC7D2FE)),
+                border: Border.all(color: _isBreak ? const Color(0xFFA7F3D0) : const Color(0xFFB9DCC9)),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(
                     _isBreak ? Icons.coffee_rounded : Icons.local_fire_department_rounded,
-                    color: _isBreak ? const Color(0xFF059669) : const Color(0xFF4F46E5),
+                    color: _isBreak ? const Color(0xFF059669) : const Color(0xFF0B6B4F),
                     size: 16,
                   ),
                   const SizedBox(width: 6),
@@ -178,7 +179,7 @@ class _PomodoroTimerScreenState extends State<PomodoroTimerScreen> {
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 13,
-                      color: _isBreak ? const Color(0xFF065F46) : const Color(0xFF3730A3),
+                      color: _isBreak ? const Color(0xFF065F46) : const Color(0xFF08513C),
                     ),
                   ),
                 ],
@@ -200,8 +201,8 @@ class _PomodoroTimerScreenState extends State<PomodoroTimerScreen> {
                       child: CircularProgressIndicator(
                         value: progress,
                         strokeWidth: 10,
-                        backgroundColor: const Color(0xFFE2E8F0),
-                        color: _isBreak ? const Color(0xFF10B981) : const Color(0xFF4F46E5),
+                        backgroundColor: const Color(0xFFE3E6E1),
+                        color: _isBreak ? const Color(0xFF10B981) : const Color(0xFF0B6B4F),
                       ),
                     ),
                     Column(
@@ -212,7 +213,7 @@ class _PomodoroTimerScreenState extends State<PomodoroTimerScreen> {
                           style: const TextStyle(
                             fontSize: 52,
                             fontWeight: FontWeight.w900,
-                            color: Color(0xFF0F172A),
+                            color: Color(0xFF0F1A16),
                             letterSpacing: -1,
                           ),
                         ),
@@ -222,7 +223,7 @@ class _PomodoroTimerScreenState extends State<PomodoroTimerScreen> {
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
                             letterSpacing: 1.5,
-                            color: _isRunning ? const Color(0xFF10B981) : const Color(0xFF94A3B8),
+                            color: _isRunning ? const Color(0xFF10B981) : const Color(0xFF8A9590),
                           ),
                         ),
                       ],
@@ -239,7 +240,7 @@ class _PomodoroTimerScreenState extends State<PomodoroTimerScreen> {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: const Color(0xFFE2E8F0)),
+                border: Border.all(color: const Color(0xFFE3E6E1)),
               ),
               child: DropdownButtonHideUnderline(
                 child: DropdownButton<String>(
@@ -267,8 +268,8 @@ class _PomodoroTimerScreenState extends State<PomodoroTimerScreen> {
                 IconButton.filled(
                   icon: const Icon(Icons.replay_rounded),
                   style: IconButton.styleFrom(
-                    backgroundColor: const Color(0xFFF1F5F9),
-                    foregroundColor: const Color(0xFF334155),
+                    backgroundColor: const Color(0xFFEEF0EC),
+                    foregroundColor: const Color(0xFF33403B),
                     padding: const EdgeInsets.all(14),
                   ),
                   onPressed: _resetTimer,
@@ -279,7 +280,7 @@ class _PomodoroTimerScreenState extends State<PomodoroTimerScreen> {
                   icon: Icon(_isRunning ? Icons.pause_rounded : Icons.play_arrow_rounded, size: 28),
                   label: Text(_isRunning ? 'Pause' : 'Start Focus', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF4F46E5),
+                    backgroundColor: const Color(0xFF0B6B4F),
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 16),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
@@ -290,8 +291,8 @@ class _PomodoroTimerScreenState extends State<PomodoroTimerScreen> {
                 IconButton.filled(
                   icon: const Icon(Icons.skip_next_rounded),
                   style: IconButton.styleFrom(
-                    backgroundColor: const Color(0xFFF1F5F9),
-                    foregroundColor: const Color(0xFF334155),
+                    backgroundColor: const Color(0xFFEEF0EC),
+                    foregroundColor: const Color(0xFF33403B),
                     padding: const EdgeInsets.all(14),
                   ),
                   onPressed: _skipToNext,
@@ -306,28 +307,28 @@ class _PomodoroTimerScreenState extends State<PomodoroTimerScreen> {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: const Color(0xFFE2E8F0)),
+                border: Border.all(color: const Color(0xFFE3E6E1)),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
                 children: [
                   Column(
                     children: [
-                      const Text('Total Focus Time', style: TextStyle(fontSize: 12, color: Color(0xFF64748B))),
+                      const Text('Total Focus Time', style: TextStyle(fontSize: 12, color: Color(0xFF5B6762))),
                       const SizedBox(height: 4),
                       Text(
                         '${_plannerService.totalFocusMinutesLogged} Mins',
-                        style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: Color(0xFF0F172A)),
+                        style: const TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w500, fontSize: 17, color: Color(0xFF0F1A16)),
                       ),
                     ],
                   ),
                   Column(
                     children: [
-                      const Text('Sessions Logged', style: TextStyle(fontSize: 12, color: Color(0xFF64748B))),
+                      const Text('Sessions Logged', style: TextStyle(fontSize: 12, color: Color(0xFF5B6762))),
                       const SizedBox(height: 4),
                       Text(
                         '${_plannerService.focusSessions.length}',
-                        style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: Color(0xFF4F46E5)),
+                        style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: Color(0xFF0B6B4F)),
                       ),
                     ],
                   ),

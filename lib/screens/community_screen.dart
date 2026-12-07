@@ -99,7 +99,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
                       setState(() {});
                     },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF4F46E5),
+                      backgroundColor: const Color(0xFF0B6B4F),
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -145,12 +145,12 @@ class _CommunityScreenState extends State<CommunityScreen> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFEEF2FF),
+                        color: const Color(0xFFE3F1EA),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
                         post.subjectTag,
-                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11.5, color: Color(0xFF4F46E5)),
+                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11.5, color: Color(0xFF0B6B4F)),
                       ),
                     ),
                     Row(
@@ -178,17 +178,17 @@ class _CommunityScreenState extends State<CommunityScreen> {
                 ),
                 Text(
                   post.title,
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFF0F172A)),
+                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFF0F1A16)),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   'Asked by ${post.authorName}',
-                  style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                  style: const TextStyle(fontSize: 12, color: Color(0xFF5B6762)),
                 ),
                 const SizedBox(height: 12),
                 Text(
                   post.content,
-                  style: const TextStyle(fontSize: 13.5, color: Color(0xFF334155), height: 1.4),
+                  style: const TextStyle(fontSize: 13.5, color: Color(0xFF33403B), height: 1.4),
                 ),
                 const SizedBox(height: 14),
 
@@ -204,14 +204,14 @@ class _CommunityScreenState extends State<CommunityScreen> {
                       },
                       icon: Icon(
                         post.isResolved ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
-                        color: post.isResolved ? const Color(0xFF10B981) : const Color(0xFF64748B),
+                        color: post.isResolved ? const Color(0xFF10B981) : const Color(0xFF5B6762),
                         size: 18,
                       ),
                       label: Text(
                         post.isResolved ? 'Marked as Resolved' : 'Mark as Resolved',
                         style: TextStyle(
                           fontSize: 12,
-                          color: post.isResolved ? const Color(0xFF10B981) : const Color(0xFF64748B),
+                          color: post.isResolved ? const Color(0xFF10B981) : const Color(0xFF5B6762),
                         ),
                       ),
                     ),
@@ -226,7 +226,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
                 Expanded(
                   child: post.replies.isEmpty
                       ? const Center(
-                          child: Text('No replies yet. Be the first peer to respond!', style: TextStyle(color: Color(0xFF94A3B8))),
+                          child: Text('No replies yet. Be the first peer to respond!', style: TextStyle(color: Color(0xFF8A9590))),
                         )
                       : ListView.separated(
                           itemCount: post.replies.length,
@@ -236,9 +236,9 @@ class _CommunityScreenState extends State<CommunityScreen> {
                             return Container(
                               padding: const EdgeInsets.all(12),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFF8FAFC),
+                                color: const Color(0xFFF4F5F2),
                                 borderRadius: BorderRadius.circular(12),
-                                border: Border.all(color: const Color(0xFFE2E8F0)),
+                                border: Border.all(color: const Color(0xFFE3E6E1)),
                               ),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -247,11 +247,11 @@ class _CommunityScreenState extends State<CommunityScreen> {
                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     children: [
                                       Text(r.authorName, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
-                                      Text('${r.upvotes} upvotes', style: const TextStyle(fontSize: 11, color: Color(0xFF64748B))),
+                                      Text('${r.upvotes} upvotes', style: const TextStyle(fontSize: 11, color: Color(0xFF5B6762))),
                                     ],
                                   ),
                                   const SizedBox(height: 4),
-                                  Text(r.content, style: const TextStyle(fontSize: 13, color: Color(0xFF334155))),
+                                  Text(r.content, style: const TextStyle(fontSize: 13, color: Color(0xFF33403B))),
                                 ],
                               ),
                             );
@@ -276,7 +276,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
                     const SizedBox(width: 8),
                     IconButton.filled(
                       icon: const Icon(Icons.send_rounded, size: 18),
-                      style: IconButton.styleFrom(backgroundColor: const Color(0xFF4F46E5)),
+                      style: IconButton.styleFrom(backgroundColor: const Color(0xFF0B6B4F)),
                       onPressed: () {
                         final text = replyController.text.trim();
                         if (text.isEmpty) return;
@@ -302,7 +302,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
     final posts = _filteredPosts;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: const Color(0xFFF4F5F2),
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
@@ -311,17 +311,17 @@ class _CommunityScreenState extends State<CommunityScreen> {
           children: [
             Text(
               'Student Peer Community',
-              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: Color(0xFF0F172A)),
+              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: Color(0xFF0F1A16)),
             ),
             Text(
               'Collaborative doubt clearance hub',
-              style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+              style: TextStyle(fontSize: 11, color: Color(0xFF5B6762)),
             ),
           ],
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.add_comment_rounded, color: Color(0xFF4F46E5)),
+            icon: const Icon(Icons.add_comment_rounded, color: Color(0xFF0B6B4F)),
             onPressed: _showNewPostDialog,
           ),
         ],
@@ -342,7 +342,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
                     child: ChoiceChip(
                       label: Text(tag, style: TextStyle(fontSize: 12, color: isSel ? Colors.white : Colors.black87)),
                       selected: isSel,
-                      selectedColor: const Color(0xFF4F46E5),
+                      selectedColor: const Color(0xFF0B6B4F),
                       onSelected: (val) {
                         if (val) setState(() => _selectedTag = tag);
                       },
@@ -352,7 +352,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
               ),
             ),
           ),
-          const Divider(height: 1, thickness: 1, color: Color(0xFFE2E8F0)),
+          const Divider(height: 1, thickness: 1, color: Color(0xFFE3E6E1)),
 
           // Posts Feed
           Expanded(
@@ -361,7 +361,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Icon(Icons.forum_outlined, size: 54, color: Color(0xFF94A3B8)),
+                        const Icon(Icons.forum_outlined, size: 54, color: Color(0xFF8A9590)),
                         const SizedBox(height: 12),
                         const Text('No Discussions in this Subject', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                         const SizedBox(height: 8),
@@ -390,10 +390,10 @@ class _CommunityScreenState extends State<CommunityScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        border: Border.all(color: const Color(0xFFE3E6E1)),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF0F172A).withValues(alpha: 0.03),
+            color: const Color(0xFF0F1A16).withValues(alpha: 0.03),
             blurRadius: 8,
             offset: const Offset(0, 3),
           ),
@@ -410,12 +410,12 @@ class _CommunityScreenState extends State<CommunityScreen> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFEEF2FF),
+                    color: const Color(0xFFE3F1EA),
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: Text(
                     post.subjectTag,
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11, color: Color(0xFF4F46E5)),
+                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11, color: Color(0xFF0B6B4F)),
                   ),
                 ),
                 if (post.isResolved)
@@ -441,14 +441,14 @@ class _CommunityScreenState extends State<CommunityScreen> {
             const SizedBox(height: 10),
             Text(
               post.title,
-              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Color(0xFF0F172A)),
+              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Color(0xFF0F1A16)),
             ),
             const SizedBox(height: 4),
             Text(
               post.content,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 13, color: Color(0xFF64748B)),
+              style: const TextStyle(fontSize: 13, color: Color(0xFF5B6762)),
             ),
             const SizedBox(height: 12),
             Row(
@@ -456,13 +456,13 @@ class _CommunityScreenState extends State<CommunityScreen> {
               children: [
                 Text(
                   'By ${post.authorName}',
-                  style: const TextStyle(fontSize: 11.5, color: Color(0xFF94A3B8)),
+                  style: const TextStyle(fontSize: 11.5, color: Color(0xFF8A9590)),
                 ),
                 Row(
                   children: [
-                    const Icon(Icons.mode_comment_outlined, size: 14, color: Color(0xFF64748B)),
+                    const Icon(Icons.mode_comment_outlined, size: 14, color: Color(0xFF5B6762)),
                     const SizedBox(width: 4),
-                    Text('${post.replies.length} replies', style: const TextStyle(fontSize: 12, color: Color(0xFF64748B))),
+                    Text('${post.replies.length} replies', style: const TextStyle(fontSize: 12, color: Color(0xFF5B6762))),
                   ],
                 ),
               ],

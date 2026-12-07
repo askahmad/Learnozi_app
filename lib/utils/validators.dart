@@ -48,9 +48,9 @@ class PasswordStrength {
 
   Color get color {
     if (metCount <= 1) return const Color(0xFFEF4444); // Red
-    if (metCount == 2) return const Color(0xFFF97316); // Orange
+    if (metCount == 2) return const Color(0xFFC2410C); // Orange
     if (metCount == 3) return const Color(0xFFF59E0B); // Amber
-    if (metCount == 4) return const Color(0xFF3B82F6); // Blue
+    if (metCount == 4) return const Color(0xFF2A4A85); // Blue
     return const Color(0xFF10B981); // Emerald Green
   }
 

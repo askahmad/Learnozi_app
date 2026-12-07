@@ -29,20 +29,21 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
         QuotaService.maxDailyAiRequests - QuotaService().remainingAiRequests;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: const Color(0xFFF4F5F2),
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: const Color(0xFFF4F5F2),
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
         title: const Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               'Administrator Panel',
-              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: Color(0xFF0F172A)),
+              style: TextStyle(fontFamily: 'SpaceGrotesk', fontSize: 20, fontWeight: FontWeight.w500, color: Color(0xFF0F1A16)),
             ),
             Text(
               'System stats, compliance & community moderation',
-              style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+              style: TextStyle(fontSize: 11, color: Color(0xFF5B6762)),
             ),
           ],
         ),
@@ -82,13 +83,13 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
                     const SizedBox(height: 16),
                     const Text(
                       'Access Restricted: Admin Only',
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFF0F172A)),
+                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFF0F1A16)),
                     ),
                     const SizedBox(height: 8),
                     const Text(
                       'This panel is protected by Admin role policy. Only authorised admin accounts can open it.',
                       textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 13, color: Color(0xFF64748B)),
+                      style: TextStyle(fontSize: 13, color: Color(0xFF5B6762)),
                     ),
                   ],
                 ),
@@ -107,7 +108,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
                           'Quiz Attempts',
                           '$quizAttempts',
                           'Saved quiz history',
-                          const Color(0xFF4F46E5),
+                          const Color(0xFF0B6B4F),
                           Icons.people_alt_rounded,
                         ),
                       ),
@@ -131,7 +132,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
                           'AI Requests Today',
                           '$aiUsedToday / ${QuotaService.maxDailyAiRequests}',
                           'Daily free-tier limit',
-                          const Color(0xFF7C3AED),
+                          const Color(0xFF0B6B4F),
                           Icons.auto_awesome_rounded,
                         ),
                       ),
@@ -155,7 +156,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
                     children: [
                       const Text(
                         'Flagged Community Posts Queue',
-                        style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: Color(0xFF0F172A)),
+                        style: TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w500, fontSize: 17, color: Color(0xFF0F1A16)),
                       ),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -178,7 +179,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: const Color(0xFFE2E8F0)),
+                        border: Border.all(color: const Color(0xFFE3E6E1)),
                       ),
                       child: const Row(
                         children: [
@@ -187,7 +188,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
                           Expanded(
                             child: Text(
                               'No inappropriate content reported. Community discussions are clean.',
-                              style: TextStyle(fontSize: 13, color: Color(0xFF334155)),
+                              style: TextStyle(fontSize: 13, color: Color(0xFF33403B)),
                             ),
                           ),
                         ],
@@ -207,10 +208,10 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        border: Border.all(color: const Color(0xFFE3E6E1)),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF0F172A).withValues(alpha: 0.03),
+            color: const Color(0xFF0F1A16).withValues(alpha: 0.0),
             blurRadius: 8,
             offset: const Offset(0, 3),
           ),
@@ -222,14 +223,14 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(title, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF64748B))),
+              Text(title, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF5B6762))),
               Icon(icon, size: 18, color: color),
             ],
           ),
           const SizedBox(height: 8),
           Text(val, style: TextStyle(fontWeight: FontWeight.w900, fontSize: 20, color: color)),
           const SizedBox(height: 2),
-          Text(sub, style: const TextStyle(fontSize: 10.5, color: Color(0xFF94A3B8))),
+          Text(sub, style: const TextStyle(fontSize: 10.5, color: Color(0xFF8A9590))),
         ],
       ),
     );
@@ -252,7 +253,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
             children: [
               Text(
                 'Author: ${post.authorName}',
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5, color: Color(0xFF0F172A)),
+                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5, color: Color(0xFF0F1A16)),
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -270,12 +271,12 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
           const SizedBox(height: 6),
           Text(
             post.title,
-            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14, color: Color(0xFF0F172A)),
+            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14, color: Color(0xFF0F1A16)),
           ),
           const SizedBox(height: 4),
           Text(
             post.content,
-            style: const TextStyle(fontSize: 12.5, color: Color(0xFF475569)),
+            style: const TextStyle(fontSize: 12.5, color: Color(0xFF4A5752)),
           ),
           const SizedBox(height: 12),
           Row(
@@ -291,8 +292,8 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
                   );
                 },
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: const Color(0xFF64748B),
-                  side: const BorderSide(color: Color(0xFFCBD5E1)),
+                  foregroundColor: const Color(0xFF5B6762),
+                  side: const BorderSide(color: Color(0xFFC9CEC7)),
                 ),
                 child: const Text('Dismiss Flags', style: TextStyle(fontSize: 12)),
               ),

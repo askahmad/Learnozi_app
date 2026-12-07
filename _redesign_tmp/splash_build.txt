@@ -1,0 +1,82 @@
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.ink,
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 40, 24, 40),
+          child: Column(
+            children: [
+              Expanded(
+                child: Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      ScaleTransition(
+                        scale: _scaleAnimation,
+                        child: const LearnoziLogo(size: 96),
+                      ),
+                      const SizedBox(height: 22),
+                      FadeTransition(
+                        opacity: _fadeAnimation,
+                        child: SlideTransition(
+                          position: _slideAnimation,
+                          child: const Column(
+                            children: [
+                              Text(
+                                'Learnozi',
+                                style: TextStyle(
+                                  fontFamily: 'SpaceGrotesk',
+                                  fontSize: 38,
+                                  fontWeight: FontWeight.w500,
+                                  letterSpacing: -1,
+                                  color: Colors.white,
+                                ),
+                              ),
+                              SizedBox(height: 8),
+                              Text(
+                                'Your AI study companion',
+                                style: TextStyle(fontSize: 15, color: Color(0xFFB7C2BD)),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              FadeTransition(
+                opacity: _fadeAnimation,
+                child: Column(
+                  children: [
+                    SizedBox(
+                      width: 120,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(4),
+                        child: AnimatedBuilder(
+                          animation: _controller,
+                          builder: (context, _) => LinearProgressIndicator(
+                            value: _controller.value,
+                            minHeight: 4,
+                            backgroundColor: AppColors.inkSoft,
+                            color: AppColors.lime,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    const Text(
+                      'KFUEIT · Final Year Project',
+                      style: TextStyle(fontSize: 12, color: Color(0xFF8A9A93)),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

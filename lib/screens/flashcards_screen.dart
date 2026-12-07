@@ -65,7 +65,7 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
                     isExpanded: true,
                     decoration: InputDecoration(
                       labelText: 'Category / Subject',
-                      prefixIcon: const Icon(Icons.category_rounded, color: Color(0xFF4F46E5), size: 20),
+                      prefixIcon: const Icon(Icons.category_rounded, color: Color(0xFF0B6B4F), size: 20),
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                     ),
                     items: UserProfile.academicSubjects
@@ -85,7 +85,7 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
                       decoration: InputDecoration(
                         labelText: 'Enter Custom Subject / Category',
                         hintText: 'e.g. Compiler Construction, Law',
-                        prefixIcon: const Icon(Icons.edit_note_rounded, color: Color(0xFF4F46E5)),
+                        prefixIcon: const Icon(Icons.edit_note_rounded, color: Color(0xFF0B6B4F)),
                         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                       ),
                     ),
@@ -132,7 +132,7 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
                       setState(() {});
                     },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF4F46E5),
+                      backgroundColor: const Color(0xFF0B6B4F),
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -174,26 +174,27 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
     final cards = _filteredCards;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: const Color(0xFFF4F5F2),
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: const Color(0xFFF4F5F2),
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
         title: const Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               'Active Recall Flashcards',
-              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: Color(0xFF0F172A)),
+              style: TextStyle(fontFamily: 'SpaceGrotesk', fontSize: 20, fontWeight: FontWeight.w500, color: Color(0xFF0F1A16)),
             ),
             Text(
               'SuperMemo SM-2 Spaced Repetition',
-              style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+              style: TextStyle(fontSize: 11, color: Color(0xFF5B6762)),
             ),
           ],
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.add_circle_outline_rounded, color: Color(0xFF4F46E5)),
+            icon: const Icon(Icons.add_circle_outline_rounded, color: Color(0xFF0B6B4F)),
             onPressed: _showAddCardDialog,
           ),
         ],
@@ -209,8 +210,8 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
                 FilterChip(
                   label: Text('Due Today (${_flashcardService.dueTodayCards.length})'),
                   selected: _onlyDueToday,
-                  selectedColor: const Color(0xFFEEF2FF),
-                  checkmarkColor: const Color(0xFF4F46E5),
+                  selectedColor: const Color(0xFFE3F1EA),
+                  checkmarkColor: const Color(0xFF0B6B4F),
                   onSelected: (val) => setState(() {
                     _onlyDueToday = val;
                     _currentReviewIndex = 0;
@@ -228,7 +229,7 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
                           child: ChoiceChip(
                             label: Text(cat, style: TextStyle(fontSize: 11.5, color: isSel ? Colors.white : Colors.black87)),
                             selected: isSel,
-                            selectedColor: const Color(0xFF4F46E5),
+                            selectedColor: const Color(0xFF0B6B4F),
                             onSelected: (val) {
                               if (val) {
                                 setState(() {
@@ -246,7 +247,7 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
               ],
             ),
           ),
-          const Divider(height: 1, thickness: 1, color: Color(0xFFE2E8F0)),
+          const Divider(height: 1, thickness: 1, color: Color(0xFFE3E6E1)),
 
           // Main Review Deck Area
           Expanded(
@@ -259,7 +260,7 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
                         const SizedBox(height: 12),
                         const Text('Deck Complete!', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                         const SizedBox(height: 6),
-                        const Text('No cards due right now for this filter.', style: TextStyle(color: Color(0xFF64748B))),
+                        const Text('No cards due right now for this filter.', style: TextStyle(color: Color(0xFF5B6762))),
                         const SizedBox(height: 12),
                         ElevatedButton(
                           onPressed: () => setState(() {
@@ -294,17 +295,17 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
             children: [
               Text(
                 'Card ${_currentReviewIndex + 1} of ${cards.length}',
-                style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF64748B), fontSize: 13),
+                style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF5B6762), fontSize: 13),
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF1F5F9),
+                  color: const Color(0xFFEEF0EC),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
                   card.category,
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Color(0xFF334155)),
+                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Color(0xFF33403B)),
                 ),
               ),
             ],
@@ -320,15 +321,15 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
               height: 260,
               padding: const EdgeInsets.all(24),
               decoration: BoxDecoration(
-                color: _isAnswerRevealed ? const Color(0xFFEEF2FF) : Colors.white,
+                color: _isAnswerRevealed ? const Color(0xFFE3F1EA) : Colors.white,
                 borderRadius: BorderRadius.circular(24),
                 border: Border.all(
-                  color: _isAnswerRevealed ? const Color(0xFF818CF8) : const Color(0xFFE2E8F0),
+                  color: _isAnswerRevealed ? const Color(0xFF6FBF9A) : const Color(0xFFE3E6E1),
                   width: 1.5,
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFF0F172A).withValues(alpha: 0.05),
+                    color: const Color(0xFF0F1A16).withValues(alpha: 0.0),
                     blurRadius: 16,
                     offset: const Offset(0, 8),
                   ),
@@ -339,7 +340,7 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
                 children: [
                   Icon(
                     _isAnswerRevealed ? Icons.lightbulb_rounded : Icons.help_outline_rounded,
-                    color: _isAnswerRevealed ? const Color(0xFFD97706) : const Color(0xFF4F46E5),
+                    color: _isAnswerRevealed ? const Color(0xFFD97706) : const Color(0xFF0B6B4F),
                     size: 32,
                   ),
                   const SizedBox(height: 14),
@@ -349,7 +350,7 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
                     style: TextStyle(
                       fontSize: 16.5,
                       fontWeight: FontWeight.w700,
-                      color: _isAnswerRevealed ? const Color(0xFF1E1B4B) : const Color(0xFF0F172A),
+                      color: _isAnswerRevealed ? const Color(0xFF0F1A16) : const Color(0xFF0F1A16),
                       height: 1.4,
                     ),
                   ),
@@ -377,7 +378,7 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: const Color(0xFFE2E8F0)),
+              border: Border.all(color: const Color(0xFFE3E6E1)),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -393,7 +394,7 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
           // SM-2 Rating Buttons (0 to 5)
           const Text(
             'Rate Recall Difficulty (SM-2 Algorithm):',
-            style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Color(0xFF334155)),
+            style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Color(0xFF33403B)),
           ),
           const SizedBox(height: 10),
           Row(
@@ -402,7 +403,7 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
               const SizedBox(width: 6),
               _buildRatingBtn(card, 2, '2 Hard', const Color(0xFFF59E0B)),
               const SizedBox(width: 6),
-              _buildRatingBtn(card, 3, '3 Good', const Color(0xFF3B82F6)),
+              _buildRatingBtn(card, 3, '3 Good', const Color(0xFF2A4A85)),
               const SizedBox(width: 6),
               _buildRatingBtn(card, 5, '5 Perfect', const Color(0xFF10B981)),
             ],
@@ -415,9 +416,9 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
   Widget _buildSm2Pill(String label, String val) {
     return Column(
       children: [
-        Text(label, style: const TextStyle(fontSize: 11, color: Color(0xFF64748B))),
+        Text(label, style: const TextStyle(fontSize: 11, color: Color(0xFF5B6762))),
         const SizedBox(height: 2),
-        Text(val, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF0F172A))),
+        Text(val, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF0F1A16))),
       ],
     );
   }

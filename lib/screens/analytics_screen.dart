@@ -27,20 +27,21 @@ class AnalyticsScreen extends StatelessWidget {
     final masteredCount = totalTopics - weakCount;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: const Color(0xFFF4F5F2),
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: const Color(0xFFF4F5F2),
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
         title: const Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               'Performance Analytics',
-              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: Color(0xFF0F172A)),
+              style: TextStyle(fontFamily: 'SpaceGrotesk', fontSize: 20, fontWeight: FontWeight.w500, color: Color(0xFF0F1A16)),
             ),
             Text(
               'Study hours, accuracy trends & syllabus mastery progress',
-              style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+              style: TextStyle(fontSize: 11, color: Color(0xFF5B6762)),
             ),
           ],
         ),
@@ -58,7 +59,7 @@ class AnalyticsScreen extends StatelessWidget {
                     title: 'Total Study Time',
                     value: '${totalFocusHours}h',
                     subtitle: '$totalFocusMins mins recorded',
-                    color: const Color(0xFF4F46E5),
+                    color: const Color(0xFF0B6B4F),
                     icon: Icons.timer_rounded,
                   ),
                 ),
@@ -82,7 +83,7 @@ class AnalyticsScreen extends StatelessWidget {
                     title: 'Current Streak',
                     value: '${userService.profile.currentStreak} Days',
                     subtitle: 'Longest: ${userService.profile.longestStreak} days',
-                    color: const Color(0xFFEA580C),
+                    color: const Color(0xFFC2410C),
                     icon: Icons.local_fire_department_rounded,
                   ),
                 ),
@@ -92,7 +93,7 @@ class AnalyticsScreen extends StatelessWidget {
                     title: 'Topics Mastered',
                     value: '$masteredCount / $totalTopics',
                     subtitle: '$weakCount flagged weak',
-                    color: const Color(0xFF7C3AED),
+                    color: const Color(0xFF0B6B4F),
                     icon: Icons.psychology_rounded,
                   ),
                 ),
@@ -106,10 +107,10 @@ class AnalyticsScreen extends StatelessWidget {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: const Color(0xFFE2E8F0)),
+                border: Border.all(color: const Color(0xFFE3E6E1)),
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFF0F172A).withValues(alpha: 0.04),
+                    color: const Color(0xFF0F1A16).withValues(alpha: 0.0),
                     blurRadius: 10,
                     offset: const Offset(0, 4),
                   ),
@@ -123,9 +124,9 @@ class AnalyticsScreen extends StatelessWidget {
                     children: [
                       Text(
                         'Weekly Focus Hours Logged',
-                        style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5, color: Color(0xFF0F172A)),
+                        style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5, color: Color(0xFF0F1A16)),
                       ),
-                      Icon(Icons.bar_chart_rounded, color: Color(0xFF4F46E5)),
+                      Icon(Icons.bar_chart_rounded, color: Color(0xFF0B6B4F)),
                     ],
                   ),
                   const SizedBox(height: 18),
@@ -151,14 +152,14 @@ class AnalyticsScreen extends StatelessWidget {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: const Color(0xFFE2E8F0)),
+                border: Border.all(color: const Color(0xFFE3E6E1)),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
                     'Syllabus Coverage Breakdown',
-                    style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5, color: Color(0xFF0F172A)),
+                    style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5, color: Color(0xFF0F1A16)),
                   ),
                   const SizedBox(height: 14),
                   ClipRRect(
@@ -191,11 +192,11 @@ class AnalyticsScreen extends StatelessWidget {
                     children: [
                       Icon(Icons.circle, color: Color(0xFF10B981), size: 10),
                       SizedBox(width: 4),
-                      Text('High Accuracy (>= 60%)', style: TextStyle(fontSize: 11, color: Color(0xFF64748B))),
+                      Text('High Accuracy (>= 60%)', style: TextStyle(fontSize: 11, color: Color(0xFF5B6762))),
                       SizedBox(width: 16),
                       Icon(Icons.circle, color: Color(0xFFEF4444), size: 10),
                       SizedBox(width: 4),
-                      Text('Adaptive Priority (< 60%)', style: TextStyle(fontSize: 11, color: Color(0xFF64748B))),
+                      Text('Adaptive Priority (< 60%)', style: TextStyle(fontSize: 11, color: Color(0xFF5B6762))),
                     ],
                   ),
                 ],
@@ -219,10 +220,10 @@ class AnalyticsScreen extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        border: Border.all(color: const Color(0xFFE3E6E1)),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF0F172A).withValues(alpha: 0.03),
+            color: const Color(0xFF0F1A16).withValues(alpha: 0.0),
             blurRadius: 8,
             offset: const Offset(0, 3),
           ),
@@ -234,7 +235,7 @@ class AnalyticsScreen extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(title, style: const TextStyle(fontSize: 11.5, color: Color(0xFF64748B), fontWeight: FontWeight.w600)),
+              Text(title, style: const TextStyle(fontSize: 11.5, color: Color(0xFF5B6762), fontWeight: FontWeight.w600)),
               Icon(icon, size: 18, color: color),
             ],
           ),
@@ -244,7 +245,7 @@ class AnalyticsScreen extends StatelessWidget {
             style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: color, letterSpacing: -0.5),
           ),
           const SizedBox(height: 2),
-          Text(subtitle, style: const TextStyle(fontSize: 11, color: Color(0xFF94A3B8))),
+          Text(subtitle, style: const TextStyle(fontSize: 11, color: Color(0xFF8A9590))),
         ],
       ),
     );
@@ -253,22 +254,18 @@ class AnalyticsScreen extends StatelessWidget {
   Widget _buildActivityBar(String day, double heightFraction, String label) {
     return Column(
       children: [
-        Text(label, style: const TextStyle(fontSize: 10, color: Color(0xFF64748B))),
+        Text(label, style: const TextStyle(fontSize: 10, color: Color(0xFF5B6762))),
         const SizedBox(height: 6),
         Container(
           width: 24,
           height: 120 * heightFraction,
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [Color(0xFF4F46E5), Color(0xFF818CF8)],
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-            ),
+            color: const Color(0xFF0B6B4F),
             borderRadius: BorderRadius.circular(6),
           ),
         ),
         const SizedBox(height: 8),
-        Text(day, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF334155))),
+        Text(day, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF33403B))),
       ],
     );
   }
