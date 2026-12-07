@@ -1487,44 +1487,50 @@ class _HomeScreenState extends State<HomeScreen> {
             children: List.generate(navItems.length, (index) {
               final item = navItems[index];
               final isSelected = _currentIndex == index;
-              return Semantics(
-                button: true,
-                selected: isSelected,
-                label: item.$3,
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(16),
-                  onTap: () => setState(() => _currentIndex = index),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 220),
-                    curve: Curves.easeOutCubic,
-                    height: 48,
-                    constraints: const BoxConstraints(minWidth: 48),
-                    padding: EdgeInsets.symmetric(horizontal: isSelected ? 14 : 0),
-                    decoration: BoxDecoration(
-                      color: isSelected ? AppColors.lime : Colors.transparent,
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          isSelected ? item.$2 : item.$1,
-                          size: isSelected ? 20 : 22,
-                          color: isSelected ? AppColors.ink : const Color(0xFFB7C2BD),
-                        ),
-                        if (isSelected) ...[
-                          const SizedBox(width: 6),
-                          Text(
-                            item.$3,
-                            style: const TextStyle(
-                              color: AppColors.ink,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 13,
+              return Flexible(
+                flex: isSelected ? 2 : 1,
+                child: Semantics(
+                  button: true,
+                  selected: isSelected,
+                  label: item.$3,
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(16),
+                    onTap: () => setState(() => _currentIndex = index),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 220),
+                      curve: Curves.easeOutCubic,
+                      height: 48,
+                      constraints: const BoxConstraints(minWidth: 42),
+                      padding: EdgeInsets.symmetric(horizontal: isSelected ? 10 : 4),
+                      decoration: BoxDecoration(
+                        color: isSelected ? AppColors.lime : Colors.transparent,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              isSelected ? item.$2 : item.$1,
+                              size: isSelected ? 20 : 22,
+                              color: isSelected ? AppColors.ink : const Color(0xFFB7C2BD),
                             ),
-                          ),
-                        ],
-                      ],
+                            if (isSelected) ...[
+                              const SizedBox(width: 5),
+                              Text(
+                                item.$3,
+                                style: const TextStyle(
+                                  color: AppColors.ink,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 13,
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
                     ),
                   ),
                 ),

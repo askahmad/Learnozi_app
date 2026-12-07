@@ -4,6 +4,7 @@ import '../services/auth_service.dart';
 import 'signup_screen.dart';
 import '../utils/app_colors.dart';
 import '../widgets/learnozi_logo.dart';
+import '../widgets/google_logo_icon.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -474,20 +475,15 @@ class _LoginScreenState extends State<LoginScreen> {
             : Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Container(
-                    width: 24,
-                    height: 24,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(color: AppColors.ink, width: 1.5),
-                    ),
-                    child: const Text('G',
-                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.ink)),
-                  ),
+                  const GoogleLogoIcon(size: 20),
                   const SizedBox(width: 10),
-                  const Text('Continue with Google',
-                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.ink)),
+                  const Flexible(
+                    child: Text(
+                      'Continue with Google',
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.ink),
+                    ),
+                  ),
                 ],
               ),
       ),

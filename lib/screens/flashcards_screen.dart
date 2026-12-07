@@ -297,15 +297,19 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
                 'Card ${_currentReviewIndex + 1} of ${cards.length}',
                 style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF5B6762), fontSize: 13),
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFEEF0EC),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Text(
-                  card.category,
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Color(0xFF33403B)),
+              Flexible(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFEEF0EC),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    card.category,
+                    overflow: TextOverflow.ellipsis,
+                    maxLines: 1,
+                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Color(0xFF33403B)),
+                  ),
                 ),
               ),
             ],
@@ -318,7 +322,7 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 300),
               curve: Curves.easeInOut,
-              height: 260,
+              constraints: const BoxConstraints(minHeight: 240),
               padding: const EdgeInsets.all(24),
               decoration: BoxDecoration(
                 color: _isAnswerRevealed ? const Color(0xFFE3F1EA) : Colors.white,
@@ -435,7 +439,10 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
           side: BorderSide(color: color.withValues(alpha: 0.3)),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         ),
-        child: Text(label, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold)),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(label, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold)),
+        ),
       ),
     );
   }

@@ -15,12 +15,11 @@ class GeminiClient {
   static String activeModel = 'gemini-3.5-flash-lite';
   static String? lastApiError;
   static int? lastStatusCode;
+  static DateTime? _geminiCooldownUntil;
 
   static const List<String> _candidateModels = [
     'gemini-3.5-flash-lite',
     'gemini-flash-lite-latest',
-    'gemini-3.5-flash',
-    'gemini-flash-latest',
   ];
 
   static String get cleanApiKey =>
@@ -33,8 +32,12 @@ class GeminiClient {
     double temperature = 0.7,
     int maxOutputTokens = 8192,
     bool jsonMode = false,
-    Duration timeout = const Duration(seconds: 12),
+    Duration timeout = const Duration(seconds: 6),
   }) async {
+    if (_geminiCooldownUntil != null &&
+        DateTime.now().isBefore(_geminiCooldownUntil!)) {
+      return null;
+    }
     final key = cleanApiKey;
     if (key.isEmpty) {
       lastApiError = 'No Gemini API key configured';
@@ -95,16 +98,21 @@ class GeminiClient {
               }
             }
           }
-        } else {
-          lastApiError = 'Model $modelName HTTP ${response.statusCode}';
-          debugPrint('Gemini API ($modelName): HTTP ${response.statusCode}');
-          if (response.statusCode == 404 || response.statusCode == 400) {
-            continue;
+          } else {
+            lastApiError = 'Model $modelName HTTP ${response.statusCode}';
+            debugPrint('Gemini API ($modelName): HTTP ${response.statusCode}');
+            if (response.statusCode == 503 || response.statusCode == 429) {
+              _geminiCooldownUntil = DateTime.now().add(const Duration(minutes: 2));
+              break;
+            }
+            if (response.statusCode == 404 || response.statusCode == 400) {
+              continue;
+            }
           }
-        }
       } catch (e) {
         lastApiError = 'Model $modelName Exception: $e';
         debugPrint('Gemini API Exception ($modelName): $e');
+        _geminiCooldownUntil = DateTime.now().add(const Duration(minutes: 2));
       }
     }
     return null;

@@ -5,6 +5,7 @@ import '../models/user_profile.dart';
 import '../services/auth_service.dart';
 import '../services/user_service.dart';
 import '../utils/validators.dart';
+import '../widgets/google_logo_icon.dart';
 
 class SignupScreen extends StatefulWidget {
   const SignupScreen({super.key});
@@ -1153,31 +1154,18 @@ class _SignupScreenState extends State<SignupScreen> {
             : Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Container(
-                    width: 22,
-                    height: 22,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFEEF0EC),
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: const Text(
-                      'G',
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w900,
-                        color: Color(0xFF4285F4),
-                      ),
-                    ),
-                  ),
+                  const GoogleLogoIcon(size: 20),
                   const SizedBox(width: 10),
-                  const Text(
-                    'Sign up with Google (Gmail)',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      color: Color(0xFF15211C),
-                      letterSpacing: 0.2,
+                  const Flexible(
+                    child: Text(
+                      'Sign up with Google (Gmail)',
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF15211C),
+                        letterSpacing: 0.2,
+                      ),
                     ),
                   ),
                 ],

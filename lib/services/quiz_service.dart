@@ -124,7 +124,7 @@ For short or long questions, set "type" to "short" or "long", omit or provide em
         ],
         temperature: 0.3,
         jsonMode: true,
-        timeout: const Duration(seconds: 28),
+        timeout: const Duration(seconds: 8),
       );
 
       if (rawText != null && rawText.isNotEmpty) {
