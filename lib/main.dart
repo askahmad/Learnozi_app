@@ -97,6 +97,10 @@ class AuthWrapper extends StatelessWidget {
           return const HomeScreen();
         }
 
+        if (authService.isCheckingGoogleAuth || authService.isCompletingProfile) {
+          return const LoginScreen();
+        }
+
         return StreamBuilder<User?>(
           stream: authService.authStateChanges,
           builder: (context, snapshot) {

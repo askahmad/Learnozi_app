@@ -31,6 +31,12 @@ class AuthService extends ChangeNotifier {
   bool _isDemoActive = false;
   bool get isDemoActive => _isDemoActive;
 
+  bool _isCheckingGoogleAuth = false;
+  bool get isCheckingGoogleAuth => _isCheckingGoogleAuth;
+
+  bool _isCompletingProfile = false;
+  bool get isCompletingProfile => _isCompletingProfile;
+
   // Current User stream to listen to login/logout state changes
   Stream<User?> get authStateChanges {
     try {
@@ -242,66 +248,96 @@ class AuthService extends ChangeNotifier {
   }
 
   // 5. Authentic Sign in / Sign up with Google (Multi-platform: Web + Android/iOS)
-  Future<String?> signInWithGoogle() async {
+  Future<String?> signInWithGoogle({bool isSignUp = false}) async {
+    _isCheckingGoogleAuth = true;
+    notifyListeners();
     try {
+      UserCredential userCredential;
+      String? googleDisplayName;
+      String? googleEmail;
+
       // Platform check: Web uses Firebase Auth popup directly (No native plugin needed)
       if (kIsWeb) {
         final GoogleAuthProvider googleProvider = GoogleAuthProvider();
         googleProvider.addScope('email');
         googleProvider.addScope('profile');
-        final UserCredential userCredential = await _auth.signInWithPopup(googleProvider);
-        final user = userCredential.user;
-
-        if (user != null) {
-          _isDemoActive = false;
-          await _hydrateAllUserServices(user);
-          UserService().updateProfile(
-            name: user.displayName ?? 'Student',
-            email: user.email,
-          );
-          notifyListeners();
+        userCredential = await _auth.signInWithPopup(googleProvider);
+      } else if (defaultTargetPlatform == TargetPlatform.windows ||
+          defaultTargetPlatform == TargetPlatform.linux) {
+        // Desktop Platform Check (Windows / Linux): google_sign_in has no native channel implementation
+        return 'Google Sign-In via native account picker is supported on Android, iOS, and Web. On Windows Desktop, please use Email Sign-In or Explore App Demo.';
+      } else {
+        // Mobile (Android / iOS): Uses native Google Play Services Account Picker
+        final GoogleSignInAccount? googleUser = await _googleSignIn.signIn();
+        if (googleUser == null) {
+          // User cancelled the Google sign-in prompt
           return null;
         }
+        googleDisplayName = googleUser.displayName;
+        googleEmail = googleUser.email;
+
+        // Obtain OAuth authentication details from Google
+        final GoogleSignInAuthentication googleAuth =
+            await googleUser.authentication;
+
+        // Create Firebase credential
+        final OAuthCredential credential = GoogleAuthProvider.credential(
+          accessToken: googleAuth.accessToken,
+          idToken: googleAuth.idToken,
+        );
+
+        // Authenticate in Firebase
+        userCredential = await _auth.signInWithCredential(credential);
+      }
+
+      final user = userCredential.user;
+      if (user == null) {
         return 'Unable to retrieve user credentials from Google.';
       }
 
-      // Desktop Platform Check (Windows / Linux): google_sign_in has no native channel implementation
-      if (defaultTargetPlatform == TargetPlatform.windows ||
-          defaultTargetPlatform == TargetPlatform.linux) {
-        return 'Google Sign-In via native account picker is supported on Android, iOS, and Web. On Windows Desktop, please use Email Sign-In or Explore App Demo.';
+      final bool isNewUser =
+          userCredential.additionalUserInfo?.isNewUser ?? false;
+
+      if (!isSignUp && isNewUser) {
+        // Login page: reject unregistered users and clean up the auto-created Firebase user
+        try {
+          await user.delete();
+        } catch (_) {}
+        try {
+          await _googleSignIn.signOut();
+        } catch (_) {}
+        try {
+          await _auth.signOut();
+        } catch (_) {}
+        return 'No registered account found for this Google email. Please sign up first.';
       }
 
-      // Mobile (Android / iOS): Uses native Google Play Services Account Picker
-      final GoogleSignInAccount? googleUser = await _googleSignIn.signIn();
-      if (googleUser == null) {
-        // User cancelled the Google sign-in prompt
-        return null;
+      if (isSignUp && !isNewUser) {
+        // Sign-up page: reject already-registered users
+        try {
+          await _googleSignIn.signOut();
+        } catch (_) {}
+        try {
+          await _auth.signOut();
+        } catch (_) {}
+        return 'This Google account is already registered. Please sign in instead.';
       }
 
-      // 2. Obtain OAuth authentication details from Google
-      final GoogleSignInAuthentication googleAuth = await googleUser.authentication;
-
-      // 3. Create Firebase credential
-      final OAuthCredential credential = GoogleAuthProvider.credential(
-        accessToken: googleAuth.accessToken,
-        idToken: googleAuth.idToken,
-      );
-
-      // 4. Authenticate in Firebase
-      final UserCredential userCredential = await _auth.signInWithCredential(credential);
-      final user = userCredential.user;
-
-      if (user != null) {
+      if (isSignUp && isNewUser) {
+        // Keep user on SignupScreen to collect academic/profile details before entering dashboard
         _isDemoActive = false;
-        await _hydrateAllUserServices(user, fallbackName: googleUser.displayName);
-        UserService().updateProfile(
-          name: user.displayName ?? googleUser.displayName ?? 'Student',
-          email: user.email ?? googleUser.email,
-        );
-        notifyListeners();
+        _isCompletingProfile = true;
         return null;
       }
-      return 'Unable to retrieve user credentials from Google.';
+
+      // Existing user logging in
+      _isDemoActive = false;
+      await _hydrateAllUserServices(user, fallbackName: googleDisplayName);
+      UserService().updateProfile(
+        name: user.displayName ?? googleDisplayName ?? 'Student',
+        email: user.email ?? googleEmail,
+      );
+      return null;
     } on FirebaseAuthException catch (e) {
       switch (e.code) {
         case 'popup-closed-by-user':
@@ -337,7 +373,32 @@ class AuthService extends ChangeNotifier {
         return 'Google Sign-In configuration error: Please check Firebase Console SHA-1 fingerprint.';
       }
       return 'Google Sign-In error: $e';
+    } finally {
+      _isCheckingGoogleAuth = false;
+      notifyListeners();
     }
+  }
+
+  /// Called after the user finishes filling out their academic profile on SignupScreen.
+  Future<void> completeGoogleSignUpProfile() async {
+    _isDemoActive = false;
+    _isCompletingProfile = false;
+    notifyListeners();
+  }
+
+  /// Called if the user cancels/leaves SignupScreen before completing Google registration.
+  Future<void> cancelGoogleSignUp() async {
+    _isCompletingProfile = false;
+    try {
+      await _auth.currentUser?.delete();
+    } catch (_) {}
+    try {
+      await _googleSignIn.signOut();
+    } catch (_) {}
+    try {
+      await _auth.signOut();
+    } catch (_) {}
+    notifyListeners();
   }
 
   // 6. Sign Out

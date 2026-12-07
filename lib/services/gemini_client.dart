@@ -10,12 +10,15 @@ class GeminiClient {
       ? GeminiConfig.apiKey.trim()
       : const String.fromEnvironment('GEMINI_API_KEY', defaultValue: '');
 
-  static String activeModel = 'gemini-3-flash-preview';
+  static final http.Client _httpClient = http.Client();
+
+  static String activeModel = 'gemini-2.5-flash-lite';
   static String? lastApiError;
   static int? lastStatusCode;
 
   static const List<String> _candidateModels = [
-    'gemini-3-flash-preview',
+    'gemini-2.5-flash-lite',
+    'gemini-2.5-flash',
     'gemini-flash-latest',
   ];
 
@@ -29,7 +32,7 @@ class GeminiClient {
     double temperature = 0.7,
     int maxOutputTokens = 8192,
     bool jsonMode = false,
-    Duration timeout = const Duration(seconds: 12),
+    Duration timeout = const Duration(seconds: 8),
   }) async {
     final key = cleanApiKey;
     if (key.isEmpty) {
@@ -67,7 +70,7 @@ class GeminiClient {
       );
 
       try {
-        final response = await http
+        final response = await _httpClient
             .post(
               url,
               headers: {'Content-Type': 'application/json'},
@@ -110,11 +113,11 @@ class GeminiClient {
   static Future<String?> callFreeOpenAi({
     required List<Map<String, String>> messages,
     bool jsonMode = false,
-    Duration timeout = const Duration(seconds: 14),
+    Duration timeout = const Duration(seconds: 8),
   }) async {
     for (final model in const ['openai-fast', 'openai']) {
       try {
-        final response = await http
+        final response = await _httpClient
             .post(
               Uri.parse('https://text.pollinations.ai/'),
               headers: {

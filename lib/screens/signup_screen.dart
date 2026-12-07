@@ -47,9 +47,13 @@ class _SignupScreenState extends State<SignupScreen> {
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
   bool _isLoading = false;
+  bool _isGoogleLinked = false;
 
   @override
   void dispose() {
+    if (_isGoogleLinked && _authService.isCompletingProfile) {
+      _authService.cancelGoogleSignUp();
+    }
     _nameController.dispose();
     _emailController.dispose();
     _phoneController.dispose();
@@ -65,13 +69,15 @@ class _SignupScreenState extends State<SignupScreen> {
 
   Future<void> _handleRegister() async {
     if (!_formKey.currentState!.validate()) return;
-    final strength = PasswordStrength.calculate(_passwordController.text);
-    if (!strength.isStrong) {
-      _showCustomSnackBar(
-        message: 'Password must satisfy all 5 strong password requirements.',
-        isError: true,
-      );
-      return;
+    if (!_isGoogleLinked) {
+      final strength = PasswordStrength.calculate(_passwordController.text);
+      if (!strength.isStrong) {
+        _showCustomSnackBar(
+          message: 'Password must satisfy all 5 strong password requirements.',
+          isError: true,
+        );
+        return;
+      }
     }
     await _executeSignUp();
   }
@@ -138,6 +144,26 @@ class _SignupScreenState extends State<SignupScreen> {
     }
 
     setState(() => _isLoading = true);
+
+    if (_isGoogleLinked) {
+      _userService.setNewProfile(
+        name: _nameController.text.trim(),
+        email: _emailController.text.trim(),
+        phoneNumber: _phoneController.text.trim(),
+        educationType: _educationType,
+        schoolGrade: finalSchoolGrade,
+        schoolCourse: finalSchoolTrack,
+        universityName: finalUniversity,
+        semester: finalSemester,
+        program: finalProgram,
+        role: 'student',
+      );
+      await _authService.completeGoogleSignUpProfile();
+      if (!mounted) return;
+      setState(() => _isLoading = false);
+      Navigator.of(context).popUntil((route) => route.isFirst);
+      return;
+    }
 
     final error = await _authService.signUp(
       name: _nameController.text.trim(),
@@ -493,11 +519,40 @@ class _SignupScreenState extends State<SignupScreen> {
                           ),
                           const SizedBox(height: 16),
 
+                          if (_isGoogleLinked) ...[
+                            Container(
+                              margin: const EdgeInsets.only(bottom: 16),
+                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFE8F5E9),
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(color: const Color(0xFF81C784)),
+                              ),
+                              child: Row(
+                                children: [
+                                  const Icon(Icons.check_circle_rounded, color: Color(0xFF2E7D32), size: 20),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: Text(
+                                      'Google account connected (${_emailController.text}). Complete your academic profile below to finish registration.',
+                                      style: const TextStyle(
+                                        fontSize: 12.5,
+                                        color: Color(0xFF1B5E20),
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+
                           // Email Input
                           _buildFieldLabel('Email Address'),
                           const SizedBox(height: 6),
                           TextFormField(
                             controller: _emailController,
+                            readOnly: _isGoogleLinked,
                             validator: _validateEmail,
                             keyboardType: TextInputType.emailAddress,
                             textInputAction: TextInputAction.next,
@@ -736,8 +791,9 @@ class _SignupScreenState extends State<SignupScreen> {
                           ],
                           const SizedBox(height: 16),
 
-                          // Password Input
-                          _buildFieldLabel('Create Password'),
+                          if (!_isGoogleLinked) ...[
+                            // Password Input
+                            _buildFieldLabel('Create Password'),
                           const SizedBox(height: 6),
                           TextFormField(
                             controller: _passwordController,
@@ -796,6 +852,7 @@ class _SignupScreenState extends State<SignupScreen> {
                               ),
                             ),
                           ),
+                          ],
                           const SizedBox(height: 24),
 
                           // Gradient Sign Up Button
@@ -819,20 +876,20 @@ class _SignupScreenState extends State<SignupScreen> {
                                         color: Colors.white,
                                       ),
                                     )
-                                  : const Row(
+                                  : Row(
                                       mainAxisAlignment: MainAxisAlignment.center,
                                       children: [
                                         Text(
-                                          'Create account',
-                                          style: TextStyle(
+                                          _isGoogleLinked ? 'Complete registration' : 'Create account',
+                                          style: const TextStyle(
                                             fontSize: 16,
                                             fontWeight: FontWeight.w600,
                                             color: Colors.white,
                                             letterSpacing: 0.3,
                                           ),
                                         ),
-                                        SizedBox(width: 8),
-                                        Icon(
+                                        const SizedBox(width: 8),
+                                        const Icon(
                                           Icons.arrow_forward_rounded,
                                           size: 18,
                                           color: Colors.white,
@@ -1133,7 +1190,7 @@ class _SignupScreenState extends State<SignupScreen> {
     if (_isGoogleLoading) return;
     setState(() => _isGoogleLoading = true);
     try {
-      final error = await _authService.signInWithGoogle();
+      final error = await _authService.signInWithGoogle(isSignUp: true);
       if (!mounted) return;
       if (error != null) {
         final isConfigOrPlatformIssue = error.contains('Firebase') ||
@@ -1156,10 +1213,21 @@ class _SignupScreenState extends State<SignupScreen> {
                 )
               : null,
         );
-      } else {
-        if (Navigator.of(context).canPop()) {
-          Navigator.of(context).pop();
-        }
+      } else if (_authService.isCompletingProfile) {
+        final user = _authService.currentUser;
+        setState(() {
+          _isGoogleLinked = true;
+          if (user?.displayName != null && user!.displayName!.isNotEmpty) {
+            _nameController.text = user.displayName!;
+          }
+          if (user?.email != null && user!.email!.isNotEmpty) {
+            _emailController.text = user.email!;
+          }
+        });
+        _showCustomSnackBar(
+          message: 'Google account linked! Please select your status & academic details below.',
+          isError: false,
+        );
       }
     } finally {
       if (mounted) {
