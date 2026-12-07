@@ -12,13 +12,14 @@ class GeminiClient {
 
   static final http.Client _httpClient = http.Client();
 
-  static String activeModel = 'gemini-2.5-flash-lite';
+  static String activeModel = 'gemini-3.5-flash-lite';
   static String? lastApiError;
   static int? lastStatusCode;
 
   static const List<String> _candidateModels = [
-    'gemini-2.5-flash-lite',
-    'gemini-2.5-flash',
+    'gemini-3.5-flash-lite',
+    'gemini-flash-lite-latest',
+    'gemini-3.5-flash',
     'gemini-flash-latest',
   ];
 
@@ -32,7 +33,7 @@ class GeminiClient {
     double temperature = 0.7,
     int maxOutputTokens = 8192,
     bool jsonMode = false,
-    Duration timeout = const Duration(seconds: 8),
+    Duration timeout = const Duration(seconds: 12),
   }) async {
     final key = cleanApiKey;
     if (key.isEmpty) {
@@ -113,7 +114,7 @@ class GeminiClient {
   static Future<String?> callFreeOpenAi({
     required List<Map<String, String>> messages,
     bool jsonMode = false,
-    Duration timeout = const Duration(seconds: 8),
+    Duration timeout = const Duration(seconds: 12),
   }) async {
     for (final model in const ['openai-fast', 'openai']) {
       try {

@@ -13,7 +13,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Create account'), findsOneWidget);
+    expect(find.text('Create an account'), findsOneWidget);
     expect(find.byType(TextFormField), findsNWidgets(2));
   });
 }

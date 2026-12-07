@@ -11,7 +11,6 @@ import '../services/document_service.dart';
 import '../services/quiz_service.dart';
 import '../services/theme_service.dart';
 import '../utils/app_colors.dart';
-import '../utils/localization.dart';
 import 'ai_tutor_screen.dart';
 import 'document_chat_screen.dart';
 import 'quiz_screen.dart';
@@ -79,7 +78,6 @@ class _HomeScreenState extends State<HomeScreen> {
   Color get _cardBorder => _isDark ? AppColors.darkBorder : AppColors.border;
   Color get _textPrimary => _isDark ? AppColors.darkTextPrimary : AppColors.textPrimary;
   Color get _textSecondary => _isDark ? AppColors.darkTextSecondary : AppColors.textSecondary;
-  Color get _surfaceElevated => _isDark ? AppColors.darkSurfaceElevated : AppColors.surfaceElevated;
 
   void _confirmLogout() {
     showDialog(
@@ -470,18 +468,6 @@ class _HomeScreenState extends State<HomeScreen> {
         );
       },
     );
-  }
-
-  String _getGreeting([String lang = 'English']) {
-    final hour = DateTime.now().hour;
-    if (lang == 'Urdu') {
-      if (hour < 12) return 'صبح بخیر';
-      if (hour < 17) return 'دوپہر بخیر';
-      return 'شام بخیر';
-    }
-    if (hour < 12) return 'Good morning';
-    if (hour < 17) return 'Good afternoon';
-    return 'Good evening';
   }
 
   // ===========================================================================
