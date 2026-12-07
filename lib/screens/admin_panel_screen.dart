@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import '../services/community_service.dart';
 import '../services/user_service.dart';
 import '../services/document_service.dart';
+import '../services/quiz_service.dart';
+import '../services/quota_service.dart';
 
 class AdminPanelScreen extends StatefulWidget {
   const AdminPanelScreen({super.key});
@@ -17,8 +19,14 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final user = _userService.profile;
+    final isAdmin = _userService.isAdminAccount;
     final flaggedPosts = _communityService.flaggedPosts;
+    final docs = _docService.documents;
+    final totalBytes = docs.fold<int>(0, (sum, d) => sum + d.byteSize);
+    final storageMb = (totalBytes / (1024 * 1024)).toStringAsFixed(2);
+    final quizAttempts = QuizService().pastAttempts.length;
+    final aiUsedToday =
+        QuotaService.maxDailyAiRequests - QuotaService().remainingAiRequests;
 
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
@@ -39,30 +47,31 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
           ],
         ),
         actions: [
-          // Role switcher toggle for supervisor demo
-          TextButton.icon(
-            onPressed: () {
-              setState(() {
-                _userService.toggleAdminRole();
-              });
-            },
-            icon: Icon(
-              user.isAdmin ? Icons.verified_user_rounded : Icons.person_rounded,
-              size: 16,
-              color: user.isAdmin ? const Color(0xFF10B981) : const Color(0xFFEF4444),
-            ),
-            label: Text(
-              user.isAdmin ? 'Role: ADMIN' : 'Role: STUDENT',
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.bold,
-                color: user.isAdmin ? const Color(0xFF10B981) : const Color(0xFFEF4444),
-              ),
+          // Read-only role badge (role comes from the admin email allowlist)
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: Row(
+              children: [
+                Icon(
+                  isAdmin ? Icons.verified_user_rounded : Icons.person_rounded,
+                  size: 16,
+                  color: isAdmin ? const Color(0xFF10B981) : const Color(0xFFEF4444),
+                ),
+                const SizedBox(width: 4),
+                Text(
+                  isAdmin ? 'Role: ADMIN' : 'Role: STUDENT',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                    color: isAdmin ? const Color(0xFF10B981) : const Color(0xFFEF4444),
+                  ),
+                ),
+              ],
             ),
           ),
         ],
       ),
-      body: !user.isAdmin
+      body: !isAdmin
           ? Center(
               child: Padding(
                 padding: const EdgeInsets.all(24),
@@ -77,23 +86,9 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
                     ),
                     const SizedBox(height: 8),
                     const Text(
-                      'This panel is protected by Admin role policy. For your evaluation demo, tap the button below to switch to Admin mode.',
+                      'This panel is protected by Admin role policy. Only authorised admin accounts can open it.',
                       textAlign: TextAlign.center,
                       style: TextStyle(fontSize: 13, color: Color(0xFF64748B)),
-                    ),
-                    const SizedBox(height: 20),
-                    ElevatedButton.icon(
-                      onPressed: () {
-                        setState(() {
-                          _userService.toggleAdminRole();
-                        });
-                      },
-                      icon: const Icon(Icons.admin_panel_settings_rounded),
-                      label: const Text('Switch to Admin Role for Demo'),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF4F46E5),
-                        foregroundColor: Colors.white,
-                      ),
                     ),
                   ],
                 ),
@@ -109,9 +104,9 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
                     children: [
                       Expanded(
                         child: _buildAdminKpi(
-                          'Total Students',
-                          '148',
-                          '+12 this week',
+                          'Quiz Attempts',
+                          '$quizAttempts',
+                          'Saved quiz history',
                           const Color(0xFF4F46E5),
                           Icons.people_alt_rounded,
                         ),
@@ -119,9 +114,9 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
                       const SizedBox(width: 12),
                       Expanded(
                         child: _buildAdminKpi(
-                          'Total Notes/Docs',
-                          '${_docService.documents.length + 32}',
-                          'Storage: 42 MB',
+                          'Uploaded Docs',
+                          '${docs.length}',
+                          'Storage: $storageMb MB',
                           const Color(0xFF059669),
                           Icons.folder_shared_rounded,
                         ),
@@ -133,9 +128,9 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
                     children: [
                       Expanded(
                         child: _buildAdminKpi(
-                          'AI Calls (Month)',
-                          '1,420',
-                          'Within Free Gemini Quota',
+                          'AI Requests Today',
+                          '$aiUsedToday / ${QuotaService.maxDailyAiRequests}',
+                          'Daily free-tier limit',
                           const Color(0xFF7C3AED),
                           Icons.auto_awesome_rounded,
                         ),

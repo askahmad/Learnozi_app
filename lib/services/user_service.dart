@@ -30,6 +30,16 @@ class UserService extends ChangeNotifier {
 
   UserProfile get profile => _currentProfile;
 
+  /// Only these accounts can open the Admin Panel.
+  /// Add or remove emails here (always lowercase).
+  static const List<String> adminEmails = [
+    'ahmadkha8143@gmail.com',
+    'ahmad@learnozi.pk',
+  ];
+
+  bool get isAdminAccount =>
+      adminEmails.contains(_currentProfile.email.trim().toLowerCase());
+
   Future<void> loadFromStorage({String? fallbackName, String? fallbackEmail}) async {
     final raw = await StorageService().loadJson(_storageKey);
     if (raw is Map) {

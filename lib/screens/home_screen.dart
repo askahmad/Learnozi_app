@@ -21,6 +21,7 @@ import 'pomodoro_timer_screen.dart';
 import 'analytics_screen.dart';
 import 'history_screen.dart';
 import 'badges_screen.dart';
+import 'admin_panel_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -1832,6 +1833,18 @@ class _HomeScreenState extends State<HomeScreen> {
               MaterialPageRoute(builder: (_) => const BadgesScreen()),
             ),
           ),
+          // Admin Panel entry: visible only to allowlisted admin accounts
+          if (_userService.isAdminAccount)
+            _buildMenuTile(
+              icon: Icons.admin_panel_settings_rounded,
+              title: isUrdu ? 'ایڈمن پینل' : 'Admin Panel',
+              subtitle: isUrdu ? 'سسٹم کے اعداد و شمار اور کمیونٹی موڈریشن' : 'System stats & community moderation',
+              color: const Color(0xFF0F766E),
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const AdminPanelScreen()),
+              ),
+            ),
 
 
           const SizedBox(height: 14),
