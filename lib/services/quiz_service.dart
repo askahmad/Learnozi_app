@@ -19,13 +19,30 @@ class QuizService extends ChangeNotifier {
   List<QuizAttempt> get pastAttempts => List.unmodifiable(_pastAttempts);
 
   Future<void> loadFromStorage() async {
-    final raw = await StorageService().loadJson(_storageKey);
-    if (raw is List && raw.isNotEmpty) {
-      _pastAttempts
-        ..clear()
-        ..addAll(raw.map((a) => QuizAttempt.fromJson(Map<String, dynamic>.from(a))));
-      notifyListeners();
+    try {
+      final raw = await StorageService().loadJson(_storageKey);
+      if (raw is List && raw.isNotEmpty) {
+        _pastAttempts
+          ..clear()
+          ..addAll(raw
+              .whereType<Map>()
+              .map((a) => QuizAttempt.fromJson(Map<String, dynamic>.from(a))));
+      } else {
+        _pastAttempts.clear();
+        _initHistory();
+      }
+    } catch (e) {
+      debugPrint('Failed to load quiz attempts: $e');
+      _pastAttempts.clear();
+      _initHistory();
     }
+    notifyListeners();
+  }
+
+  void resetToDefaults() {
+    _pastAttempts.clear();
+    _initHistory();
+    notifyListeners();
   }
 
   void _persist() {
@@ -191,15 +208,18 @@ $schemaExample
         ],
         temperature: 0.3,
         jsonMode: true,
-        timeout: const Duration(seconds: 5),
+        timeout: const Duration(seconds: 20),
       );
 
       if (rawText != null && rawText.isNotEmpty) {
         final parsed = jsonDecode(GeminiClient.stripMarkdownFences(rawText));
-        final questionsJson = parsed['questions'] as List?;
-        if (questionsJson != null && questionsJson.isNotEmpty) {
+        final questionsJson = parsed is Map ? parsed['questions'] : (parsed is List ? parsed : null);
+        if (questionsJson is List && questionsJson.isNotEmpty) {
           final enforced = _enforceQuizType(
-            questionsJson.map((q) => QuizQuestion.fromJson(q)).toList(),
+            questionsJson
+                .whereType<Map>()
+                .map((q) => QuizQuestion.fromJson(Map<String, dynamic>.from(q)))
+                .toList(),
             normalizedType,
           );
           if (enforced.isNotEmpty) {
@@ -273,7 +293,9 @@ $schemaExample
               ))
           .toList();
     }
-    return list;
+    return list
+        .where((q) => !(q.type == QuestionType.mcq && q.options.isEmpty))
+        .toList();
   }
 
   /// Free AI Quiz generator for zero-cost operation across any department
@@ -298,10 +320,13 @@ $schemaExample
     );
 
     if (cleanText != null && cleanText.isNotEmpty) {
-      final parsed = jsonDecode(cleanText);
-      final questionsJson = parsed['questions'] as List?;
-      if (questionsJson != null && questionsJson.isNotEmpty) {
-        return questionsJson.map((q) => QuizQuestion.fromJson(q)).toList();
+      final parsed = jsonDecode(GeminiClient.stripMarkdownFences(cleanText));
+      final questionsJson = parsed is Map ? parsed['questions'] : (parsed is List ? parsed : null);
+      if (questionsJson is List && questionsJson.isNotEmpty) {
+        return questionsJson
+            .whereType<Map>()
+            .map((q) => QuizQuestion.fromJson(Map<String, dynamic>.from(q)))
+            .toList();
       }
     }
     return null;
@@ -344,14 +369,23 @@ Score must be a number between 0.0 and 1.0.
         ],
         temperature: 0.2,
         jsonMode: true,
-        timeout: const Duration(seconds: 5),
+        timeout: const Duration(seconds: 15),
       );
       if (rawText != null && rawText.isNotEmpty) {
         final parsed = jsonDecode(GeminiClient.stripMarkdownFences(rawText));
-        return {
-          'score': (parsed['score'] as num?)?.toDouble().clamp(0.0, 1.0) ?? 0.75,
-          'feedback': parsed['feedback'] ?? 'Answer reviewed.',
-        };
+        if (parsed is Map) {
+          final rawScore = parsed['score'];
+          final parsedScore = rawScore is num
+              ? rawScore.toDouble()
+              : double.tryParse(rawScore?.toString() ?? '');
+          final feedbackStr = parsed['feedback']?.toString().trim();
+          return {
+            'score': (parsedScore ?? 0.75).clamp(0.0, 1.0),
+            'feedback': (feedbackStr != null && feedbackStr.isNotEmpty)
+                ? feedbackStr
+                : 'Answer reviewed.',
+          };
+        }
       }
     } catch (e) {
       debugPrint('Gemini grading error: $e');
@@ -370,11 +404,20 @@ Score must be a number between 0.0 and 1.0.
         jsonMode: true,
       );
       if (freeText != null && freeText.isNotEmpty) {
-        final parsed = jsonDecode(freeText);
-        return {
-          'score': (parsed['score'] as num?)?.toDouble().clamp(0.0, 1.0) ?? 0.75,
-          'feedback': parsed['feedback'] ?? 'Answer reviewed.',
-        };
+        final parsed = jsonDecode(GeminiClient.stripMarkdownFences(freeText));
+        if (parsed is Map) {
+          final rawScore = parsed['score'];
+          final parsedScore = rawScore is num
+              ? rawScore.toDouble()
+              : double.tryParse(rawScore?.toString() ?? '');
+          final feedbackStr = parsed['feedback']?.toString().trim();
+          return {
+            'score': (parsedScore ?? 0.75).clamp(0.0, 1.0),
+            'feedback': (feedbackStr != null && feedbackStr.isNotEmpty)
+                ? feedbackStr
+                : 'Answer reviewed.',
+          };
+        }
       }
     } catch (e) {
       debugPrint('Free AI grading error: $e');
@@ -921,7 +964,47 @@ Score must be a number between 0.0 and 1.0.
       return filtered.take(count).toList();
     }
 
-    // Mixed exam: keep balanced mix of MCQ, Short, and Long
-    return list.take(count).toList();
+    // Mixed exam: keep balanced mix of MCQ, Short, and Long up to requested count
+    final mixed = list.toList();
+    int idx = 1;
+    while (mixed.length < count) {
+      final mod = idx % 3;
+      if (mod == 1) {
+        mixed.add(QuizQuestion(
+          id: 'fb_mix_mcq_$idx',
+          type: QuestionType.mcq,
+          question: 'Practice Question $idx: Which approach is recommended when solving "$topic" problems in $subject?',
+          options: const [
+            'A) Apply definitions systematically and verify boundary constraints',
+            'B) Skip intermediate assumptions',
+            'C) Guess values without formulas',
+            'D) Ignore units and domain rules',
+          ],
+          correctAnswer: 'A) Apply definitions systematically and verify boundary constraints',
+          explanation: 'Systematic derivation and constraint checking ensures full marks.',
+          topicTag: topic,
+        ));
+      } else if (mod == 2) {
+        mixed.add(QuizQuestion(
+          id: 'fb_mix_short_$idx',
+          type: QuestionType.short,
+          question: 'Briefly explain key concept #$idx of "$topic" in $subject.',
+          correctAnswer: '$topic relies on structured theoretical rules and clear analytical steps to solve domain problems accurately.',
+          explanation: 'Checks concise conceptual mastery.',
+          topicTag: topic,
+        ));
+      } else {
+        mixed.add(QuizQuestion(
+          id: 'fb_mix_long_$idx',
+          type: QuestionType.long,
+          question: 'Discuss in detail how "$topic" is applied in $subject (Problem Set #$idx).',
+          correctAnswer: 'A comprehensive answer defines $topic, presents the governing principles or formulas, walks through a worked example, and states practical limitations.',
+          explanation: 'Checks structured descriptive mastery.',
+          topicTag: topic,
+        ));
+      }
+      idx++;
+    }
+    return mixed.take(count).toList();
   }
 }

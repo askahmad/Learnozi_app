@@ -45,18 +45,19 @@ class UploadedDoc {
   };
 
   factory UploadedDoc.fromJson(Map<String, dynamic> json) => UploadedDoc(
-    id: json['id'] ?? '',
-    name: json['name'] ?? '',
-    content: json['content'] ?? '',
+    id: (json['id'] ?? '').toString(),
+    name: (json['name'] ?? '').toString(),
+    content: (json['content'] ?? '').toString(),
     byteSize: (json['byteSize'] as num?)?.toInt() ?? 0,
-    summary: json['summary'] ?? '',
+    summary: (json['summary'] ?? '').toString(),
     keyPoints: (json['keyPoints'] as List?)?.map((e) => e.toString()).toList() ?? [],
     chatHistory: (json['chatHistory'] as List?)
-            ?.map((m) => DocChatMessage.fromJson(Map<String, dynamic>.from(m)))
+            ?.whereType<Map>()
+            .map((m) => DocChatMessage.fromJson(Map<String, dynamic>.from(m)))
             .toList() ??
         [],
-    uploadedAt: DateTime.tryParse(json['uploadedAt'] ?? '') ?? DateTime.now(),
-    isPdf: json['isPdf'] ?? false,
+    uploadedAt: DateTime.tryParse(json['uploadedAt']?.toString() ?? '') ?? DateTime.now(),
+    isPdf: json['isPdf'] == true,
   );
 }
 
@@ -84,10 +85,10 @@ class DocChatMessage {
   };
 
   factory DocChatMessage.fromJson(Map<String, dynamic> json) => DocChatMessage(
-    id: json['id'] ?? '',
-    text: json['text'] ?? '',
-    isUser: json['isUser'] ?? false,
-    timestamp: DateTime.tryParse(json['timestamp'] ?? '') ?? DateTime.now(),
+    id: (json['id'] ?? '').toString(),
+    text: (json['text'] ?? '').toString(),
+    isUser: json['isUser'] == true,
+    timestamp: DateTime.tryParse(json['timestamp']?.toString() ?? '') ?? DateTime.now(),
     charactersUsed: (json['charactersUsed'] as num?)?.toInt() ?? 0,
   );
 }
@@ -104,13 +105,30 @@ class DocumentService extends ChangeNotifier {
   List<UploadedDoc> get documents => List.unmodifiable(_documents);
 
   Future<void> loadFromStorage() async {
-    final raw = await StorageService().loadJson(_storageKey);
-    if (raw is List && raw.isNotEmpty) {
-      _documents
-        ..clear()
-        ..addAll(raw.map((d) => UploadedDoc.fromJson(Map<String, dynamic>.from(d))));
-      notifyListeners();
+    try {
+      final raw = await StorageService().loadJson(_storageKey);
+      if (raw is List && raw.isNotEmpty) {
+        _documents
+          ..clear()
+          ..addAll(raw
+              .whereType<Map>()
+              .map((d) => UploadedDoc.fromJson(Map<String, dynamic>.from(d))));
+      } else {
+        _documents.clear();
+        _initializeSampleDocuments();
+      }
+    } catch (e) {
+      debugPrint('Failed to load documents: $e');
+      _documents.clear();
+      _initializeSampleDocuments();
     }
+    notifyListeners();
+  }
+
+  void resetToDefaults() {
+    _documents.clear();
+    _initializeSampleDocuments();
+    notifyListeners();
   }
 
   void _persist() {
@@ -252,13 +270,19 @@ $excerpt
           ],
           temperature: 0.3,
           jsonMode: true,
-          timeout: const Duration(seconds: 6),
+          timeout: const Duration(seconds: 20),
         );
         if (rawText != null && rawText.isNotEmpty) {
           final parsed = jsonDecode(GeminiClient.stripMarkdownFences(rawText));
-          summary = parsed['summary'] ?? summary;
-          keyPoints = (parsed['key_points'] as List?)?.map((e) => e.toString()).toList() ?? keyPoints;
-          aiSummarized = true;
+          if (parsed is Map) {
+            if (parsed['summary'] is String && (parsed['summary'] as String).trim().isNotEmpty) {
+              summary = (parsed['summary'] as String).trim();
+            }
+            if (parsed['key_points'] is List) {
+              keyPoints = (parsed['key_points'] as List).map((e) => e.toString()).toList();
+            }
+            aiSummarized = true;
+          }
         }
       } catch (e) {
         debugPrint('Gemini summary parsing error: $e');
@@ -284,10 +308,16 @@ $excerpt
             jsonMode: true,
           );
           if (freeText != null && freeText.isNotEmpty) {
-            final parsed = jsonDecode(freeText);
-            summary = parsed['summary'] ?? summary;
-            keyPoints = (parsed['key_points'] as List?)?.map((e) => e.toString()).toList() ?? keyPoints;
-            aiSummarized = true;
+            final parsed = jsonDecode(GeminiClient.stripMarkdownFences(freeText));
+            if (parsed is Map) {
+              if (parsed['summary'] is String && (parsed['summary'] as String).trim().isNotEmpty) {
+                summary = (parsed['summary'] as String).trim();
+              }
+              if (parsed['key_points'] is List) {
+                keyPoints = (parsed['key_points'] as List).map((e) => e.toString()).toList();
+              }
+              aiSummarized = true;
+            }
           }
         } catch (e) {
           debugPrint('Free AI summary error: $e');
@@ -456,8 +486,8 @@ $excerpt
 """
 ''';
 
-    // 1. Try Gemini fast
-    if (GeminiClient.cleanApiKey.isNotEmpty) {
+    // 1. Try Groq / Gemini fast
+    if (GeminiClient.cleanApiKey.isNotEmpty || GeminiClient.groqApiKey.isNotEmpty) {
       try {
         final raw = await GeminiClient.generateContent(
           contents: [
@@ -470,13 +500,14 @@ $excerpt
           ],
           temperature: 0.3,
           jsonMode: true,
-          timeout: const Duration(seconds: 5),
+          timeout: const Duration(seconds: 15),
         );
         if (raw != null && raw.isNotEmpty) {
           final parsed = jsonDecode(GeminiClient.stripMarkdownFences(raw));
-          final list = parsed['flashcards'] as List?;
-          if (list != null && list.isNotEmpty) {
+          final list = parsed is Map ? parsed['flashcards'] : (parsed is List ? parsed : null);
+          if (list is List && list.isNotEmpty) {
             return list
+                .whereType<Map>()
                 .map((item) => {
                       'front': (item['front'] ?? '').toString().trim(),
                       'back': (item['back'] ?? '').toString().trim(),
@@ -504,10 +535,11 @@ $excerpt
           jsonMode: true,
         );
         if (freeRaw != null && freeRaw.isNotEmpty) {
-          final parsed = jsonDecode(freeRaw);
-          final list = parsed['flashcards'] as List?;
-          if (list != null && list.isNotEmpty) {
+          final parsed = jsonDecode(GeminiClient.stripMarkdownFences(freeRaw));
+          final list = parsed is Map ? parsed['flashcards'] : (parsed is List ? parsed : null);
+          if (list is List && list.isNotEmpty) {
             return list
+                .whereType<Map>()
                 .map((item) => {
                       'front': (item['front'] ?? '').toString().trim(),
                       'back': (item['back'] ?? '').toString().trim(),
@@ -580,12 +612,17 @@ $excerpt
 
     final effectiveFormat = _detectQuestionFormat(question, questionFormat);
     final formatInstruction = _buildFormatInstruction(effectiveFormat);
+    final isScannedPdfWithoutBytes =
+        doc.isPdf && doc.base64Pdf == null && doc.content.startsWith('PDF Document (');
+    final baseContextText = isScannedPdfWithoutBytes
+        ? 'Summary:\n${doc.summary}\n\nKey Points:\n${doc.keyPoints.map((p) => '- $p').join('\n')}'
+        : doc.content;
     final relevantExcerpt = effectiveFormat != null
-        ? (doc.content.length > 5000 ? doc.content.substring(0, 5000) : doc.content)
-        : _selectRelevantExcerpt(doc.content, question, maxChars: 6000);
+        ? (baseContextText.length > 5000 ? baseContextText.substring(0, 5000) : baseContextText)
+        : _selectRelevantExcerpt(baseContextText, question, maxChars: 6000);
 
-    // Tier 1: Gemini
-    if (GeminiClient.cleanApiKey.isNotEmpty) {
+    // Tier 0/1: Groq / Gemini
+    if (GeminiClient.cleanApiKey.isNotEmpty || GeminiClient.groqApiKey.isNotEmpty) {
       final List<Map<String, dynamic>> parts = [];
       if (doc.isPdf && doc.base64Pdf != null && doc.content.startsWith('PDF Document (')) {
         parts.add({
@@ -627,7 +664,7 @@ Request: $question
         ],
         temperature: 0.4,
         maxOutputTokens: 1600,
-        timeout: const Duration(seconds: 6),
+        timeout: const Duration(seconds: 20),
       );
       if (answer != null && answer.isNotEmpty) {
         QuotaService().consumeAiRequest();
@@ -667,7 +704,6 @@ Request: $question
       question: question,
       questionFormat: effectiveFormat,
     );
-    QuotaService().consumeAiRequest();
     _appendChatMessage(docIndex, question, answer['text'] as String, answer['charactersUsed'] as int);
     return answer['text'] as String;
   }

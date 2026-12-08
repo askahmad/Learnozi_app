@@ -35,9 +35,10 @@ class Flashcard {
   /// Implements SuperMemo SM-2 Algorithm (FR-06)
   /// q: Recall rating from 0 (Blackout) to 5 (Perfect recall)
   void applySm2Review(int q) {
+    final quality = q.clamp(0, 5);
     lastReviewed = DateTime.now();
 
-    if (q < 3) {
+    if (quality < 3) {
       // Failed recall -> reset interval
       repetitions = 0;
       intervalDays = 1;
@@ -55,7 +56,7 @@ class Flashcard {
 
     // Update Ease Factor (EF)
     // Formula: EF' = EF + (0.1 - (5 - q) * (0.08 + (5 - q) * 0.02))
-    final double efChange = 0.1 - (5 - q) * (0.08 + (5 - q) * 0.02);
+    final double efChange = 0.1 - (5 - quality) * (0.08 + (5 - quality) * 0.02);
     easeFactor = easeFactor + efChange;
     if (easeFactor < 1.3) {
       easeFactor = 1.3; // Minimum floor value
@@ -77,16 +78,16 @@ class Flashcard {
   };
 
   factory Flashcard.fromJson(Map<String, dynamic> json) => Flashcard(
-    id: json['id'] ?? '',
-    frontQuestion: json['frontQuestion'] ?? '',
-    backAnswer: json['backAnswer'] ?? '',
-    category: json['category'] ?? 'General',
+    id: (json['id'] ?? '').toString(),
+    frontQuestion: (json['frontQuestion'] ?? '').toString(),
+    backAnswer: (json['backAnswer'] ?? '').toString(),
+    category: (json['category'] ?? 'General').toString(),
     easeFactor: (json['easeFactor'] as num?)?.toDouble() ?? 2.5,
     intervalDays: (json['intervalDays'] as num?)?.toInt() ?? 1,
     repetitions: (json['repetitions'] as num?)?.toInt() ?? 0,
     nextReviewDate:
-        DateTime.tryParse(json['nextReviewDate'] ?? '') ?? DateTime.now(),
+        DateTime.tryParse(json['nextReviewDate']?.toString() ?? '') ?? DateTime.now(),
     lastReviewed:
-        DateTime.tryParse(json['lastReviewed'] ?? '') ?? DateTime.now(),
+        DateTime.tryParse(json['lastReviewed']?.toString() ?? '') ?? DateTime.now(),
   );
 }

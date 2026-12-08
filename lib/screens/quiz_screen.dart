@@ -192,10 +192,23 @@ class _QuizScreenState extends State<QuizScreen> {
           scorePercent: 0.0,
         ),
       );
+      if (!mounted) return true;
       setState(() => _isQuizActive = false);
       return true;
     }
 
+    return false;
+  }
+
+  bool _isMcqOptionCorrect(String option, String correctAnswer) {
+    final normOpt = option.trim().toLowerCase();
+    final normAns = correctAnswer.trim().toLowerCase();
+    if (normAns.isEmpty) return false;
+    if (normOpt == normAns) return true;
+    final prefix = normAns.split(')').first.trim();
+    if (prefix.isNotEmpty && normAns.contains(')') && normOpt.startsWith('$prefix)')) {
+      return true;
+    }
     return false;
   }
 
@@ -204,9 +217,7 @@ class _QuizScreenState extends State<QuizScreen> {
     final currentQ = _currentQuestions[_currentIndex];
 
     currentQ.studentAnswer = selectedOption;
-    // Check if correct (case-insensitive substring match or exact option check)
-    final isCorrect = selectedOption.trim().toLowerCase() == currentQ.correctAnswer.trim().toLowerCase() ||
-        selectedOption.startsWith(currentQ.correctAnswer.split(')').first);
+    final isCorrect = _isMcqOptionCorrect(selectedOption, currentQ.correctAnswer);
 
     currentQ.score = isCorrect ? 1.0 : 0.0;
     currentQ.aiFeedback = isCorrect ? 'Correct! Well done.' : 'Incorrect. See explanation below.';
@@ -219,27 +230,41 @@ class _QuizScreenState extends State<QuizScreen> {
 
   Future<void> _submitWrittenAnswer() async {
     final studentAns = _writtenAnswerController.text.trim();
-    if (studentAns.isEmpty || _isAnswerSubmitted) return;
+    if (studentAns.isEmpty || _isAnswerSubmitted || _isGradingAnswer) return;
 
     final currentQ = _currentQuestions[_currentIndex];
     currentQ.studentAnswer = studentAns;
 
     setState(() => _isGradingAnswer = true);
 
-    final gradingResult = await _quizService.gradeWrittenAnswer(
-      question: currentQ.question,
-      modelAnswer: currentQ.correctAnswer,
-      studentAnswer: studentAns,
-    );
+    try {
+      final gradingResult = await _quizService.gradeWrittenAnswer(
+        question: currentQ.question,
+        modelAnswer: currentQ.correctAnswer,
+        studentAnswer: studentAns,
+      );
 
-    if (!mounted) return;
+      if (!mounted) return;
 
-    setState(() {
-      currentQ.score = (gradingResult['score'] as double?) ?? 0.7;
-      currentQ.aiFeedback = gradingResult['feedback'] as String?;
-      _isGradingAnswer = false;
-      _isAnswerSubmitted = true;
-    });
+      final rawScore = gradingResult['score'];
+      final parsedScore = rawScore is num
+          ? rawScore.toDouble()
+          : (double.tryParse(rawScore?.toString() ?? '') ?? 0.7);
+      setState(() {
+        currentQ.score = parsedScore.clamp(0.0, 1.0);
+        currentQ.aiFeedback = gradingResult['feedback']?.toString() ?? 'Answer reviewed.';
+        _isGradingAnswer = false;
+        _isAnswerSubmitted = true;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        currentQ.score = 0.7;
+        currentQ.aiFeedback = 'Answer recorded.';
+        _isGradingAnswer = false;
+        _isAnswerSubmitted = true;
+      });
+    }
   }
 
   void _nextQuestion() {
@@ -518,8 +543,7 @@ class _QuizScreenState extends State<QuizScreen> {
                     final opt = entry.value;
                     final optionLetter = String.fromCharCode(65 + index);
                     final isSelected = _selectedMcqOption == opt;
-                    final isCorrect = opt.trim().toLowerCase() == q.correctAnswer.trim().toLowerCase() ||
-                        opt.startsWith(q.correctAnswer.split(')').first);
+                    final isCorrect = _isMcqOptionCorrect(opt, q.correctAnswer);
 
                     Color bgColor = isDark ? AppColors.darkSurface : Colors.white;
                     Color borderColor = isDark ? AppColors.darkBorder : const Color(0xFFE3E6E1);

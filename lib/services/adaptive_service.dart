@@ -14,15 +14,30 @@ class AdaptiveService extends ChangeNotifier {
   List<TopicPerformance> get allTopics => _performances.values.toList();
 
   Future<void> loadFromStorage() async {
-    final raw = await StorageService().loadJson(_storageKey);
-    if (raw is List && raw.isNotEmpty) {
-      _performances.clear();
-      for (final item in raw) {
-        final perf = TopicPerformance.fromJson(Map<String, dynamic>.from(item));
-        _performances['${perf.subject}: ${perf.topic}'] = perf;
+    try {
+      final raw = await StorageService().loadJson(_storageKey);
+      if (raw is List && raw.isNotEmpty) {
+        _performances.clear();
+        for (final item in raw.whereType<Map>()) {
+          final perf = TopicPerformance.fromJson(Map<String, dynamic>.from(item));
+          _performances['${perf.subject}: ${perf.topic}'] = perf;
+        }
+      } else {
+        _performances.clear();
+        _initSamplePerformances();
       }
-      notifyListeners();
+    } catch (e) {
+      debugPrint('Failed to load adaptive performances: $e');
+      _performances.clear();
+      _initSamplePerformances();
     }
+    notifyListeners();
+  }
+
+  void resetToDefaults() {
+    _performances.clear();
+    _initSamplePerformances();
+    notifyListeners();
   }
 
   void _persist() {
@@ -47,7 +62,7 @@ class AdaptiveService extends ChangeNotifier {
       avgTimeSeconds: 52.0,
     );
 
-    _performances['Computer Science: Binary Trees'] = TopicPerformance(
+    _performances['Computer Science: Binary Trees & Traversals'] = TopicPerformance(
       subject: 'Computer Science',
       topic: 'Binary Trees & Traversals',
       attempts: 15,
@@ -58,7 +73,7 @@ class AdaptiveService extends ChangeNotifier {
       avgTimeSeconds: 28.0,
     );
 
-    _performances['Chemistry: Chemical Equilibrium'] = TopicPerformance(
+    _performances['Chemistry: Chemical Equilibrium & Le Chatelier'] = TopicPerformance(
       subject: 'Chemistry',
       topic: 'Chemical Equilibrium & Le Chatelier',
       attempts: 8,
@@ -79,18 +94,19 @@ class AdaptiveService extends ChangeNotifier {
     final key = '$subject: $topic';
     if (_performances.containsKey(key)) {
       final perf = _performances[key]!;
+      final daysSince = DateTime.now().difference(perf.lastAttemptDate).inDays;
       perf.attempts += 1;
       if (isCorrect) perf.correct += 1;
       perf.accuracy = perf.correct / perf.attempts;
       perf.lastAttemptDate = DateTime.now();
       perf.avgTimeSeconds = (perf.avgTimeSeconds + timeTakenSeconds) / 2;
-      
+
       // Update weak flag via ML / Rule Diagnostic
       final mlResult = runWeakTopicDiagnostic(
         attempts: perf.attempts,
         accuracy: perf.accuracy,
         avgTime: perf.avgTimeSeconds,
-        daysSince: 0,
+        daysSince: daysSince,
       );
       perf.isWeak = mlResult['isWeak'] as bool;
     } else {

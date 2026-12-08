@@ -122,7 +122,13 @@ class _HistoryScreenState extends State<HistoryScreen> with SingleTickerProvider
           children: [
             const Icon(Icons.picture_as_pdf_rounded, color: Color(0xFF0B6B4F)),
             const SizedBox(width: 8),
-            Text(title, style: const TextStyle(fontSize: 16)),
+            Expanded(
+              child: Text(
+                title,
+                style: const TextStyle(fontSize: 16),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
           ],
         ),
         content: SingleChildScrollView(
@@ -246,10 +252,14 @@ class _HistoryScreenState extends State<HistoryScreen> with SingleTickerProvider
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text(
-                                q.title,
-                                style: const TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w500, fontSize: 17, color: Color(0xFF0F1A16)),
+                              Expanded(
+                                child: Text(
+                                  q.title,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w500, fontSize: 17, color: Color(0xFF0F1A16)),
+                                ),
                               ),
+                              const SizedBox(width: 8),
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                                 decoration: BoxDecoration(

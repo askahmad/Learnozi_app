@@ -12,6 +12,11 @@ class StorageService {
   StorageService._internal();
 
   SharedPreferences? _prefs;
+  bool _isDemoOverride = false;
+
+  void setDemoMode(bool isDemo) {
+    _isDemoOverride = isDemo;
+  }
 
   Future<void> init() async {
     if (_prefs != null) return;
@@ -22,8 +27,9 @@ class StorageService {
     }
   }
 
-  /// Current storage scope: Firebase UID when signed in, otherwise 'demo'.
+  /// Current storage scope: 'demo' when demo is active or signed out, otherwise Firebase UID.
   String get currentScope {
+    if (_isDemoOverride) return 'demo';
     try {
       final user = FirebaseAuth.instance.currentUser;
       if (user != null) return 'uid_${user.uid}';
@@ -32,6 +38,7 @@ class StorageService {
   }
 
   String? get _activeUid {
+    if (_isDemoOverride) return null;
     try {
       return FirebaseAuth.instance.currentUser?.uid;
     } catch (_) {
@@ -39,8 +46,8 @@ class StorageService {
     }
   }
 
-  String _scopedKey(String key, {bool global = false}) =>
-      global ? 'learnozi_global_$key' : 'learnozi_${currentScope}_$key';
+  String _scopedKey(String key, {bool global = false, String? scope}) =>
+      global ? 'learnozi_global_$key' : 'learnozi_${scope ?? currentScope}_$key';
 
   /// Saves a JSON-encodable map or list locally, and optionally syncs to Firestore.
   Future<void> saveJson(
@@ -49,27 +56,46 @@ class StorageService {
     bool global = false,
     bool syncToCloud = true,
   }) async {
+    final capturedScope = currentScope;
+    final capturedUid = _activeUid;
     try {
       await init();
       final encoded = jsonEncode(value);
-      await _prefs?.setString(_scopedKey(key, global: global), encoded);
+      await _prefs?.setString(
+        _scopedKey(key, global: global, scope: capturedScope),
+        encoded,
+      );
     } catch (e) {
       debugPrint('Local save error ($key): $e');
     }
 
+    if (syncToCloud && global) {
+      try {
+        await FirebaseFirestore.instance
+            .collection('global_app_data')
+            .doc(key)
+            .set({
+          'payload': value,
+          'updatedAt': FieldValue.serverTimestamp(),
+        }).timeout(const Duration(seconds: 3));
+      } catch (e) {
+        debugPrint('Firestore global sync error ($key): $e');
+      }
+      return;
+    }
+
     if (syncToCloud && !global) {
-      final uid = _activeUid;
-      if (uid != null) {
+      if (capturedUid != null) {
         try {
           await FirebaseFirestore.instance
               .collection('users')
-              .doc(uid)
+              .doc(capturedUid)
               .collection('app_data')
               .doc(key)
               .set({
             'payload': value,
             'updatedAt': FieldValue.serverTimestamp(),
-          });
+          }).timeout(const Duration(seconds: 3));
         } catch (e) {
           debugPrint('Firestore sync error ($key): $e');
         }
@@ -77,37 +103,51 @@ class StorageService {
     }
   }
 
-  /// Loads a JSON-decoded value from local cache (or Firestore if local is empty).
+  /// Loads a JSON-decoded value from local cache (or Firestore if available).
   Future<dynamic> loadJson(
     String key, {
     bool global = false,
     bool preferCloud = true,
   }) async {
+    final capturedScope = currentScope;
+    final capturedUid = _activeUid;
     await init();
-    final localRaw = _prefs?.getString(_scopedKey(key, global: global));
+    final scopedKey = _scopedKey(key, global: global, scope: capturedScope);
+    final localRaw = _prefs?.getString(scopedKey);
 
-    if (!global && preferCloud) {
-      final uid = _activeUid;
-      if (uid != null) {
-        try {
-          final snap = await FirebaseFirestore.instance
-              .collection('users')
-              .doc(uid)
-              .collection('app_data')
-              .doc(key)
-              .get()
-              .timeout(const Duration(seconds: 4));
-          if (snap.exists && snap.data()?['payload'] != null) {
-            final payload = snap.data()!['payload'];
-            await _prefs?.setString(
-              _scopedKey(key, global: false),
-              jsonEncode(payload),
-            );
-            return payload;
-          }
-        } catch (e) {
-          debugPrint('Firestore load fallback ($key): $e');
+    if (global && preferCloud) {
+      try {
+        final snap = await FirebaseFirestore.instance
+            .collection('global_app_data')
+            .doc(key)
+            .get()
+            .timeout(const Duration(seconds: 2));
+        if (snap.exists && snap.data()?['payload'] != null) {
+          final payload = snap.data()!['payload'];
+          await _prefs?.setString(scopedKey, jsonEncode(payload));
+          return payload;
         }
+      } catch (e) {
+        debugPrint('Firestore global load fallback ($key): $e');
+      }
+    }
+
+    if (!global && preferCloud && capturedUid != null) {
+      try {
+        final snap = await FirebaseFirestore.instance
+            .collection('users')
+            .doc(capturedUid)
+            .collection('app_data')
+            .doc(key)
+            .get()
+            .timeout(const Duration(seconds: 2));
+        if (snap.exists && snap.data()?['payload'] != null) {
+          final payload = snap.data()!['payload'];
+          await _prefs?.setString(scopedKey, jsonEncode(payload));
+          return payload;
+        }
+      } catch (e) {
+        debugPrint('Firestore load fallback ($key): $e');
       }
     }
 

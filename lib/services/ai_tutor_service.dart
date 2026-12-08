@@ -33,10 +33,10 @@ class ChatMessage {
   };
 
   factory ChatMessage.fromJson(Map<String, dynamic> json) => ChatMessage(
-    id: json['id'] ?? '',
-    text: json['text'] ?? '',
-    isUser: json['isUser'] ?? false,
-    timestamp: DateTime.tryParse(json['timestamp'] ?? '') ?? DateTime.now(),
+    id: (json['id'] ?? '').toString(),
+    text: (json['text'] ?? '').toString(),
+    isUser: json['isUser'] == true,
+    timestamp: DateTime.tryParse(json['timestamp']?.toString() ?? '') ?? DateTime.now(),
     feedback: (json['feedback'] as num?)?.toInt() ?? 0,
   );
 }
@@ -76,21 +76,27 @@ class AiTutorService {
   }
 
   Future<List<ChatMessage>> loadChatHistory({String subject = ''}) async {
-    final key = _storageKeyForSubject(subject);
-    final raw = await StorageService().loadJson(key);
-    if (raw is List) {
-      return raw
-          .map((m) => ChatMessage.fromJson(Map<String, dynamic>.from(m)))
-          .toList();
-    }
-    // Backward compatibility: migrate legacy single-thread history for "All Subjects"
-    if (key == '${_chatStorageKey}_all') {
-      final legacy = await StorageService().loadJson(_chatStorageKey);
-      if (legacy is List) {
-        return legacy
+    try {
+      final key = _storageKeyForSubject(subject);
+      final raw = await StorageService().loadJson(key);
+      if (raw is List) {
+        return raw
+            .whereType<Map>()
             .map((m) => ChatMessage.fromJson(Map<String, dynamic>.from(m)))
             .toList();
       }
+      // Backward compatibility: migrate legacy single-thread history for "All Subjects"
+      if (key == '${_chatStorageKey}_all') {
+        final legacy = await StorageService().loadJson(_chatStorageKey);
+        if (legacy is List) {
+          return legacy
+              .whereType<Map>()
+              .map((m) => ChatMessage.fromJson(Map<String, dynamic>.from(m)))
+              .toList();
+        }
+      }
+    } catch (e) {
+      debugPrint('Failed to load chat history: $e');
     }
     return [];
   }
@@ -159,8 +165,8 @@ class AiTutorService {
         ? recentHistory.sublist(recentHistory.length - 8)
         : recentHistory;
 
-    // 1. Tier 1: Live Google Gemini API (via shared GeminiClient)
-    if (GeminiClient.cleanApiKey.isNotEmpty) {
+    // 1. Tier 0/1: Live Groq / Google Gemini API (via shared GeminiClient)
+    if (GeminiClient.cleanApiKey.isNotEmpty || GeminiClient.groqApiKey.isNotEmpty) {
       try {
         final contents = <Map<String, dynamic>>[];
         for (final msg in historyWindow) {
@@ -185,7 +191,10 @@ class AiTutorService {
           contents: contents,
           systemInstruction: personalizedPrompt,
           temperature: 0.7,
-          maxOutputTokens: 1500,
+          maxOutputTokens: 4096,
+          timeout: imageBase64 != null
+              ? const Duration(seconds: 25)
+              : const Duration(seconds: 18),
         );
         if (liveResult != null && liveResult.trim().isNotEmpty) {
           return liveResult;
@@ -898,6 +907,50 @@ namespace OOPDemo
       final String codeLang = q.contains('python')
           ? 'Python'
           : (q.contains('c++') ? 'C++' : 'C#');
+      final String codeFence = codeLang == 'C++' ? 'cpp' : (codeLang == 'C#' ? 'csharp' : 'python');
+      final String sampleCode = codeLang == 'Python'
+          ? '''def solve_syllabus_problem(data):
+    for item in data:
+        print(f"Processing item: {item}")
+
+if __name__ == "__main__":
+    print("Syllabus Solution: $question")
+    solve_syllabus_problem([10, 20, 30, 40, 50])
+    print("Completed successfully.")'''
+          : codeLang == 'C++'
+              ? '''#include <iostream>
+#include <vector>
+using namespace std;
+
+int main() {
+    cout << "Syllabus Solution: $question" << endl;
+    vector<int> data = {10, 20, 30, 40, 50};
+    for (int item : data) {
+        cout << "Processing item: " << item << endl;
+    }
+    cout << "Completed successfully." << endl;
+    return 0;
+}'''
+              : '''using System;
+
+namespace LearnoziSolution
+{
+    class Program
+    {
+        static void Main(string[] args)
+        {
+            Console.WriteLine("Syllabus Solution: $question");
+
+            int[] data = { 10, 20, 30, 40, 50 };
+            foreach (var item in data)
+            {
+                Console.WriteLine(\$"Processing item: {item}");
+            }
+
+            Console.WriteLine("Completed successfully.");
+        }
+    }
+}''';
       return '''
 🎓 **$codeLang Programming Solution & Algorithm Breakdown**
 (Target Curriculum: $studentLevel | Question: "$question")
@@ -908,28 +961,8 @@ namespace OOPDemo
 3. **Output Formatting:** Present results cleanly with proper labels and error handling.
 
 💻 **Step 2: Complete $codeLang Implementation**
-```${codeLang.toLowerCase()}
-using System;
-
-namespace LearnoziSolution
-{
-    class Program
-    {
-        static void Main(string[] args)
-        {
-            Console.WriteLine("Syllabus Solution: $question");
-
-            // Example implementation
-            int[] data = { 10, 20, 30, 40, 50 };
-            foreach (var item in data)
-            {
-                Console.WriteLine(\$"Processing item: {item}");
-            }
-
-            Console.WriteLine("Completed successfully.");
-        }
-    }
-}
+```$codeFence
+$sampleCode
 ```
 
 🎯 **3-Point Revision Summary for Exam Prep:**

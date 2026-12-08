@@ -44,6 +44,7 @@ class _DocumentChatScreenState extends State<DocumentChatScreen> {
     }
     if (widget.autoOpenNewDialog) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
         _showNewDocDialog();
       });
     }
@@ -136,16 +137,24 @@ class _DocumentChatScreenState extends State<DocumentChatScreen> {
     setState(() => _isProcessing = true);
     _scrollToBottom();
 
-    await _docService.askDocumentChat(
-      docId: _selectedDocId!,
-      question: label,
-      language: _userService.profile.language,
-      questionFormat: format,
-    );
-
-    if (mounted) {
-      setState(() => _isProcessing = false);
-      _scrollToBottom();
+    try {
+      await _docService.askDocumentChat(
+        docId: _selectedDocId!,
+        question: label,
+        language: _userService.profile.language,
+        questionFormat: format,
+      );
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not generate answer: $e')),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isProcessing = false);
+        _scrollToBottom();
+      }
     }
   }
 
@@ -173,15 +182,23 @@ class _DocumentChatScreenState extends State<DocumentChatScreen> {
     setState(() => _isProcessing = true);
     _scrollToBottom();
 
-    await _docService.askDocumentChat(
-      docId: _selectedDocId!,
-      question: query,
-      language: _userService.profile.language,
-    );
-
-    if (mounted) {
-      setState(() => _isProcessing = false);
-      _scrollToBottom();
+    try {
+      await _docService.askDocumentChat(
+        docId: _selectedDocId!,
+        question: query,
+        language: _userService.profile.language,
+      );
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not process query: $e')),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isProcessing = false);
+        _scrollToBottom();
+      }
     }
   }
 
@@ -213,6 +230,7 @@ class _DocumentChatScreenState extends State<DocumentChatScreen> {
               if (file != null) {
                 final bytes = await file.readAsBytes();
                 final size = file.lengthSync() ?? bytes.length;
+                if (!context.mounted) return;
                 setModalState(() {
                   pickedBytes = bytes;
                   pickedFileName = file.name;
@@ -229,11 +247,15 @@ class _DocumentChatScreenState extends State<DocumentChatScreen> {
               }
             } catch (e) {
               debugPrint('File picker error: $e');
-              setModalState(() {
-                modalError = 'Device file picker notice: $e\n(If you just added packages, do a full app rebuild). You can also paste notes or load the sample below!';
-              });
+              if (context.mounted) {
+                setModalState(() {
+                  modalError = 'Device file picker notice: $e\n(If you just added packages, do a full app rebuild). You can also paste notes or load the sample below!';
+                });
+              }
             } finally {
-              setModalState(() => isPickingFile = false);
+              if (context.mounted) {
+                setModalState(() => isPickingFile = false);
+              }
             }
           }
 
@@ -497,6 +519,7 @@ class _DocumentChatScreenState extends State<DocumentChatScreen> {
                                 byteSize: byteSize,
                                 pdfBytes: pickedBytes,
                               );
+                              if (!mounted) return;
                               final doc = res['document'] as UploadedDoc;
                               setState(() {
                                 _selectedDocId = doc.id;
@@ -510,6 +533,7 @@ class _DocumentChatScreenState extends State<DocumentChatScreen> {
                                 ),
                               );
                             } catch (e) {
+                              if (!mounted) return;
                               setState(() => _isUploading = false);
                               messenger.showSnackBar(
                                 SnackBar(
@@ -564,7 +588,10 @@ class _DocumentChatScreenState extends State<DocumentChatScreen> {
           );
         },
       ),
-    );
+    ).whenComplete(() {
+      nameController.dispose();
+      contentController.dispose();
+    });
   }
 
   void _showQuotaDialog() {

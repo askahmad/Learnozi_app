@@ -52,7 +52,7 @@ class _SignupScreenState extends State<SignupScreen> {
 
   @override
   void dispose() {
-    if (_isGoogleLinked && _authService.isCompletingProfile) {
+    if (_authService.isCompletingProfile) {
       _authService.cancelGoogleSignUp();
     }
     _nameController.dispose();
@@ -195,6 +195,7 @@ class _SignupScreenState extends State<SignupScreen> {
                 semester: finalSemester,
                 program: finalProgram,
               );
+              if (!mounted) return;
               Navigator.of(context).popUntil((route) => route.isFirst);
             },
           ),
@@ -220,6 +221,7 @@ class _SignupScreenState extends State<SignupScreen> {
     );
 
     await _showEmailVerificationDialog(_emailController.text.trim());
+    await _authService.completeSignUpProfile();
     if (!mounted) return;
     Navigator.of(context).popUntil((route) => route.isFirst);
   }
@@ -366,7 +368,7 @@ class _SignupScreenState extends State<SignupScreen> {
     if (value == null || value.trim().isEmpty) {
       return 'Please enter your email.';
     }
-    final emailRegex = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
+    final emailRegex = RegExp(r'^[\w.+\-]+@([\w\-]+\.)+[a-zA-Z]{2,}$');
     if (!emailRegex.hasMatch(value.trim())) {
       return 'Please enter a valid email address.';
     }
@@ -1181,6 +1183,9 @@ class _SignupScreenState extends State<SignupScreen> {
       final error = await _authService.signInWithGoogle(isSignUp: true);
       if (!mounted) return;
       if (error != null) {
+        if (_isGoogleLinked) {
+          setState(() => _isGoogleLinked = false);
+        }
         final isConfigOrPlatformIssue = error.contains('Firebase') ||
             error.contains('disabled') ||
             error.contains('Desktop') ||
@@ -1194,6 +1199,7 @@ class _SignupScreenState extends State<SignupScreen> {
                   textColor: Colors.amberAccent,
                   onPressed: () {
                     _authService.loginAsDemoStudent();
+                    if (!mounted) return;
                     if (Navigator.of(context).canPop()) {
                       Navigator.of(context).pop();
                     }

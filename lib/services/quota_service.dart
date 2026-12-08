@@ -27,10 +27,21 @@ class QuotaService extends ChangeNotifier {
     if (raw is Map) {
       _usedAiRequestsToday = (raw['aiRequests'] as num?)?.toInt() ?? 0;
       _usedDocUploadsToday = (raw['docUploads'] as num?)?.toInt() ?? 0;
-      _lastDate = DateTime.tryParse(raw['lastDate'] ?? '') ?? DateTime.now();
-      _checkDailyReset();
-      notifyListeners();
+      _lastDate = DateTime.tryParse(raw['lastDate']?.toString() ?? '') ?? DateTime.now();
+      _checkDailyReset(notify: false);
+    } else {
+      _usedAiRequestsToday = 0;
+      _usedDocUploadsToday = 0;
+      _lastDate = DateTime.now();
     }
+    notifyListeners();
+  }
+
+  void resetInMemory() {
+    _usedAiRequestsToday = 0;
+    _usedDocUploadsToday = 0;
+    _lastDate = DateTime.now();
+    notifyListeners();
   }
 
   Future<void> loadPlanConfig() async {
@@ -85,22 +96,22 @@ class QuotaService extends ChangeNotifier {
   }
 
   int get remainingAiRequests {
-    _checkDailyReset();
+    _checkDailyReset(notify: false);
     return (maxDailyAiRequests - _usedAiRequestsToday).clamp(0, maxDailyAiRequests);
   }
 
   int get remainingDocUploads {
-    _checkDailyReset();
+    _checkDailyReset(notify: false);
     return (maxDailyDocUploads - _usedDocUploadsToday).clamp(0, maxDailyDocUploads);
   }
 
   bool canMakeAiRequest() {
-    _checkDailyReset();
+    _checkDailyReset(notify: false);
     return _usedAiRequestsToday < maxDailyAiRequests;
   }
 
   bool canUploadDocument() {
-    _checkDailyReset();
+    _checkDailyReset(notify: false);
     return _usedDocUploadsToday < maxDailyDocUploads;
   }
 
@@ -122,14 +133,18 @@ class QuotaService extends ChangeNotifier {
     }
   }
 
-  void _checkDailyReset() {
+  void _checkDailyReset({bool notify = true}) {
     final now = DateTime.now();
     if (now.day != _lastDate.day || now.month != _lastDate.month || now.year != _lastDate.year) {
       _usedAiRequestsToday = 0;
       _usedDocUploadsToday = 0;
       _lastDate = now;
       _persist();
-      notifyListeners();
+      if (notify) {
+        notifyListeners();
+      } else {
+        Future.microtask(notifyListeners);
+      }
     }
   }
 

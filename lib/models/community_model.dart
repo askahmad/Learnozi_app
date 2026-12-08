@@ -22,10 +22,10 @@ class CommunityReply {
   };
 
   factory CommunityReply.fromJson(Map<String, dynamic> json) => CommunityReply(
-    id: json['id'] ?? '',
-    authorName: json['authorName'] ?? '',
-    content: json['content'] ?? '',
-    timestamp: DateTime.tryParse(json['timestamp'] ?? '') ?? DateTime.now(),
+    id: (json['id'] ?? '').toString(),
+    authorName: (json['authorName'] ?? '').toString(),
+    content: (json['content'] ?? '').toString(),
+    timestamp: DateTime.tryParse(json['timestamp']?.toString() ?? '') ?? DateTime.now(),
     upvotes: (json['upvotes'] as num?)?.toInt() ?? 0,
   );
 }
@@ -72,19 +72,21 @@ class CommunityPost {
   };
 
   factory CommunityPost.fromJson(Map<String, dynamic> json) => CommunityPost(
-    id: json['id'] ?? '',
-    authorName: json['authorName'] ?? '',
-    title: json['title'] ?? '',
-    content: json['content'] ?? '',
-    subjectTag: json['subjectTag'] ?? 'General',
-    timestamp: DateTime.tryParse(json['timestamp'] ?? '') ?? DateTime.now(),
-    isResolved: json['isResolved'] ?? false,
+    id: (json['id'] ?? '').toString(),
+    authorName: (json['authorName'] ?? '').toString(),
+    title: (json['title'] ?? '').toString(),
+    content: (json['content'] ?? '').toString(),
+    subjectTag: (json['subjectTag'] ?? 'General').toString(),
+    timestamp: DateTime.tryParse(json['timestamp']?.toString() ?? '') ?? DateTime.now(),
+    isResolved: json['isResolved'] == true,
     upvotes: (json['upvotes'] as num?)?.toInt() ?? 0,
     flagsCount: (json['flagsCount'] as num?)?.toInt() ?? 0,
-    isHidden: json['isHidden'] ?? false,
-    replies: (json['replies'] as List?)
-            ?.map((r) => CommunityReply.fromJson(Map<String, dynamic>.from(r)))
-            .toList() ??
-        [],
+    isHidden: json['isHidden'] == true,
+    replies: (json['replies'] is List)
+        ? (json['replies'] as List)
+            .whereType<Map>()
+            .map((r) => CommunityReply.fromJson(Map<String, dynamic>.from(r)))
+            .toList()
+        : [],
   );
 }

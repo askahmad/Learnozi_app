@@ -305,10 +305,11 @@ class _AiTutorScreenState extends State<AiTutorScreen> {
 
   Future<void> _switchSubjectChat(String newSubject) async {
     final normalized = newSubject == 'All Subjects' ? '' : newSubject;
-    if (_selectedSubject == normalized) return;
+    if (_selectedSubject == normalized || _isLoading) return;
 
     // Persist current subject's thread before switching
     await _aiService.saveChatHistory(_messages, subject: _selectedSubject);
+    if (!mounted) return;
 
     setState(() {
       _selectedSubject = normalized;
@@ -403,6 +404,7 @@ class _AiTutorScreenState extends State<AiTutorScreen> {
     }
 
     _textController.clear();
+    final targetSubject = _selectedSubject;
     final priorHistory = List<ChatMessage>.from(_messages);
     final userMsg = ChatMessage(
       id: DateTime.now().millisecondsSinceEpoch.toString(),
@@ -423,7 +425,7 @@ class _AiTutorScreenState extends State<AiTutorScreen> {
         question: query,
         studentLevel: _selectedLevel,
         language: _selectedLanguage,
-        activeSubject: _selectedSubject,
+        activeSubject: targetSubject,
         profile: _userService.profile,
         weakTopics: _adaptiveService.weakTopics,
         conversationHistory: priorHistory,
@@ -440,10 +442,14 @@ class _AiTutorScreenState extends State<AiTutorScreen> {
         timestamp: DateTime.now(),
       );
 
-      setState(() {
-        _messages.add(aiMsg);
-      });
-      _aiService.saveChatHistory(_messages, subject: _selectedSubject);
+      if (_selectedSubject == targetSubject) {
+        setState(() {
+          _messages.add(aiMsg);
+        });
+        _aiService.saveChatHistory(_messages, subject: targetSubject);
+      } else {
+        _aiService.saveChatHistory([...priorHistory, userMsg, aiMsg], subject: targetSubject);
+      }
     } catch (e) {
       if (!mounted) return;
       final errorMsg = ChatMessage(

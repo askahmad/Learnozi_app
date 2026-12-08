@@ -71,7 +71,7 @@ class AppValidators {
     if (value == null || value.trim().isEmpty) {
       return 'Email enter karna zaroori hai';
     }
-    final emailRegex = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
+    final emailRegex = RegExp(r'^[\w.+\-]+@([\w\-]+\.)+[a-zA-Z]{2,}$');
     if (!emailRegex.hasMatch(value.trim())) {
       return 'Durust email format enter karein (e.g. user@example.com)';
     }

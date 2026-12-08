@@ -21,17 +21,40 @@ class FlashcardService extends ChangeNotifier {
   int get totalReviewsCompleted => _totalReviewsCompleted;
 
   Future<void> loadFromStorage() async {
-    final raw = await StorageService().loadJson(_storageKey);
-    if (raw is Map) {
-      final list = raw['cards'] as List?;
-      if (list != null) {
-        _cards
-          ..clear()
-          ..addAll(list.map((c) => Flashcard.fromJson(Map<String, dynamic>.from(c))));
+    try {
+      final raw = await StorageService().loadJson(_storageKey);
+      if (raw is Map) {
+        final list = raw['cards'];
+        if (list is List) {
+          _cards
+            ..clear()
+            ..addAll(list
+                .whereType<Map>()
+                .map((c) => Flashcard.fromJson(Map<String, dynamic>.from(c))));
+        } else {
+          _cards.clear();
+          _initSampleCards();
+        }
+        _totalReviewsCompleted = (raw['totalReviews'] as num?)?.toInt() ?? 8;
+      } else {
+        _cards.clear();
+        _initSampleCards();
+        _totalReviewsCompleted = 8;
       }
-      _totalReviewsCompleted = (raw['totalReviews'] as num?)?.toInt() ?? _totalReviewsCompleted;
-      notifyListeners();
+    } catch (e) {
+      debugPrint('Failed to load flashcards: $e');
+      _cards.clear();
+      _initSampleCards();
+      _totalReviewsCompleted = 8;
     }
+    notifyListeners();
+  }
+
+  void resetToDefaults() {
+    _cards.clear();
+    _initSampleCards();
+    _totalReviewsCompleted = 8;
+    notifyListeners();
   }
 
   void _persist() {

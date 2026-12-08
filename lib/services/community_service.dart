@@ -13,12 +13,18 @@ class CommunityService extends ChangeNotifier {
   final List<CommunityPost> _posts = [];
 
   Future<void> loadFromStorage() async {
-    final raw = await StorageService().loadJson(_storageKey, global: true);
-    if (raw is List && raw.isNotEmpty) {
-      _posts
-        ..clear()
-        ..addAll(raw.map((p) => CommunityPost.fromJson(Map<String, dynamic>.from(p))));
-      notifyListeners();
+    try {
+      final raw = await StorageService().loadJson(_storageKey, global: true);
+      if (raw is List && raw.isNotEmpty) {
+        _posts
+          ..clear()
+          ..addAll(raw
+              .whereType<Map>()
+              .map((p) => CommunityPost.fromJson(Map<String, dynamic>.from(p))));
+        notifyListeners();
+      }
+    } catch (e) {
+      debugPrint('Failed to load community posts: $e');
     }
   }
 
@@ -118,8 +124,9 @@ class CommunityService extends ChangeNotifier {
   }
 
   void addReply(String postId, String authorName, String content) {
-    final post = _posts.firstWhere((p) => p.id == postId);
-    post.replies.add(
+    final idx = _posts.indexWhere((p) => p.id == postId);
+    if (idx == -1) return;
+    _posts[idx].replies.add(
       CommunityReply(
         id: 'rep_${DateTime.now().millisecondsSinceEpoch}',
         authorName: authorName,
@@ -132,37 +139,42 @@ class CommunityService extends ChangeNotifier {
   }
 
   void toggleResolved(String postId) {
-    final post = _posts.firstWhere((p) => p.id == postId);
-    post.isResolved = !post.isResolved;
+    final idx = _posts.indexWhere((p) => p.id == postId);
+    if (idx == -1) return;
+    _posts[idx].isResolved = !_posts[idx].isResolved;
     _persist();
     notifyListeners();
   }
 
   void flagPost(String postId) {
-    final post = _posts.firstWhere((p) => p.id == postId);
-    post.flagsCount += 1;
+    final idx = _posts.indexWhere((p) => p.id == postId);
+    if (idx == -1) return;
+    _posts[idx].flagsCount += 1;
     _persist();
     notifyListeners();
   }
 
   void upvotePost(String postId) {
-    final post = _posts.firstWhere((p) => p.id == postId);
-    post.upvotes += 1;
+    final idx = _posts.indexWhere((p) => p.id == postId);
+    if (idx == -1) return;
+    _posts[idx].upvotes += 1;
     _persist();
     notifyListeners();
   }
 
   // --- Admin Moderation Actions (FR-11) ---
   void adminHidePost(String postId) {
-    final post = _posts.firstWhere((p) => p.id == postId);
-    post.isHidden = true;
+    final idx = _posts.indexWhere((p) => p.id == postId);
+    if (idx == -1) return;
+    _posts[idx].isHidden = true;
     _persist();
     notifyListeners();
   }
 
   void adminDismissFlags(String postId) {
-    final post = _posts.firstWhere((p) => p.id == postId);
-    post.flagsCount = 0;
+    final idx = _posts.indexWhere((p) => p.id == postId);
+    if (idx == -1) return;
+    _posts[idx].flagsCount = 0;
     _persist();
     notifyListeners();
   }

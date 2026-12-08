@@ -19,7 +19,7 @@ class GeminiClient {
 
   static final http.Client _httpClient = http.Client();
 
-  static String activeModel = 'gemini-3.5-flash-lite';
+  static String activeModel = 'gemini-2.5-flash';
   static String? lastApiError;
   static int? lastStatusCode;
   static DateTime? _geminiCooldownUntil;
@@ -33,13 +33,13 @@ class GeminiClient {
     return msg.contains('socketexception') ||
         msg.contains('failed host lookup') ||
         msg.contains('network is unreachable') ||
-        msg.contains('connection refused') ||
-        msg.contains('xmlhttprequest error') ||
-        msg.contains('clientexception');
+        msg.contains('connection refused');
   }
 
   static const List<String> _candidateModels = [
-    'gemini-3.5-flash-lite',
+    'gemini-2.5-flash',
+    'gemini-2.5-flash-lite',
+    'gemini-2.0-flash',
   ];
 
   static String get cleanApiKey =>
@@ -52,7 +52,7 @@ class GeminiClient {
     double temperature = 0.7,
     int maxOutputTokens = 8192,
     bool jsonMode = false,
-    Duration timeout = const Duration(seconds: 5),
+    Duration timeout = const Duration(seconds: 20),
   }) async {
     if (_isNetworkInOfflineCooldown) {
       return null;
@@ -134,37 +134,44 @@ class GeminiClient {
 
         if (response.statusCode == 200) {
           final data = jsonDecode(response.body);
-          final candidates = data['candidates'] as List?;
-          if (candidates != null && candidates.isNotEmpty) {
-            final parts = candidates[0]['content']?['parts'] as List?;
-            if (parts != null && parts.isNotEmpty) {
-              final text = parts[0]['text'] as String?;
-              if (text != null && text.trim().isNotEmpty) {
-                lastApiError = null;
-                activeModel = modelName;
-                return text.trim();
+          if (data is Map) {
+            final candidates = data['candidates'];
+            if (candidates is List && candidates.isNotEmpty && candidates[0] is Map) {
+              final content = candidates[0]['content'];
+              final parts = content is Map ? content['parts'] : null;
+              if (parts is List && parts.isNotEmpty && parts[0] is Map) {
+                final text = parts[0]['text'];
+                if (text is String && text.trim().isNotEmpty) {
+                  lastApiError = null;
+                  activeModel = modelName;
+                  return text.trim();
+                }
               }
             }
           }
-          } else {
-            lastApiError = 'Model $modelName HTTP ${response.statusCode}';
-            debugPrint('Gemini API ($modelName): HTTP ${response.statusCode}');
-            if (response.statusCode == 503 || response.statusCode == 429) {
-              _geminiCooldownUntil = DateTime.now().add(const Duration(minutes: 2));
-              break;
-            }
-            if (response.statusCode == 404 || response.statusCode == 400) {
-              continue;
-            }
+          lastApiError = 'Model $modelName returned empty or invalid response';
+        } else {
+          lastApiError = 'Model $modelName HTTP ${response.statusCode}';
+          debugPrint('Gemini API ($modelName): HTTP ${response.statusCode}');
+          if (response.statusCode == 503 || response.statusCode == 429) {
+            _geminiCooldownUntil = DateTime.now().add(const Duration(seconds: 45));
+            break;
           }
+          if (response.statusCode == 401 || response.statusCode == 403) {
+            _geminiCooldownUntil = DateTime.now().add(const Duration(minutes: 2));
+            break;
+          }
+          if (response.statusCode == 404 || response.statusCode == 400) {
+            continue;
+          }
+        }
       } catch (e) {
         lastApiError = 'Model $modelName Exception: $e';
         debugPrint('Gemini API Exception ($modelName): $e');
         if (_looksLikeOfflineError(e)) {
-          _networkOfflineUntil = DateTime.now().add(const Duration(seconds: 30));
+          _networkOfflineUntil = DateTime.now().add(const Duration(seconds: 10));
           return null;
         }
-        _geminiCooldownUntil = DateTime.now().add(const Duration(minutes: 2));
       }
     }
     return null;
@@ -206,7 +213,7 @@ class GeminiClient {
     double temperature = 0.7,
     int maxTokens = 2048,
     bool jsonMode = false,
-    Duration timeout = const Duration(seconds: 8),
+    Duration timeout = const Duration(seconds: 15),
   }) async {
     if (_isNetworkInOfflineCooldown || groqApiKey.isEmpty) {
       return null;
@@ -218,7 +225,7 @@ class GeminiClient {
           'model': model,
           'messages': messages,
           'temperature': temperature.clamp(0.0, 1.5),
-          'max_tokens': maxTokens.clamp(128, 4096),
+          'max_tokens': maxTokens.clamp(128, 8192),
           if (jsonMode) 'response_format': {'type': 'json_object'},
         };
 
@@ -237,15 +244,19 @@ class GeminiClient {
 
         if (response.statusCode == 200) {
           final data = jsonDecode(response.body);
-          final choices = data['choices'] as List?;
-          if (choices != null && choices.isNotEmpty) {
-            var text = (choices[0]['message']?['content'] ?? '').toString().trim();
-            if (text.isNotEmpty) {
-              if (jsonMode) {
-                text = stripMarkdownFences(text);
+          if (data is Map) {
+            final choices = data['choices'];
+            if (choices is List && choices.isNotEmpty && choices[0] is Map) {
+              final message = choices[0]['message'];
+              final content = message is Map ? message['content'] : null;
+              var text = (content ?? '').toString().trim();
+              if (text.isNotEmpty) {
+                if (jsonMode) {
+                  text = stripMarkdownFences(text);
+                }
+                lastApiError = null;
+                return text;
               }
-              lastApiError = null;
-              return text;
             }
           }
         } else {
@@ -256,7 +267,7 @@ class GeminiClient {
         lastApiError = 'Groq ($model) Exception: $e';
         debugPrint('Groq API Exception ($model): $e');
         if (_looksLikeOfflineError(e)) {
-          _networkOfflineUntil = DateTime.now().add(const Duration(seconds: 30));
+          _networkOfflineUntil = DateTime.now().add(const Duration(seconds: 10));
           return null;
         }
       }
@@ -268,7 +279,7 @@ class GeminiClient {
   static Future<String?> callFreeOpenAi({
     required List<Map<String, String>> messages,
     bool jsonMode = false,
-    Duration timeout = const Duration(seconds: 6),
+    Duration timeout = const Duration(seconds: 15),
   }) async {
     if (_isNetworkInOfflineCooldown) {
       return null;
@@ -288,7 +299,6 @@ class GeminiClient {
                 'messages': messages,
                 'model': model,
                 'jsonMode': jsonMode,
-                if (model == 'openai') 'seed': 42,
               }),
             )
             .timeout(timeout);
@@ -298,6 +308,11 @@ class GeminiClient {
           if (_isValidFreeResponse(text)) {
             if (jsonMode) {
               text = stripMarkdownFences(text);
+              try {
+                jsonDecode(text);
+              } catch (_) {
+                continue;
+              }
             }
             return text;
           }
@@ -305,7 +320,7 @@ class GeminiClient {
       } catch (e) {
         debugPrint('Free AI ($model) failed: $e');
         if (_looksLikeOfflineError(e)) {
-          _networkOfflineUntil = DateTime.now().add(const Duration(seconds: 30));
+          _networkOfflineUntil = DateTime.now().add(const Duration(seconds: 10));
         }
       }
     }
@@ -317,16 +332,33 @@ class GeminiClient {
         !text.contains('<!DOCTYPE html>') &&
         !text.startsWith('Error:') &&
         !text.contains('FREE_LIMIT') &&
-        !text.startsWith('{"status":400') &&
-        !text.startsWith('{"status":402') &&
-        !text.startsWith('{"status":404');
+        !text.startsWith('{"status":') &&
+        !text.startsWith('{"error":');
   }
 
   static String stripMarkdownFences(String raw) {
     var clean = raw.trim();
-    if (clean.startsWith('```json')) clean = clean.substring(7);
-    if (clean.startsWith('```')) clean = clean.substring(3);
-    if (clean.endsWith('```')) clean = clean.substring(0, clean.length - 3);
-    return clean.trim();
+    final fenceMatch = RegExp(r'^```(?:json)?\s*([\s\S]*?)\s*```$', caseSensitive: false).firstMatch(clean);
+    if (fenceMatch != null) {
+      return (fenceMatch.group(1) ?? '').trim();
+    }
+    if (clean.toLowerCase().startsWith('```json')) {
+      clean = clean.substring(7);
+    } else if (clean.startsWith('```')) {
+      clean = clean.substring(3);
+    }
+    if (clean.endsWith('```')) {
+      clean = clean.substring(0, clean.length - 3);
+    }
+    clean = clean.trim();
+    // If surrounded by prose, extract the outermost JSON object or array
+    if (!clean.startsWith('{') && !clean.startsWith('[')) {
+      final firstBrace = clean.indexOf('{');
+      final lastBrace = clean.lastIndexOf('}');
+      if (firstBrace != -1 && lastBrace > firstBrace) {
+        return clean.substring(firstBrace, lastBrace + 1).trim();
+      }
+    }
+    return clean;
   }
 }

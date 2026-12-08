@@ -44,22 +44,27 @@ class QuizQuestion {
 
   factory QuizQuestion.fromJson(Map<String, dynamic> json) {
     QuestionType parseType(String? val) {
-      if (val == 'short') return QuestionType.short;
-      if (val == 'long') return QuestionType.long;
+      final normalized = val?.toLowerCase().trim();
+      if (normalized == 'short') return QuestionType.short;
+      if (normalized == 'long') return QuestionType.long;
       return QuestionType.mcq;
     }
 
     return QuizQuestion(
-      id: json['id'] ?? DateTime.now().millisecondsSinceEpoch.toString(),
-      type: parseType(json['type']),
-      question: json['question'] ?? '',
-      options: (json['options'] as List?)?.map((e) => e.toString()).toList() ?? [],
-      correctAnswer: json['answer'] ?? json['correctAnswer'] ?? '',
-      explanation: json['explanation'] ?? '',
-      topicTag: json['topic_tag'] ?? json['topicTag'] ?? 'General',
-      studentAnswer: json['studentAnswer'],
-      score: (json['score'] as num?)?.toDouble() ?? 0.0,
-      aiFeedback: json['aiFeedback'] ?? json['feedback'],
+      id: (json['id'] ?? DateTime.now().millisecondsSinceEpoch).toString(),
+      type: parseType(json['type']?.toString()),
+      question: (json['question'] ?? '').toString(),
+      options: (json['options'] is List)
+          ? (json['options'] as List).map((e) => e.toString()).toList()
+          : const [],
+      correctAnswer: (json['answer'] ?? json['correctAnswer'] ?? '').toString(),
+      explanation: (json['explanation'] ?? '').toString(),
+      topicTag: (json['topic_tag'] ?? json['topicTag'] ?? 'General').toString(),
+      studentAnswer: json['studentAnswer']?.toString(),
+      score: (json['score'] as num?)?.toDouble() ??
+          double.tryParse(json['score']?.toString() ?? '') ??
+          0.0,
+      aiFeedback: (json['aiFeedback'] ?? json['feedback'])?.toString(),
     );
   }
 }
@@ -100,16 +105,18 @@ class QuizAttempt {
   };
 
   factory QuizAttempt.fromJson(Map<String, dynamic> json) => QuizAttempt(
-    id: json['id'] ?? '',
-    title: json['title'] ?? '',
-    subject: json['subject'] ?? '',
-    topic: json['topic'] ?? '',
-    questions: (json['questions'] as List?)
-            ?.map((q) => QuizQuestion.fromJson(Map<String, dynamic>.from(q)))
-            .toList() ??
-        [],
-    timestamp: DateTime.tryParse(json['timestamp'] ?? '') ?? DateTime.now(),
-    isTerminated: json['isTerminated'] ?? false,
+    id: (json['id'] ?? '').toString(),
+    title: (json['title'] ?? '').toString(),
+    subject: (json['subject'] ?? '').toString(),
+    topic: (json['topic'] ?? '').toString(),
+    questions: (json['questions'] is List)
+        ? (json['questions'] as List)
+            .whereType<Map>()
+            .map((q) => QuizQuestion.fromJson(Map<String, dynamic>.from(q)))
+            .toList()
+        : const [],
+    timestamp: DateTime.tryParse(json['timestamp']?.toString() ?? '') ?? DateTime.now(),
+    isTerminated: json['isTerminated'] == true,
     scorePercent: (json['scorePercent'] as num?)?.toDouble() ?? 0.0,
   );
 }
@@ -150,14 +157,14 @@ class TopicPerformance {
 
   factory TopicPerformance.fromJson(Map<String, dynamic> json) =>
       TopicPerformance(
-        subject: json['subject'] ?? '',
-        topic: json['topic'] ?? '',
+        subject: (json['subject'] ?? '').toString(),
+        topic: (json['topic'] ?? '').toString(),
         attempts: (json['attempts'] as num?)?.toInt() ?? 0,
         correct: (json['correct'] as num?)?.toInt() ?? 0,
         accuracy: (json['accuracy'] as num?)?.toDouble() ?? 0.0,
         lastAttemptDate:
-            DateTime.tryParse(json['lastAttemptDate'] ?? '') ?? DateTime.now(),
-        isWeak: json['isWeak'] ?? false,
+            DateTime.tryParse(json['lastAttemptDate']?.toString() ?? '') ?? DateTime.now(),
+        isWeak: json['isWeak'] == true,
         avgTimeSeconds: (json['avgTimeSeconds'] as num?)?.toDouble() ?? 45.0,
       );
 }

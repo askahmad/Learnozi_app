@@ -180,17 +180,32 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
           );
         },
       ),
-    );
+    ).whenComplete(() {
+      frontController.dispose();
+      backController.dispose();
+      customCategoryController.dispose();
+    });
   }
 
   void _handleRateRecall(Flashcard card, int rating) {
+    final prevLength = _filteredCards.length;
     setState(() {
       _flashcardService.reviewCard(card, rating);
       _isAnswerRevealed = false;
-      if (_currentReviewIndex < _filteredCards.length - 1) {
-        _currentReviewIndex++;
-      } else {
+      final remaining = _filteredCards;
+      if (remaining.isEmpty) {
         _currentReviewIndex = 0;
+      } else if (remaining.length < prevLength) {
+        // Card moved out of Due Today filter: keep index at the shifted next card
+        if (_currentReviewIndex >= remaining.length) {
+          _currentReviewIndex = 0;
+        }
+      } else {
+        if (_currentReviewIndex < remaining.length - 1) {
+          _currentReviewIndex++;
+        } else {
+          _currentReviewIndex = 0;
+        }
       }
     });
 

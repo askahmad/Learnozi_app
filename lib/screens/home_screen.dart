@@ -432,7 +432,15 @@ class _HomeScreenState extends State<HomeScreen> {
           );
         },
       ),
-    );
+    ).whenComplete(() {
+      nameController.dispose();
+      phoneController.dispose();
+      customUniController.dispose();
+      customProgController.dispose();
+      customSemController.dispose();
+      customSchoolGradeController.dispose();
+      customSchoolTrackController.dispose();
+    });
   }
 
   @override

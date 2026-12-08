@@ -9,6 +9,7 @@ import 'document_service.dart';
 import 'flashcard_service.dart';
 import 'quiz_service.dart';
 import 'quota_service.dart';
+import 'storage_service.dart';
 import 'study_planner_service.dart';
 import 'user_service.dart';
 
@@ -18,14 +19,7 @@ class AuthService extends ChangeNotifier {
   AuthService._internal();
 
   FirebaseAuth? _customAuth;
-  FirebaseAuth get _auth {
-    try {
-      return _customAuth ?? FirebaseAuth.instance;
-    } catch (_) {
-      // Gracefully handles unit testing environments where Firebase is not initialized
-      return _customAuth ?? FirebaseAuth.instance;
-    }
-  }
+  FirebaseAuth get _auth => _customAuth ?? FirebaseAuth.instance;
 
   GoogleSignIn? _customGoogleSignIn;
   GoogleSignIn get _googleSignIn => _customGoogleSignIn ?? GoogleSignIn();
@@ -39,10 +33,13 @@ class AuthService extends ChangeNotifier {
   bool _isCompletingProfile = false;
   bool get isCompletingProfile => _isCompletingProfile;
 
-  // Current User stream to listen to login/logout state changes
+  String? _hydratedUid;
+  Stream<User?>? _authStateStream;
+
+  // Current User stream to listen to login/logout state changes (cached so StreamBuilder stays subscribed)
   Stream<User?> get authStateChanges {
     try {
-      return _auth.authStateChanges();
+      return _authStateStream ??= _auth.authStateChanges();
     } catch (_) {
       return const Stream.empty();
     }
@@ -71,10 +68,18 @@ class AuthService extends ChangeNotifier {
       }
     } catch (_) {}
     try {
+      final prof = UserService().profile;
       await FirebaseFirestore.instance
           .collection(_registeredEmailsKey)
           .doc(normalized)
-          .set({'email': normalized, 'registeredAt': DateTime.now().toIso8601String()});
+          .set({
+        'email': normalized,
+        if (prof.name.isNotEmpty && prof.email.trim().toLowerCase() == normalized)
+          'name': prof.name,
+        if (prof.email.trim().toLowerCase() == normalized)
+          'education': prof.academicLevelString,
+        'registeredAt': DateTime.now().toIso8601String(),
+      }, SetOptions(merge: true)).timeout(const Duration(seconds: 3));
     } catch (_) {}
   }
 
@@ -103,29 +108,31 @@ class AuthService extends ChangeNotifier {
     required String email,
     required String password,
   }) async {
+    _isCompletingProfile = true;
+    StorageService().setDemoMode(false);
     try {
       final UserCredential credential = await _auth
           .createUserWithEmailAndPassword(
             email: email.trim(),
             password: password.trim(),
-          );
+          )
+          .timeout(const Duration(seconds: 12));
 
-      // Save user's display name and send official Firebase verification link
-      if (credential.user != null) {
-        await credential.user!.updateDisplayName(name.trim());
+      // Save display name & trigger verification email without blocking UI
+      final user = credential.user;
+      if (user != null) {
         try {
-          await credential.user!.sendEmailVerification();
-        } catch (e) {
+          await user.updateDisplayName(name.trim()).timeout(const Duration(seconds: 4));
+        } catch (_) {}
+        user.sendEmailVerification().catchError((e) {
           debugPrint('Verification email send error: $e');
-        }
-        await credential.user!.reload();
+        });
       }
 
-      await _markEmailRegistered(email);
       _isDemoActive = false;
-      notifyListeners();
       return null; // Success (no error)
     } on FirebaseAuthException catch (e) {
+      _isCompletingProfile = false;
       switch (e.code) {
         case 'email-already-in-use':
           return 'This email is already registered. Please sign in instead.';
@@ -139,16 +146,25 @@ class AuthService extends ChangeNotifier {
           return e.message ?? 'Registration failed. Please try again.';
       }
     } catch (e) {
+      _isCompletingProfile = false;
+      if (e.toString().contains('TimeoutException')) {
+        return 'Network error: Connection timed out. Please check your internet.';
+      }
       return 'An unexpected error occurred during registration.';
     }
   }
 
-  Future<void> _hydrateAllUserServices(User? user, {String? fallbackName}) async {
+  void _resetNonUserServicesToDefaults() {
+    QuotaService().resetInMemory();
+    AdaptiveService().resetToDefaults();
+    FlashcardService().resetToDefaults();
+    StudyPlannerService().resetToDefaults();
+    QuizService().resetToDefaults();
+    DocumentService().resetToDefaults();
+  }
+
+  Future<void> _hydrateNonUserServices() async {
     await Future.wait([
-      UserService().loadFromStorage(
-        fallbackName: user?.displayName ?? fallbackName,
-        fallbackEmail: user?.email,
-      ),
       QuotaService().loadFromStorage(),
       AdaptiveService().loadFromStorage(),
       FlashcardService().loadFromStorage(),
@@ -156,6 +172,25 @@ class AuthService extends ChangeNotifier {
       QuizService().loadFromStorage(),
       DocumentService().loadFromStorage(),
     ]);
+  }
+
+  Future<void> _hydrateAllUserServices(User? user, {String? fallbackName}) async {
+    _hydratedUid = user?.uid;
+    await Future.wait([
+      UserService().loadFromStorage(
+        fallbackName: user?.displayName ?? fallbackName,
+        fallbackEmail: user?.email,
+      ),
+      _hydrateNonUserServices(),
+    ]);
+  }
+
+  /// Ensures UID-scoped services are hydrated if Firebase Auth restored a user after main().
+  Future<void> ensureUserHydrated(User user) async {
+    if (_hydratedUid == user.uid || _isDemoActive) return;
+    _hydratedUid = user.uid;
+    StorageService().setDemoMode(false);
+    await _hydrateAllUserServices(user);
   }
 
   // 2. User Login (Sign In)
@@ -168,6 +203,8 @@ class AuthService extends ChangeNotifier {
   }) async {
     final normalizedEmail = email.trim().toLowerCase();
     final trimmedPassword = password.trim();
+    _isCompletingProfile = false;
+    StorageService().setDemoMode(false);
 
     // Official Built-in Admin Account Login
     if (normalizedEmail == defaultAdminEmail) {
@@ -190,19 +227,26 @@ class AuthService extends ChangeNotifier {
             await cred.user?.updateDisplayName('Learnozi Administrator');
             _isDemoActive = false;
           } catch (_) {
-            loginAsDemoAdmin();
-            return null;
+            return 'Unable to sign in to admin account. Please check your internet connection.';
           }
+        } else if (e.code == 'network-request-failed') {
+          return 'Network error: Please check your internet connection.';
+        } else if (e.code == 'too-many-requests') {
+          return 'Too many login attempts. Please wait a moment and try again.';
         } else {
+          return e.message ?? 'Admin login failed. Please try again.';
+        }
+      } catch (e) {
+        if (e.toString().contains('no-app')) {
           loginAsDemoAdmin();
           return null;
         }
-      } catch (_) {
-        loginAsDemoAdmin();
-        return null;
+        return 'An unexpected error occurred during admin login.';
       }
 
-      UserService().updateProfile(
+      _hydratedUid = _auth.currentUser?.uid;
+      _resetNonUserServicesToDefaults();
+      UserService().setNewProfile(
         name: 'Learnozi Administrator',
         email: defaultAdminEmail,
         educationType: EducationType.university,
@@ -220,9 +264,9 @@ class AuthService extends ChangeNotifier {
         email: email.trim(),
         password: trimmedPassword,
       );
-      await _markEmailRegistered(email);
       _isDemoActive = false;
       await _hydrateAllUserServices(_auth.currentUser);
+      await _markEmailRegistered(email);
       notifyListeners();
       return null; // Success
     } on FirebaseAuthException catch (e) {
@@ -260,6 +304,10 @@ class AuthService extends ChangeNotifier {
     String? program,
   }) {
     _isDemoActive = true;
+    _isCompletingProfile = false;
+    _hydratedUid = null;
+    StorageService().setDemoMode(true);
+    _resetNonUserServicesToDefaults();
     final finalEduType = educationType ?? EducationType.school;
     UserService().setNewProfile(
       name: name ?? 'Muhammad Ahmad',
@@ -283,12 +331,17 @@ class AuthService extends ChangeNotifier {
           : '',
       role: 'student',
     );
+    _hydrateNonUserServices();
     notifyListeners();
   }
 
   void loginAsDemoAdmin() {
     _isDemoActive = true;
-    UserService().updateProfile(
+    _isCompletingProfile = false;
+    _hydratedUid = null;
+    StorageService().setDemoMode(true);
+    _resetNonUserServicesToDefaults();
+    UserService().setNewProfile(
       name: 'Dr. Mutiullah (Supervisor / Admin)',
       email: 'admin@learnozi.pk',
       phoneNumber: '+92 300 9657618',
@@ -297,6 +350,7 @@ class AuthService extends ChangeNotifier {
       program: 'Head of Computer Science',
       role: 'admin',
     );
+    QuotaService().loadPlanConfig();
     notifyListeners();
   }
 
@@ -345,6 +399,7 @@ class AuthService extends ChangeNotifier {
 
   // 5. Authentic Sign in / Sign up with Google (Multi-platform: Web + Android/iOS)
   Future<String?> signInWithGoogle({bool isSignUp = false}) async {
+    StorageService().setDemoMode(false);
     try {
       UserCredential userCredential;
       String? googleDisplayName;
@@ -420,7 +475,8 @@ class AuthService extends ChangeNotifier {
       }
 
       if (isSignUp && alreadyRegistered) {
-        // Sign-up page: reject already-registered users
+        // Sign-up page: reject already-registered users and reset completing state
+        _isCompletingProfile = false;
         if (isNewUser) {
           try {
             await user.delete();
@@ -443,13 +499,19 @@ class AuthService extends ChangeNotifier {
       }
 
       // Existing user logging in (either originally Google or originally Email/Password)
-      await _markEmailRegistered(effectiveEmail);
       _isDemoActive = false;
+      _isCompletingProfile = false;
       await _hydrateAllUserServices(user, fallbackName: googleDisplayName);
+      final currentName = UserService().profile.name.trim();
+      final emailPrefix = effectiveEmail.split('@').first;
+      final shouldFillName = currentName.isEmpty ||
+          currentName == 'Student' ||
+          currentName.toLowerCase() == emailPrefix.toLowerCase();
       UserService().updateProfile(
-        name: user.displayName ?? googleDisplayName ?? 'Student',
+        name: shouldFillName ? (user.displayName ?? googleDisplayName ?? 'Student') : null,
         email: user.email ?? googleEmail,
       );
+      await _markEmailRegistered(effectiveEmail);
       return null;
     } on FirebaseAuthException catch (e) {
       switch (e.code) {
@@ -479,7 +541,13 @@ class AuthService extends ChangeNotifier {
       if (err.contains('MissingPluginException')) {
         return 'Google Sign-In plugin is not supported on this desktop platform, or needs an app restart. Please use Email Sign-In or Explore App Demo.';
       }
-      if (err.contains('10') ||
+      if (err.contains('network_error') ||
+          err.contains('ApiException: 7') ||
+          err.contains('network-request-failed')) {
+        return 'Network error: Please check your mobile internet / Wi-Fi connection and try again.';
+      }
+      if (err.contains('ApiException: 10') ||
+          err.contains('status code: 10') ||
           err.contains('12500') ||
           err.contains('DEVELOPER_ERROR')) {
         return 'Google Sign-In needs Firebase SHA-1 setup (google-services.json oauth_client is empty). Add SHA-1 in Firebase Console or use Email Sign-In / Demo Mode.';
@@ -499,14 +567,19 @@ class AuthService extends ChangeNotifier {
   }
 
   /// Called after the user finishes filling out their academic profile on SignupScreen.
-  Future<void> completeGoogleSignUpProfile() async {
-    await _markEmailRegistered(_auth.currentUser?.email);
+  Future<void> completeSignUpProfile() async {
     _isDemoActive = false;
     _isCompletingProfile = false;
+    StorageService().setDemoMode(false);
+    _hydratedUid = _auth.currentUser?.uid;
+    _resetNonUserServicesToDefaults();
     notifyListeners();
+    await _markEmailRegistered(_auth.currentUser?.email);
   }
 
-  /// Called if the user cancels/leaves SignupScreen before completing Google registration.
+  Future<void> completeGoogleSignUpProfile() => completeSignUpProfile();
+
+  /// Called if the user cancels/leaves SignupScreen before completing registration.
   Future<void> cancelGoogleSignUp() async {
     _isCompletingProfile = false;
     try {
@@ -524,6 +597,10 @@ class AuthService extends ChangeNotifier {
   // 6. Sign Out
   Future<void> signOut() async {
     _isDemoActive = false;
+    _isCheckingGoogleAuth = false;
+    _isCompletingProfile = false;
+    _hydratedUid = null;
+    StorageService().setDemoMode(false);
     try {
       await _googleSignIn.signOut();
     } catch (_) {}
@@ -532,6 +609,8 @@ class AuthService extends ChangeNotifier {
     } catch (e) {
       debugPrint('Sign out error: $e');
     }
+    UserService().resetToGuest();
+    _resetNonUserServicesToDefaults();
     notifyListeners();
   }
 }

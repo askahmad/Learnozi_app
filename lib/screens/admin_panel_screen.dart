@@ -110,7 +110,12 @@ class _AdminPanelScreenState extends State<AdminPanelScreen>
           .get()
           .timeout(const Duration(seconds: 4));
       for (final doc in plansSnap.docs) {
-        planOverrides[doc.id.toLowerCase()] = (doc.data()['isPro'] == true);
+        final emailKey = doc.id.toLowerCase();
+        final isPro = doc.data()['isPro'] == true;
+        planOverrides[emailKey] = isPro;
+        if (byEmail.containsKey(emailKey)) {
+          byEmail[emailKey]!.isPro = isPro;
+        }
       }
 
       final regSnap = await firestore
@@ -167,6 +172,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen>
       await prefs.setString('admin_student_plans', jsonEncode(map));
     } catch (_) {}
 
+    bool cloudSynced = true;
     try {
       await FirebaseFirestore.instance
           .collection('student_plans')
@@ -175,14 +181,19 @@ class _AdminPanelScreenState extends State<AdminPanelScreen>
         'email': student.email,
         'isPro': nextPro,
         'updatedAt': DateTime.now().toIso8601String(),
-      });
-    } catch (_) {}
+      }).timeout(const Duration(seconds: 4));
+    } catch (e) {
+      cloudSynced = false;
+      debugPrint('Failed to sync student plan to Firestore: $e');
+    }
 
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          '${student.name} switched to ${nextPro ? "Pro / Extended Quota" : "Free Plan"}.',
+          cloudSynced
+              ? '${student.name} switched to ${nextPro ? "Pro / Extended Quota" : "Free Plan"}.'
+              : '${student.name} updated locally (offline: cloud sync pending).',
         ),
         backgroundColor: nextPro ? const Color(0xFF0B6B4F) : const Color(0xFF33403B),
       ),

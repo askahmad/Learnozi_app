@@ -25,12 +25,12 @@ class StudyTask {
   };
 
   factory StudyTask.fromJson(Map<String, dynamic> json) => StudyTask(
-    id: json['id'] ?? '',
-    title: json['title'] ?? '',
-    subject: json['subject'] ?? '',
-    dueDate: DateTime.tryParse(json['dueDate'] ?? '') ?? DateTime.now(),
+    id: (json['id'] ?? '').toString(),
+    title: (json['title'] ?? '').toString(),
+    subject: (json['subject'] ?? '').toString(),
+    dueDate: DateTime.tryParse(json['dueDate']?.toString() ?? '') ?? DateTime.now(),
     minutesEstimated: (json['minutesEstimated'] as num?)?.toInt() ?? 30,
-    isCompleted: json['isCompleted'] ?? false,
+    isCompleted: json['isCompleted'] == true,
   );
 }
 
@@ -62,14 +62,16 @@ class StudyPlan {
   };
 
   factory StudyPlan.fromJson(Map<String, dynamic> json) => StudyPlan(
-    id: json['id'] ?? '',
-    subject: json['subject'] ?? '',
-    examDate: DateTime.tryParse(json['examDate'] ?? '') ?? DateTime.now(),
+    id: (json['id'] ?? '').toString(),
+    subject: (json['subject'] ?? '').toString(),
+    examDate: DateTime.tryParse(json['examDate']?.toString() ?? '') ?? DateTime.now(),
     dailyMinutes: (json['dailyMinutes'] as num?)?.toInt() ?? 45,
-    tasks: (json['tasks'] as List?)
-            ?.map((t) => StudyTask.fromJson(Map<String, dynamic>.from(t)))
-            .toList() ??
-        [],
+    tasks: (json['tasks'] is List)
+        ? (json['tasks'] as List)
+            .whereType<Map>()
+            .map((t) => StudyTask.fromJson(Map<String, dynamic>.from(t)))
+            .toList()
+        : const [],
   );
 }
 
@@ -94,9 +96,9 @@ class FocusSession {
   };
 
   factory FocusSession.fromJson(Map<String, dynamic> json) => FocusSession(
-    id: json['id'] ?? '',
-    subject: json['subject'] ?? '',
+    id: (json['id'] ?? '').toString(),
+    subject: (json['subject'] ?? '').toString(),
     durationMinutes: (json['durationMinutes'] as num?)?.toInt() ?? 25,
-    timestamp: DateTime.tryParse(json['timestamp'] ?? '') ?? DateTime.now(),
+    timestamp: DateTime.tryParse(json['timestamp']?.toString() ?? '') ?? DateTime.now(),
   );
 }

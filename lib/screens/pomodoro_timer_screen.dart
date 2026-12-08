@@ -72,6 +72,7 @@ class _PomodoroTimerScreenState extends State<PomodoroTimerScreen> {
   }
 
   void _handleSessionComplete() {
+    if (!mounted) return;
     if (!_isBreak) {
       // Completed focus session -> Log it!
       _plannerService.logFocusSession(
@@ -81,6 +82,7 @@ class _PomodoroTimerScreenState extends State<PomodoroTimerScreen> {
 
       showDialog(
         context: context,
+        barrierDismissible: false,
         builder: (ctx) => AlertDialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
           title: const Row(
@@ -94,6 +96,13 @@ class _PomodoroTimerScreenState extends State<PomodoroTimerScreen> {
             '$_focusMinutes minutes logged for $_selectedSubject! Your daily streak has been incremented. Time for a $_breakMinutes minute break.',
           ),
           actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(ctx);
+                _skipToNext();
+              },
+              child: const Text('Skip to Break'),
+            ),
             ElevatedButton(
               onPressed: () {
                 Navigator.pop(ctx);
@@ -109,6 +118,7 @@ class _PomodoroTimerScreenState extends State<PomodoroTimerScreen> {
     } else {
       showDialog(
         context: context,
+        barrierDismissible: false,
         builder: (ctx) => AlertDialog(
           title: const Text('Break Finished'),
           content: const Text('Ready to dive back into deep focus study?'),
@@ -255,7 +265,11 @@ class _PomodoroTimerScreenState extends State<PomodoroTimerScreen> {
                             ),
                           ))
                       .toList(),
-                  onChanged: _isRunning ? null : (val) => setState(() => _selectedSubject = val!),
+                  onChanged: _isRunning
+                      ? null
+                      : (val) {
+                          if (val != null) setState(() => _selectedSubject = val);
+                        },
                 ),
               ),
             ),

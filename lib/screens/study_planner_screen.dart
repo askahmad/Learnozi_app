@@ -66,7 +66,7 @@ class _StudyPlannerScreenState extends State<StudyPlannerScreen> {
                               firstDate: DateTime.now(),
                               lastDate: DateTime.now().add(const Duration(days: 365)),
                             );
-                            if (picked != null) {
+                            if (picked != null && context.mounted) {
                               setModalState(() => selectedDate = picked);
                             }
                           },
@@ -120,7 +120,7 @@ class _StudyPlannerScreenState extends State<StudyPlannerScreen> {
           );
         },
       ),
-    );
+    ).whenComplete(() => subjectController.dispose());
   }
 
   @override

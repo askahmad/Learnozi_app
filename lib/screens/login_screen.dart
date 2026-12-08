@@ -200,9 +200,10 @@ class _LoginScreenState extends State<LoginScreen> {
                                 final err = await _authService.sendPasswordResetEmail(
                                   email: resetEmailController.text.trim(),
                                 );
-                                setSheetState(() => isResetting = false);
                                 if (!ctx.mounted) return;
+                                setSheetState(() => isResetting = false);
                                 Navigator.of(ctx).pop();
+                                if (!mounted) return;
                                 if (err != null) {
                                   _showCustomSnackBar(message: err, isError: true);
                                 } else {
@@ -242,12 +243,12 @@ class _LoginScreenState extends State<LoginScreen> {
           },
         );
       },
-    );
+    ).whenComplete(() => resetEmailController.dispose());
   }
 
   String? _validateEmail(String? v) {
     if (v == null || v.trim().isEmpty) return 'Please enter your email.';
-    final regex = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
+    final regex = RegExp(r'^[\w.+\-]+@([\w\-]+\.)+[a-zA-Z]{2,}$');
     return regex.hasMatch(v.trim()) ? null : 'Enter a valid email address.';
   }
 
@@ -510,6 +511,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   textColor: Colors.amberAccent,
                   onPressed: () {
                     _authService.loginAsDemoStudent();
+                    if (!mounted) return;
                     _showCustomSnackBar(
                       message: 'Welcome! Exploring Learnozi in Student Demo Mode.',
                       isError: false,

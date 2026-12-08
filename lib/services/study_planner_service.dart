@@ -21,22 +21,44 @@ class StudyPlannerService extends ChangeNotifier {
   List<FocusSession> get focusSessions => List.unmodifiable(_focusSessions);
 
   Future<void> loadFromStorage() async {
-    final raw = await StorageService().loadJson(_storageKey);
-    if (raw is Map) {
-      final plansRaw = raw['plans'] as List?;
-      final sessionsRaw = raw['focusSessions'] as List?;
-      if (plansRaw != null) {
-        _plans
-          ..clear()
-          ..addAll(plansRaw.map((p) => StudyPlan.fromJson(Map<String, dynamic>.from(p))));
+    try {
+      final raw = await StorageService().loadJson(_storageKey);
+      if (raw is Map) {
+        final plansRaw = raw['plans'];
+        final sessionsRaw = raw['focusSessions'];
+        if (plansRaw is List) {
+          _plans
+            ..clear()
+            ..addAll(plansRaw
+                .whereType<Map>()
+                .map((p) => StudyPlan.fromJson(Map<String, dynamic>.from(p))));
+        }
+        if (sessionsRaw is List) {
+          _focusSessions
+            ..clear()
+            ..addAll(sessionsRaw
+                .whereType<Map>()
+                .map((s) => FocusSession.fromJson(Map<String, dynamic>.from(s))));
+        }
+      } else {
+        _plans.clear();
+        _focusSessions.clear();
+        _initSamplePlan();
       }
-      if (sessionsRaw != null) {
-        _focusSessions
-          ..clear()
-          ..addAll(sessionsRaw.map((s) => FocusSession.fromJson(Map<String, dynamic>.from(s))));
-      }
-      notifyListeners();
+    } catch (e) {
+      debugPrint('Failed to load study planner: $e');
+      _plans.clear();
+      _focusSessions.clear();
+      _initSamplePlan();
     }
+    notifyListeners();
+  }
+
+  void resetToDefaults() {
+    _plans.clear();
+    _focusSessions.clear();
+    _initSamplePlan();
+    notifyListeners();
   }
 
   void _persist() {
@@ -167,33 +189,39 @@ class StudyPlannerService extends ChangeNotifier {
     required DateTime examDate,
     required int dailyMinutes,
   }) {
-    final days = examDate.difference(DateTime.now()).inDays.clamp(1, 365);
+    final now = DateTime.now();
+    final totalDays = examDate.difference(now).inDays.clamp(1, 365);
+    final firstDayOffset = totalDays <= 1 ? 0 : 1;
+    final midDayOffset = totalDays <= 2 ? firstDayOffset : (totalDays / 2).round().clamp(1, totalDays - 1);
+    final finalDueDate = examDate.isAfter(now.add(const Duration(days: 1)))
+        ? examDate.subtract(const Duration(days: 1))
+        : examDate;
     final tasks = <StudyTask>[];
 
     tasks.add(
       StudyTask(
-        id: 't_${DateTime.now().millisecondsSinceEpoch}_1',
+        id: 't_${now.millisecondsSinceEpoch}_1',
         title: 'Core syllabus review & chapter breakdown',
         subject: subject,
-        dueDate: DateTime.now().add(const Duration(days: 1)),
+        dueDate: now.add(Duration(days: firstDayOffset)),
         minutesEstimated: dailyMinutes,
       ),
     );
     tasks.add(
       StudyTask(
-        id: 't_${DateTime.now().millisecondsSinceEpoch}_2',
+        id: 't_${now.millisecondsSinceEpoch}_2',
         title: 'High-frequency exam questions practice',
         subject: subject,
-        dueDate: DateTime.now().add(Duration(days: (days / 2).round().clamp(2, 60))),
+        dueDate: now.add(Duration(days: midDayOffset)),
         minutesEstimated: dailyMinutes,
       ),
     );
     tasks.add(
       StudyTask(
-        id: 't_${DateTime.now().millisecondsSinceEpoch}_3',
+        id: 't_${now.millisecondsSinceEpoch}_3',
         title: 'Final comprehensive mock exam & revision',
         subject: subject,
-        dueDate: examDate.subtract(const Duration(days: 1)),
+        dueDate: finalDueDate,
         minutesEstimated: dailyMinutes * 2,
       ),
     );

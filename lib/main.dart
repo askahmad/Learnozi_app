@@ -103,13 +103,15 @@ class AuthWrapper extends StatelessWidget {
           return const HomeScreen();
         }
 
-        if (authService.isCheckingGoogleAuth || authService.isCompletingProfile) {
-          return const LoginScreen();
-        }
-
         return StreamBuilder<User?>(
           stream: authService.authStateChanges,
           builder: (context, snapshot) {
+            // Keep LoginScreen mounted in the same slot during Google OAuth or profile completion
+            // so error SnackBars and form state are never disposed mid-flight.
+            if (authService.isCheckingGoogleAuth || authService.isCompletingProfile) {
+              return const LoginScreen();
+            }
+
             // If checking authentication state, show loading spinner
             if (snapshot.connectionState == ConnectionState.waiting) {
               return const Scaffold(
@@ -121,6 +123,7 @@ class AuthWrapper extends StatelessWidget {
 
             // If user is logged in, route Admin to AdminPanelScreen and Student to HomeScreen
             if (snapshot.hasData && snapshot.data != null) {
+              authService.ensureUserHydrated(snapshot.data!);
               if (UserService().isAdminAccount) {
                 return const AdminPanelScreen(isStandaloneDashboard: true);
               }

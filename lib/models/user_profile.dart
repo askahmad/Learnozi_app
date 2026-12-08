@@ -94,28 +94,27 @@ class UserProfile {
   };
 
   factory UserProfile.fromJson(Map<String, dynamic> json) => UserProfile(
-    id: json['id'] ?? 'user_101',
-    name: json['name'] ?? '',
-    email: json['email'] ?? '',
-    phoneNumber: json['phoneNumber'] ?? '',
-    educationType: json['educationType'] == 'school'
+    id: (json['id'] ?? 'user_101').toString(),
+    name: (json['name'] ?? '').toString(),
+    email: (json['email'] ?? '').toString(),
+    phoneNumber: (json['phoneNumber'] ?? '').toString(),
+    educationType: json['educationType']?.toString() == 'school'
         ? EducationType.school
         : EducationType.university,
-    schoolGrade: json['schoolGrade'] ?? '',
-    schoolCourse: json['schoolCourse'] ?? '',
-    universityName: json['universityName'] ?? '',
-    semester: json['semester'] ?? '',
-    program: json['program'] ?? '',
-    role: json['role'] ?? 'student',
+    schoolGrade: (json['schoolGrade'] ?? '').toString(),
+    schoolCourse: (json['schoolCourse'] ?? '').toString(),
+    universityName: (json['universityName'] ?? '').toString(),
+    semester: (json['semester'] ?? '').toString(),
+    program: (json['program'] ?? '').toString(),
+    role: (json['role'] ?? 'student').toString(),
     currentStreak: (json['currentStreak'] as num?)?.toInt() ?? 1,
     longestStreak: (json['longestStreak'] as num?)?.toInt() ?? 1,
     lastActiveDate:
-        DateTime.tryParse(json['lastActiveDate'] ?? '') ?? DateTime.now(),
-    language: json['language'] ?? 'English',
-    earnedBadges: (json['earnedBadges'] as List?)
-            ?.map((e) => e.toString())
-            .toList() ??
-        ['first_step'],
+        DateTime.tryParse(json['lastActiveDate']?.toString() ?? '') ?? DateTime.now(),
+    language: (json['language'] ?? 'English').toString(),
+    earnedBadges: (json['earnedBadges'] is List)
+        ? (json['earnedBadges'] as List).map((e) => e.toString()).toList()
+        : ['first_step'],
   );
 
   // Constants for Pakistani Education System

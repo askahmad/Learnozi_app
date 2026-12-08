@@ -41,10 +41,13 @@ class UserService extends ChangeNotifier {
   bool get isAdminAccount {
     final profileEmail = _currentProfile.email.trim().toLowerCase();
     if (adminEmails.contains(profileEmail)) return true;
-    try {
-      final authEmail = FirebaseAuth.instance.currentUser?.email?.trim().toLowerCase() ?? '';
-      if (authEmail.isNotEmpty && adminEmails.contains(authEmail)) return true;
-    } catch (_) {}
+    // Only fall back to FirebaseAuth email when not in demo mode and profile email isn't set to a student
+    if (profileEmail.isEmpty) {
+      try {
+        final authEmail = FirebaseAuth.instance.currentUser?.email?.trim().toLowerCase() ?? '';
+        if (authEmail.isNotEmpty && adminEmails.contains(authEmail)) return true;
+      } catch (_) {}
+    }
     return false;
   }
 
@@ -67,7 +70,29 @@ class UserService extends ChangeNotifier {
       );
       _persist();
       notifyListeners();
+    } else {
+      resetToGuest(notify: true);
     }
+  }
+
+  void resetToGuest({bool notify = true}) {
+    _currentProfile = UserProfile(
+      id: 'user_guest',
+      name: 'Student',
+      email: '',
+      phoneNumber: '',
+      educationType: EducationType.university,
+      universityName: '',
+      semester: '',
+      program: '',
+      role: 'student',
+      currentStreak: 1,
+      longestStreak: 1,
+      lastActiveDate: DateTime.now(),
+      language: 'English',
+      earnedBadges: ['first_step'],
+    );
+    if (notify) notifyListeners();
   }
 
   void _persist() {
