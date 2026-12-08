@@ -76,6 +76,8 @@ class LearnoziApp extends StatelessWidget {
           theme: AppTheme.lightTheme,
           darkTheme: AppTheme.darkTheme,
           themeMode: ThemeService().themeMode,
+          themeAnimationDuration: const Duration(milliseconds: 550),
+          themeAnimationCurve: Curves.easeInOutCubic,
           locale: isUrdu ? const Locale('ur', 'PK') : const Locale('en', 'US'),
           home: const SplashScreen(),
         );

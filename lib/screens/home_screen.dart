@@ -560,11 +560,14 @@ class _HomeScreenState extends State<HomeScreen> {
         child: InkWell(
           borderRadius: BorderRadius.circular(14),
           onTap: onTap,
-          child: Container(
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 450),
+            curve: Curves.easeInOutCubic,
             height: 44,
             constraints: const BoxConstraints(minWidth: 44),
             padding: EdgeInsets.symmetric(horizontal: child == null ? 0 : 14),
             decoration: BoxDecoration(
+              color: _cardBg,
               borderRadius: BorderRadius.circular(14),
               border: Border.all(color: _isDark ? AppColors.darkBorder : AppColors.line),
             ),
@@ -680,6 +683,24 @@ class _HomeScreenState extends State<HomeScreen> {
                 icon: _isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
                 tooltip: _isDark ? 'Light theme' : 'Dark theme',
                 onTap: () => _themeService.toggleTheme(),
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 450),
+                  switchInCurve: Curves.easeOutBack,
+                  switchOutCurve: Curves.easeIn,
+                  transitionBuilder: (child, anim) => RotationTransition(
+                    turns: Tween<double>(begin: 0.75, end: 1.0).animate(anim),
+                    child: ScaleTransition(
+                      scale: anim,
+                      child: FadeTransition(opacity: anim, child: child),
+                    ),
+                  ),
+                  child: Icon(
+                    _isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
+                    key: ValueKey(_isDark),
+                    size: 20,
+                    color: _isDark ? AppColors.lime : _textPrimary,
+                  ),
+                ),
               ),
             ],
           ),
@@ -1235,6 +1256,41 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
             ],
+          ),
+          const SizedBox(height: 22),
+
+          Text(isUrdu ? 'اے آئی اور ڈاکومنٹ ٹولز' : 'AI & Document Tools', style: _display(17)),
+          const SizedBox(height: 10),
+          _surfaceCard(
+            padding: EdgeInsets.zero,
+            child: Column(
+              children: [
+                _listRow(
+                  leading: _iconBadge(Icons.auto_awesome_rounded, _tint(AppColors.primarySoft, AppColors.primary),
+                      _isDark ? AppColors.lime : AppColors.primary),
+                  title: isUrdu ? 'اے آئی ٹیوٹر' : 'AI Tutor',
+                  subtitle: isUrdu ? 'کسی بھی موضوع کی مرحلہ وار وضاحت' : 'Step-by-step academic explainer & math solver',
+                  onTap: () => setState(() => _currentIndex = 1),
+                ),
+                _listRow(
+                  leading: _iconBadge(Icons.quiz_outlined, _tint(AppColors.limeSoft, AppColors.lime),
+                      _isDark ? AppColors.lime : AppColors.limeDeep),
+                  title: isUrdu ? 'اے آئی کوئز' : 'AI Quiz & Exam Generator',
+                  subtitle: isUrdu ? 'MCQs، شارٹ اور لانگ سوالات کی تیاری' : 'MCQs, Short, Long & Mixed practice tests',
+                  onTap: () => setState(() => _currentIndex = 2),
+                ),
+                _listRow(
+                  leading: _iconBadge(Icons.description_outlined, _tint(AppColors.navySoft, AppColors.navy),
+                      _isDark ? const Color(0xFFA9C1EE) : AppColors.navy),
+                  title: isUrdu ? 'ڈاکومنٹ چیٹ (PDF)' : 'Document Chat (PDF & Notes)',
+                  subtitle: isUrdu
+                      ? '${_docService.documents.length} نوٹس/پی ڈی ایف موجود ہیں'
+                      : '${_docService.documents.length} docs · Ask questions, MCQs & flashcards',
+                  showDivider: false,
+                  onTap: () => _open(const DocumentChatScreen()),
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 22),
 

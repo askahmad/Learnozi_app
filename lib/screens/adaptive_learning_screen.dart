@@ -209,15 +209,19 @@ class _AdaptiveLearningScreenState extends State<AdaptiveLearningScreen> {
                       children: [
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              isWeak ? '🔴 PREDICTED: WEAK TOPIC (Label 1)' : '🟢 PREDICTED: MASTERED (Label 0)',
-                              style: TextStyle(
-                                fontWeight: FontWeight.w800,
-                                fontSize: 13,
-                                color: isWeak ? const Color(0xFF991B1B) : const Color(0xFF065F46),
+                            Expanded(
+                              child: Text(
+                                isWeak ? '🔴 PREDICTED: WEAK TOPIC (Label 1)' : '🟢 PREDICTED: MASTERED (Label 0)',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 13,
+                                  color: isWeak ? const Color(0xFF991B1B) : const Color(0xFF065F46),
+                                ),
                               ),
                             ),
+                            const SizedBox(width: 8),
                             Text(
                               '${confidence.toStringAsFixed(0)}% Conf.',
                               style: TextStyle(
