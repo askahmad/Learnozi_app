@@ -345,8 +345,6 @@ class AuthService extends ChangeNotifier {
 
   // 5. Authentic Sign in / Sign up with Google (Multi-platform: Web + Android/iOS)
   Future<String?> signInWithGoogle({bool isSignUp = false}) async {
-    _isCheckingGoogleAuth = true;
-    notifyListeners();
     try {
       UserCredential userCredential;
       String? googleDisplayName;
@@ -354,6 +352,8 @@ class AuthService extends ChangeNotifier {
 
       // Platform check: Web uses Firebase Auth popup directly (No native plugin needed)
       if (kIsWeb) {
+        _isCheckingGoogleAuth = true;
+        notifyListeners();
         final GoogleAuthProvider googleProvider = GoogleAuthProvider();
         googleProvider.addScope('email');
         googleProvider.addScope('profile');
@@ -366,7 +366,7 @@ class AuthService extends ChangeNotifier {
         // Mobile (Android / iOS): Uses native Google Play Services Account Picker
         final GoogleSignInAccount? googleUser = await _googleSignIn.signIn();
         if (googleUser == null) {
-          // User cancelled the Google sign-in prompt
+          // User closed the Google account picker without selecting an account
           return null;
         }
         googleDisplayName = googleUser.displayName;
@@ -375,6 +375,13 @@ class AuthService extends ChangeNotifier {
         // Obtain OAuth authentication details from Google
         final GoogleSignInAuthentication googleAuth =
             await googleUser.authentication;
+
+        if (googleAuth.idToken == null && googleAuth.accessToken == null) {
+          return 'Google Sign-In failed: Missing OAuth token. Please check Firebase SHA-1 configuration in google-services.json.';
+        }
+
+        _isCheckingGoogleAuth = true;
+        notifyListeners();
 
         // Create Firebase credential
         final OAuthCredential credential = GoogleAuthProvider.credential(
@@ -466,22 +473,28 @@ class AuthService extends ChangeNotifier {
       }
     } catch (e) {
       final err = e.toString();
-      if (err.contains('canceled') ||
-          err.contains('cancelled') ||
-          err.contains('sign_in_canceled') ||
-          err.contains('popup_closed_by_user')) {
+      if (err.contains('popup_closed_by_user')) {
         return null;
       }
       if (err.contains('MissingPluginException')) {
         return 'Google Sign-In plugin is not supported on this desktop platform, or needs an app restart. Please use Email Sign-In or Explore App Demo.';
       }
-      if (err.contains('10') || err.contains('DEVELOPER_ERROR')) {
-        return 'Google Sign-In configuration error: Please check Firebase Console SHA-1 fingerprint.';
+      if (err.contains('10') ||
+          err.contains('12500') ||
+          err.contains('DEVELOPER_ERROR')) {
+        return 'Google Sign-In needs Firebase SHA-1 setup (google-services.json oauth_client is empty). Add SHA-1 in Firebase Console or use Email Sign-In / Demo Mode.';
+      }
+      if (err.contains('sign_in_canceled') ||
+          err.contains('canceled') ||
+          err.contains('cancelled')) {
+        return 'Google Sign-In was cancelled or blocked by missing Firebase SHA-1 config. Try Email Sign-In or Demo Mode.';
       }
       return 'Google Sign-In error: $e';
     } finally {
-      _isCheckingGoogleAuth = false;
-      notifyListeners();
+      if (_isCheckingGoogleAuth) {
+        _isCheckingGoogleAuth = false;
+        notifyListeners();
+      }
     }
   }
 

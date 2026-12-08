@@ -10,6 +10,13 @@ class GeminiClient {
       ? GeminiConfig.apiKey.trim()
       : const String.fromEnvironment('GEMINI_API_KEY', defaultValue: '');
 
+  static String groqApiKey = GeminiConfig.groqApiKey.trim().isNotEmpty
+      ? GeminiConfig.groqApiKey.trim()
+      : const String.fromEnvironment('GROQ_API_KEY', defaultValue: '');
+
+  static const String _defaultLearnoziSystemPrompt =
+      'You are Learnozi AI, an expert academic tutor for Pakistani Matric, Intermediate (FSc/ICS/I.Com), and University (BS/MS) students. Provide accurate, structured, syllabus-aligned explanations, examples, and exam-ready answers.';
+
   static final http.Client _httpClient = http.Client();
 
   static String activeModel = 'gemini-3.5-flash-lite';
@@ -50,6 +57,31 @@ class GeminiClient {
     if (_isNetworkInOfflineCooldown) {
       return null;
     }
+
+    // 0. Tier 0: Ultra-fast Groq API (when no binary image/PDF inlineData is attached)
+    final hasBinaryPart = contents.any((c) {
+      final parts = c['parts'] as List?;
+      if (parts == null) return false;
+      return parts.any((p) => p is Map && (p.containsKey('inlineData') || p.containsKey('inline_data')));
+    });
+
+    if (!hasBinaryPart && groqApiKey.isNotEmpty) {
+      final groqMessages = _convertContentsToOpenAiMessages(
+        contents: contents,
+        systemInstruction: systemInstruction,
+      );
+      final groqResult = await callGroq(
+        messages: groqMessages,
+        temperature: temperature,
+        maxTokens: maxOutputTokens,
+        jsonMode: jsonMode,
+        timeout: timeout,
+      );
+      if (groqResult != null && groqResult.trim().isNotEmpty) {
+        return groqResult.trim();
+      }
+    }
+
     if (_geminiCooldownUntil != null &&
         DateTime.now().isBefore(_geminiCooldownUntil!)) {
       return null;
@@ -133,6 +165,100 @@ class GeminiClient {
           return null;
         }
         _geminiCooldownUntil = DateTime.now().add(const Duration(minutes: 2));
+      }
+    }
+    return null;
+  }
+
+  static List<Map<String, String>> _convertContentsToOpenAiMessages({
+    required List<Map<String, dynamic>> contents,
+    String? systemInstruction,
+  }) {
+    final messages = <Map<String, String>>[];
+    final effectiveSystem = (systemInstruction != null && systemInstruction.trim().isNotEmpty)
+        ? systemInstruction.trim()
+        : _defaultLearnoziSystemPrompt;
+    messages.add({'role': 'system', 'content': effectiveSystem});
+
+    for (final item in contents) {
+      final rawRole = (item['role'] ?? 'user').toString();
+      final role = rawRole == 'model' ? 'assistant' : rawRole;
+      final parts = item['parts'] as List?;
+      if (parts == null) continue;
+      final textBuf = StringBuffer();
+      for (final p in parts) {
+        if (p is Map && p['text'] != null) {
+          if (textBuf.isNotEmpty) textBuf.writeln();
+          textBuf.write(p['text'].toString());
+        }
+      }
+      final text = textBuf.toString().trim();
+      if (text.isNotEmpty) {
+        messages.add({'role': role, 'content': text});
+      }
+    }
+    return messages;
+  }
+
+  /// Ultra-fast Groq API inference (~0.5s) with full Learnozi academic system instruction.
+  static Future<String?> callGroq({
+    required List<Map<String, String>> messages,
+    double temperature = 0.7,
+    int maxTokens = 2048,
+    bool jsonMode = false,
+    Duration timeout = const Duration(seconds: 8),
+  }) async {
+    if (_isNetworkInOfflineCooldown || groqApiKey.isEmpty) {
+      return null;
+    }
+
+    for (final model in const ['openai/gpt-oss-20b', 'openai/gpt-oss-120b']) {
+      try {
+        final payload = <String, dynamic>{
+          'model': model,
+          'messages': messages,
+          'temperature': temperature.clamp(0.0, 1.5),
+          'max_tokens': maxTokens.clamp(128, 4096),
+          if (jsonMode) 'response_format': {'type': 'json_object'},
+        };
+
+        final response = await _httpClient
+            .post(
+              Uri.parse('https://api.groq.com/openai/v1/chat/completions'),
+              headers: {
+                'Authorization': 'Bearer $groqApiKey',
+                'Content-Type': 'application/json',
+              },
+              body: jsonEncode(payload),
+            )
+            .timeout(timeout);
+
+        lastStatusCode = response.statusCode;
+
+        if (response.statusCode == 200) {
+          final data = jsonDecode(response.body);
+          final choices = data['choices'] as List?;
+          if (choices != null && choices.isNotEmpty) {
+            var text = (choices[0]['message']?['content'] ?? '').toString().trim();
+            if (text.isNotEmpty) {
+              if (jsonMode) {
+                text = stripMarkdownFences(text);
+              }
+              lastApiError = null;
+              return text;
+            }
+          }
+        } else {
+          lastApiError = 'Groq ($model) HTTP ${response.statusCode}';
+          debugPrint('Groq API ($model): HTTP ${response.statusCode}');
+        }
+      } catch (e) {
+        lastApiError = 'Groq ($model) Exception: $e';
+        debugPrint('Groq API Exception ($model): $e');
+        if (_looksLikeOfflineError(e)) {
+          _networkOfflineUntil = DateTime.now().add(const Duration(seconds: 30));
+          return null;
+        }
       }
     }
     return null;
